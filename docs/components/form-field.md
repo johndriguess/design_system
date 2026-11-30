@@ -36,7 +36,7 @@ Espaçamento: `gap-1` entre rótulo e ajuda; `gap-2` entre esse bloco, o erro e 
 - Campo obrigatório: `aria-required="true"` (o `useField` aplica) **e** o marcador visível. Não use o atributo `required`, que dispara o balão nativo.
 - Se quase todos os campos forem obrigatórios, ainda assim marque **cada** obrigatório. Não troque por "todos são obrigatórios, exceto…": o marcador por campo é perceptível a todos (NBR 5.9.7).
 - Validação: no envio, e depois no `blur` dos campos que a pessoa já editou. Nunca a cada tecla.
-- Com 2 ou mais erros no envio: `ErrorSummary` no topo, que recebe foco e tem links para cada campo ([`error-summary.md`](error-summary.md)). Com 1 erro: foco no próprio campo (`focusFormTarget`).
+- Com 2 ou mais erros no envio: `ErrorSummary` no topo, que recebe foco e tem links para cada campo ([`error-summary.md`](error-summary.md)). Com 1 erro: foco no próprio campo (o `ErrorSummary` faz isso também).
 - Campo que pode ter erro precisa de **`id` explícito** no `FormField` ou no `Fieldset` (ex.: `id="cpf"`): é o alvo dos links do resumo.
 - O erro some quando o valor fica válido (no `blur` ou no próximo envio), nunca enquanto a pessoa digita.
 

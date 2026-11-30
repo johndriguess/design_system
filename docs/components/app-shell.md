@@ -194,7 +194,8 @@ export function AppShell({ productName, routeKey, topbar, sidebar, footer, child
       <AnnouncerProvider>
         <ToastProvider>
           <SkipLink />
-          <div className="flex min-h-dvh flex-col bg-canvas">
+          {/* pb-(--sticky-bottom): espaço para rolar o fim da página acima dos toasts (NBR 5.1.3) */}
+          <div className="flex min-h-dvh flex-col bg-canvas pb-(--sticky-bottom)">
             <div ref={headerRef} className="sticky top-0 z-(--z-sticky)">{topbar}</div>
             <div className="flex flex-1 flex-col lg:flex-row">
               {sidebar}

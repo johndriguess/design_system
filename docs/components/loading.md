@@ -167,6 +167,8 @@ export function Loadable({ loading, label, fallback, children, className }: Load
 }
 ```
 
+> **Recarga** (filtro, paginação, atualizar) **não** usa `Loadable`, que esconde o conteúdo. Mantenha o conteúdo anterior visível, marque o contêiner com `aria-busy` e mostre um `Spinner` local (após 300ms, com `useDelayedFlag`). Assim a área não fica vazia nem muda de altura.
+
 > Se o `fallback` for um `<Spinner>`, ele já tem texto: passe `hideLabel` para não duplicar o rótulo no leitor de tela, ou use o mesmo texto e aceite a repetição.
 
 ## Uso

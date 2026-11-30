@@ -1,6 +1,6 @@
 # EmptyState
 
-> Lote: C · Status: rascunho · Itens NBR 17225: 5.3.3, 5.8.15, 5.12.12, 5.13.8
+> Lote: C · Status: rascunho · Itens NBR 17225: 5.3.2, 5.3.5, 5.8.15, 5.12.12, 5.13.8
 
 Ocupa o lugar de uma lista, tabela ou painel **sem conteúdo** e diz:
 1. o que é;

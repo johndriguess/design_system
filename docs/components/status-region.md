@@ -66,13 +66,13 @@ const CLEAR_AFTER_MS = 7000;
 
 export function AnnouncerProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<Record<Politeness, string>>({ polite: "", assertive: "" });
-  const toggle = useRef(false);
+  const toggle = useRef<Record<Politeness, boolean>>({ polite: false, assertive: false });
   const timers = useRef<Partial<Record<Politeness, number>>>({});
 
   const announce = useCallback<Announce>((message, { politeness = "polite" } = {}) => {
-    // espaço invisível alternado: a mesma frase duas vezes seguidas é anunciada de novo
-    toggle.current = !toggle.current;
-    const text = message + (toggle.current ? " " : "");
+    // espaço invisível alternado, por região: a mesma frase duas vezes seguidas é anunciada de novo
+    toggle.current[politeness] = !toggle.current[politeness];
+    const text = message + (toggle.current[politeness] ? "\u00A0" : "");
     setMessages((m) => ({ ...m, [politeness]: text }));
     window.clearTimeout(timers.current[politeness]);
     timers.current[politeness] = window.setTimeout(

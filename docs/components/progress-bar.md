@@ -1,6 +1,6 @@
 # ProgressBar
 
-> Lote: C · Status: rascunho · Itens NBR 17225: 5.2.1, 5.4.2, 5.11.1, 5.11.5, 5.13.8, 5.15.1
+> Lote: C · Status: rascunho · Itens NBR 17225: 5.11.1, 5.11.5, 5.13.8, 5.13.10, 5.13.13, 5.15.1
 
 Mostra o andamento **mensurável** de uma tarefa: upload, importação, etapas de processamento.
 

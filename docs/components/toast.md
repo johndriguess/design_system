@@ -63,11 +63,15 @@ Os toasts ficam numa região no **fim do DOM**, depois do conteúdo e do rodapé
 | Enter / Espaço | Aciona o botão focado |
 
 - O anúncio de um toast com ação inclui o atalho: "Projeto excluído. Para desfazer, pressione F8."
-- Ao fechar o toast que tem o foco, o foco volta para onde estava antes do F8 (ou para o `main`). Nunca fica perdido no `body`.
+- Ao fechar o toast que tem o foco, o foco volta para onde estava antes de entrar nos toasts (por F8, Tab ou clique), ou para o `main`. Nunca fica perdido no `body`.
 
 ## Não cobrir o foco (NBR 5.1.3)
 
-O provider mede a pilha de toasts e grava a altura em `--sticky-bottom`. O `base.css` usa isso em `scroll-padding-bottom`: ao navegar com Tab, o navegador rola o elemento focado para cima dos toasts. Isso só pode ser comprovado no navegador (veja os critérios de aceite).
+O provider mede a pilha de toasts e grava a altura em `--sticky-bottom`. Duas regras usam esse valor:
+- o `base.css` aplica `scroll-padding-bottom`: ao navegar com Tab, o navegador rola o elemento focado para cima dos toasts;
+- o `AppShell` aplica o mesmo valor como `padding-bottom` da página. Sem esse espaço extra, os últimos elementos da página (rodapé, botões no fim de um formulário) não teriam para onde rolar e ficariam atrás da pilha.
+
+Isso só pode ser comprovado no navegador (veja os critérios de aceite). Fora do `AppShell`, o produto aplica `pb-(--sticky-bottom)` no contêiner da página.
 
 ## Acessibilidade
 
@@ -146,9 +150,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback((id: number) => {
     const el = viewportRef.current?.querySelector(`[data-toast-id="${id}"]`);
     const hadFocus = Boolean(el?.contains(document.activeElement));
+    // Um nó removido não dispara mouseleave/blur: sem isto, a pausa ficaria presa
+    if (hadFocus || el?.matches(":hover")) setPaused(false);
     setToasts((ts) => ts.filter((t) => t.id !== id));
     if (hadFocus) restoreFocus();
   }, []);
+
+  useEffect(() => { if (toasts.length === 0) setPaused(false); }, [toasts.length]);
 
   const show = useCallback((o: ToastOptions) => {
     const id = nextId.current++;
@@ -170,7 +178,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       const vp = viewportRef.current;
       if (e.key !== HOTKEY || !vp) return;
       e.preventDefault();
-      if (!vp.contains(document.activeElement)) returnFocus.current = document.activeElement as HTMLElement | null;
       const cards = vp.querySelectorAll<HTMLElement>("[data-toast-id]");
       cards[cards.length - 1]?.querySelector<HTMLElement>("button")?.focus();
     };
@@ -202,7 +209,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-label={hasToasts ? "Notificações" : undefined}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
+        onFocus={(e) => {
+          setPaused(true);
+          // guarda de onde o foco veio (F8, Tab ou clique), para devolvê-lo ao fechar
+          const from = e.relatedTarget as HTMLElement | null;
+          if (!e.currentTarget.contains(from)) returnFocus.current = from;
+        }}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false); }}
         onKeyDown={(e) => { if (e.key === "Escape") restoreFocus(); }}
         className="pointer-events-none fixed inset-x-4 bottom-4 z-(--z-toast) flex flex-col gap-2 sm:left-auto sm:w-96"

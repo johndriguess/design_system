@@ -1,6 +1,6 @@
 # ErrorSummary
 
-> Lote: C · Status: rascunho · Itens NBR 17225: 5.1.4, 5.9.9, 5.9.10, 5.11.1, 5.13.8
+> Lote: C · Status: rascunho · Itens NBR 17225: 5.1.4, 5.3.5, 5.9.9, 5.9.10, 5.11.1, 5.13.8
 
 Lista dos erros de um formulário, no topo, mostrada **no envio**. Recebe o foco e tem um link para cada campo com problema.
 
@@ -9,8 +9,10 @@ Lista dos erros de um formulário, no topo, mostrada **no envio**. Recebe o foco
 | Erros no envio | O que fazer |
 |---|---|
 | 0 | Enviar |
-| **1** | Foco direto no campo com erro: `focusFormTarget(id)` |
+| **1** | Foco direto no campo com erro (o `ErrorSummary` faz isso e não aparece) |
 | **2 ou mais** | `ErrorSummary` no topo do formulário, que recebe o foco |
+
+O `ErrorSummary` fica sempre no topo do `<form>` e decide sozinho entre os dois casos, a cada envio.
 
 - Cada campo continua mostrando o próprio erro (`FormField error`). O resumo **repete** as mensagens, não as substitui.
 - **Não** use para erros de sistema ("servidor indisponível"): use `Alert tone="danger"`.
@@ -28,7 +30,7 @@ Lista dos erros de um formulário, no topo, mostrada **no envio**. Recebe o foco
 
 | Slot | Regra |
 |---|---|
-| contêiner | `rounded-container border-2 border-danger bg-surface p-4`. `tabIndex={-1}` para receber o foco. **Com** anel de foco visível: ele mostra para onde o foco foi |
+| contêiner | `rounded-container border-2 border-danger bg-surface p-4`. `tabIndex={-1}` para receber o foco. **Com** anel de foco visível, via `focus:` explícito (o anel global usa `:focus-visible`, que não aparece após um envio por clique): ele mostra para onde o foco foi |
 | título | `Heading size="lg"`: "Corrija 1 campo para continuar" / "Corrija N campos para continuar" |
 | lista | `<ul role="list">` de links `text-danger-fg underline`. O texto do link é **a mesma mensagem** do campo |
 
@@ -50,11 +52,20 @@ Cada erro tem um `target`, que é o **id explícito** do `FormField` ou do `Fiel
 
 ## Ciclo de vida
 
-1. A pessoa envia com 2+ erros.
-2. O produto renderiza `<ErrorSummary errors={…} submitCount={n} />` no topo do `<form>`.
-3. O resumo recebe o foco a cada **novo envio** (mudança de `submitCount`), não a cada re-render.
-4. Um link leva ao campo. A pessoa corrige; o erro do campo some no `blur` (§10.3).
-5. Ao enviar de novo: sem erros, o formulário segue; com erros, o resumo se atualiza e recebe o foco outra vez.
+Há **dois estados de erro** separados:
+
+| Estado | Atualiza quando | Alimenta |
+|---|---|---|
+| `submitErrors` | Só no envio (retrato do último envio) | `ErrorSummary` |
+| `fieldErrors` | No envio e no `blur` dos campos editados | `error` de cada `FormField`/`Fieldset` |
+
+Se o resumo usasse o estado ao vivo, ele encolheria ou sumiria acima do campo enquanto a pessoa corrige, e o conteúdo da página pularia.
+
+1. A pessoa envia com erros. O produto grava os dois estados e incrementa `submitCount`.
+2. Depois da renderização (efeito), o `ErrorSummary` move o foco: com 1 erro, para o campo, que já tem a mensagem e `aria-invalid`; com 2+, para o próprio resumo.
+3. O foco só muda a cada **novo envio** (mudança de `submitCount`), nunca a cada re-render.
+4. A pessoa segue um link e corrige. O erro do campo some no `blur` (§10.3); o resumo continua igual até o próximo envio.
+5. Novo envio: sem erros, o formulário segue e o resumo some; com erros, o resumo se atualiza e recebe o foco outra vez.
 
 ## Acessibilidade
 
@@ -103,8 +114,9 @@ export function focusFormTarget(target: string): boolean {
 }
 
 export interface ErrorSummaryProps {
+  /** Erros do ÚLTIMO ENVIO, na ordem dos campos (não o estado ao vivo dos campos). */
   errors: FormError[];
-  /** Número de envios. O resumo recebe o foco quando ele muda. */
+  /** Número de envios. O foco muda quando ele muda. */
   submitCount: number;
   className?: string;
 }
@@ -115,12 +127,14 @@ export function ErrorSummary({ errors, submitCount, className }: ErrorSummaryPro
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (errors.length > 0) ref.current?.focus();
-    // foco só a cada novo envio, nunca a cada re-render
+    // Roda depois da renderização: o campo já tem a mensagem e aria-invalid.
+    // Foco só a cada novo envio, nunca a cada re-render.
+    if (errors.length === 1) focusFormTarget(errors[0].target);
+    else if (errors.length > 1) ref.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [submitCount]);
 
-  if (errors.length === 0) return null;
+  if (errors.length < 2) return null;
 
   const onLink = (e: MouseEvent<HTMLAnchorElement>, target: string) => {
     if (focusFormTarget(target)) e.preventDefault();
@@ -130,7 +144,11 @@ export function ErrorSummary({ errors, submitCount, className }: ErrorSummaryPro
     <div
       ref={ref}
       tabIndex={-1}
-      className={clsx("flex flex-col gap-3 rounded-container border-2 border-danger bg-surface p-4", className)}
+      className={clsx(
+        "flex flex-col gap-3 rounded-container border-2 border-danger bg-surface p-4",
+        "focus:outline-2 focus:outline-offset-2 focus:outline-focus", // anel também após envio por clique
+        className,
+      )}
     >
       <Heading size="lg">{titleFor(errors.length)}</Heading>
       <ul role="list" className="flex flex-col gap-2">
@@ -154,21 +172,24 @@ export function ErrorSummary({ errors, submitCount, className }: ErrorSummaryPro
 ## Uso
 
 ```tsx exemplo
-const [errors, setErrors] = useState<FormError[]>([]);
+const [submitErrors, setSubmitErrors] = useState<FormError[]>([]);       // retrato do envio → resumo
+const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({}); // ao vivo → campos
 const [submitCount, setSubmitCount] = useState(0);
 
 function onSubmit(e: FormEvent) {
   e.preventDefault();
   const found = validar(valores);          // FormError[] na ordem dos campos na tela
-  setErrors(found);
-  setSubmitCount((n) => n + 1);
-  if (found.length === 1) focusFormTarget(found[0].target);
+  setSubmitErrors(found);
+  setFieldErrors(Object.fromEntries(found.map((x) => [x.target, x.message])));
+  setSubmitCount((n) => n + 1);            // o ErrorSummary move o foco depois de renderizar
   if (found.length === 0) enviar();
 }
 
+// no blur de um campo já editado: revalida só ele e atualiza fieldErrors (não submitErrors)
+
 <form noValidate onSubmit={onSubmit} className="flex max-w-form flex-col gap-6">
-  {errors.length >= 2 && <ErrorSummary errors={errors} submitCount={submitCount} />}
-  <FormField id="cpf" label="CPF" required error={errors.find((x) => x.target === "cpf")?.message}>
+  <ErrorSummary errors={submitErrors} submitCount={submitCount} />
+  <FormField id="cpf" label="CPF" required error={fieldErrors.cpf}>
     <Input inputMode="numeric" />
   </FormField>
   …
@@ -191,4 +212,6 @@ function onSubmit(e: FormEvent) {
 - [ ] Cada link foca o campo certo, com o rótulo visível acima (inclusive sob a Topbar fixa)
 - [ ] Link para `Fieldset` foca o primeiro controle (ou o marcado)
 - [ ] Re-render sem novo envio não rouba o foco
-- [ ] Com 1 erro, o foco vai direto ao campo e não há resumo
+- [ ] Com 1 erro, o foco vai direto ao campo (já com a mensagem anunciada) e não há resumo
+- [ ] Corrigir um campo não altera o resumo até o próximo envio
+- [ ] O anel de foco aparece no resumo também após envio por clique
