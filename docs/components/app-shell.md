@@ -42,7 +42,14 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
 ### Navegação responsiva (NBR 5.10.4)
 
 - **≥ `lg` (1024px):** a Sidebar fica sempre visível, sticky, com rolagem própria (`max-h-(--viewport-below-header)`).
-- **< `lg`:** a Sidebar fica oculta e o botão **"Menu"** da Topbar a abre como painel logo abaixo do cabeçalho (padrão de divulgação: `aria-expanded` + `aria-controls`). Clicar num link fecha o painel.
+- **< `lg`:** a Sidebar fica oculta e o botão **"Menu"** da Topbar a abre como painel **fixo logo abaixo do cabeçalho** (`top-(--sticky-top)`), com altura máxima e rolagem própria. Assim ela aparece em qualquer posição de rolagem da página. É um padrão de divulgação (`aria-expanded` + `aria-controls`), não um modal.
+- O painel fecha:
+  - ao clicar num link;
+  - ao trocar de rota;
+  - com **Esc**, devolvendo o foco ao botão "Menu";
+  - quando o foco sai dele (Tab para fora).
+  
+  Fechar quando o foco sai é obrigatório: como o painel fica por cima do conteúdo, um elemento focado atrás dele ficaria escondido (NBR 5.1.3).
 - Não há perda de função a 320px: toda a navegação continua alcançável pelo botão.
 
 ### Título da página (NBR 5.13.1)
@@ -51,10 +58,13 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
 
 ### Navegação em SPA
 
-A troca de rota sem recarregar não é anunciada pelo leitor de tela. Por isso, a cada navegação (exceto o primeiro carregamento):
+A troca de rota sem recarregar não é anunciada pelo leitor de tela. O produto passa a rota atual em `routeKey` (ex.: `pathname` do roteador). Quando ela muda (nunca no primeiro carregamento):
 
-1. o `document.title` é atualizado;
-2. o foco vai para o `h1` da nova página (feito pelo `PageHeader`), que é anunciado.
+1. o painel de navegação mobile fecha;
+2. o `document.title` é atualizado (pelo `PageHeader` da nova página);
+3. o foco vai para o `h1` da nova página, que é anunciado.
+
+A detecção é pela **mudança da rota**, não pela montagem do componente. Isso cobre `/faturas/1` → `/faturas/2` (mesmo componente) e não dispara em remontagens nem no duplo efeito do StrictMode. Uma página que move o foco por conta própria (ex.: para o primeiro erro) desliga com `<PageHeader focusOnNavigate={false}>`.
 
 ### Consistência entre páginas (NBR 5.7.15, 5.7.16)
 
@@ -84,7 +94,8 @@ Padding: `px-4 py-6`, `lg:px-8 lg:py-8`.
 ```tsx
 // app-shell.tsx
 import {
-  createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode,
+  createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState,
+  type MutableRefObject, type ReactNode,
 } from "react";
 import { clsx } from "clsx";
 
@@ -93,7 +104,11 @@ interface ShellContextValue {
   hasNav: boolean;
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
+  /** Fecha o painel e devolve o foco ao botão "Menu" (Esc). */
+  closeNavAndRestoreFocus: () => void;
   navId: string;
+  /** Preenchido pela Topbar: botão(ões) "Menu" que controlam o painel. */
+  menuButtonsRef: MutableRefObject<Set<HTMLElement>>;
 }
 
 const ShellContext = createContext<ShellContextValue | null>(null);
@@ -123,16 +138,37 @@ export function SkipLink({ href = "#conteudo", children = "Pular para o conteúd
 
 export interface AppShellProps {
   productName: string;
+  /** Rota atual (ex.: pathname). Ao mudar: fecha o menu mobile e foca o h1 da nova página. */
+  routeKey?: string;
   topbar: ReactNode;
   sidebar?: ReactNode;
   footer?: ReactNode;
   children: ReactNode;
 }
 
-export function AppShell({ productName, topbar, sidebar, footer, children }: AppShellProps) {
+export function AppShell({ productName, routeKey, topbar, sidebar, footer, children }: AppShellProps) {
   const [navOpen, setNavOpen] = useState(false);
   const navId = useId();
   const headerRef = useRef<HTMLDivElement>(null);
+  const menuButtonsRef = useRef<Set<HTMLElement>>(new Set());
+  const lastRoute = useRef(routeKey);
+
+  const closeNavAndRestoreFocus = () => {
+    setNavOpen(false);
+    // foca o botão "Menu" que estiver visível (há uma versão por breakpoint)
+    for (const btn of menuButtonsRef.current) {
+      if (btn.offsetParent !== null) { btn.focus(); break; }
+    }
+  };
+
+  // Troca de rota: fecha o menu e foca o h1 da nova página (nunca no 1º carregamento)
+  useEffect(() => {
+    if (routeKey === lastRoute.current) return;
+    lastRoute.current = routeKey;
+    setNavOpen(false);
+    const h1 = document.querySelector<HTMLElement>("#conteudo h1[tabindex='-1']:not([data-route-focus='off'])");
+    h1?.focus();
+  }, [routeKey]);
 
   // Altura real do cabeçalho → --sticky-top (scroll-padding e sidebar sticky)
   useLayoutEffect(() => {
@@ -145,7 +181,9 @@ export function AppShell({ productName, topbar, sidebar, footer, children }: App
   }, []);
 
   return (
-    <ShellContext.Provider value={{ productName, hasNav: Boolean(sidebar), navOpen, setNavOpen, navId }}>
+    <ShellContext.Provider
+      value={{ productName, hasNav: Boolean(sidebar), navOpen, setNavOpen, closeNavAndRestoreFocus, navId, menuButtonsRef }}
+    >
       <SkipLink />
       <div className="flex min-h-dvh flex-col bg-canvas">
         <div ref={headerRef} className="sticky top-0 z-(--z-sticky)">{topbar}</div>
@@ -187,9 +225,10 @@ export function AppFooter({ children }: { children: ReactNode }) {
 
 ## Uso
 
-```tsx
+```tsx exemplo
 <AppShell
   productName="Faturamento"
+  routeKey={pathname /* do roteador: usePathname(), useLocation().pathname… */}
   topbar={<Topbar brand={<Brand />} search={<SearchForm />} help={<HelpLink />} actions={<AccountMenu />} />}
   sidebar={<Sidebar groups={navGroups} />}
 >

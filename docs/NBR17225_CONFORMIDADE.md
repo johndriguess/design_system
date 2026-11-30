@@ -60,7 +60,7 @@
 |---|---|---|---|---|
 | 5.3.1 Semântica de cabeçalho | R | 1.3.1 | COMP | `Heading` renderiza `h1`–`h6` reais; `level` independente de `size` |
 | 5.3.2 Uso de cabeçalhos | R | 1.3.1, 2.4.6 | REG | Heading só para identificar seção, nunca para estilizar texto |
-| 5.3.3 Cabeçalho principal | Rec ✓ | 2.4.6, 2.4.10 | COMP | `PageHeader` renderiza o único `h1` |
+| 5.3.3 Cabeçalho principal | Rec ✓ | 2.4.6, 2.4.10 | COMP | `PageHeader` renderiza o único `h1`; `Section` e `Card` calculam os demais níveis |
 | 5.3.4 Seções com cabeçalhos | Rec ✓ | 2.4.10 | REG | Toda seção tem heading (visível ou `sr-only`) |
 | 5.3.5 Estrutura de cabeçalhos | R | 1.3.1, 2.4.6, 2.4.10 | REG | Sem pular níveis |
 
@@ -199,7 +199,7 @@
 
 | Item | Tipo | C.S. WCAG 2.2 (citados na norma) | Onde | Como é atendido |
 |---|---|---|---|---|
-| 5.13.1 Título da página | R | 2.4.2 | PROD | `"Página — Produto"` único por rota |
+| 5.13.1 Título da página | R | 2.4.2 | COMP, PROD | `PageHeader` define `"Página — Produto"` via `useDocumentTitle`; o produto garante títulos únicos por rota |
 | 5.13.2 Idioma da página | R | 3.1.1 | PROD | `<html lang="pt-BR">` |
 | 5.13.3 Idioma das partes da página | R | 3.1.2 | REG | `lang` em trechos estrangeiros |
 | 5.13.4 Título do frame | R | 1.3.1, 4.1.2 | REG | Todo `iframe` com `title` único |

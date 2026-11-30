@@ -154,6 +154,8 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `text-primary` | canvas, surface, raised, muted, `accent-subtle`, `status-*-subtle` | **7:1** | 5.11.2 (recomendação adotada) |
 | `text-secondary`, `text-placeholder` | canvas, surface, raised, muted, `accent-subtle`, `status-*-subtle` | **4.5:1** | 5.11.3 |
 | `text-link`, `accent-text` | canvas, surface, raised, muted | **4.5:1** | 5.11.3 |
+| `accent-text` | `accent-subtle` (item atual de navegação, IconButton pressionado) | **4.5:1** | 5.11.3 |
+| `accent`, `line-strong` (indicadores de estado) | `accent-subtle` (barra do item atual, borda do RadioCard marcado) | **3:1** | 5.11.4 |
 | `status-*-text` | canvas, surface, raised, `status-*-subtle` | **4.5:1** | 5.11.3 |
 | `on-accent` | accent, accent-hover, accent-active | **4.5:1** | 5.11.3 |
 | `on-status-*` | `status-*` | **4.5:1** | 5.11.3 |
@@ -605,7 +607,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | Componente | Contrato essencial |
 |---|---|
 | `AppShell` | Regiões nativas, skip link, posição fixa de navegação e ajuda, define `--sticky-top` |
-| `Sidebar` | `<nav aria-label>`, item atual com `aria-current="page"` + indicador de forma. Recolhível com rótulos acessíveis |
+| `Sidebar` | `<nav aria-label>`, item atual com `aria-current="page"` + barra de borda. Modo recolhido adiado para o Lote D (depende do Tooltip) |
 | `Topbar` | `<header>`; busca com `role="search"` |
 | `Tabs` | Padrão APG (setas, ativação manual se o painel for pesado). Aba ativa com borda inferior `line-strong` |
 | `Breadcrumb` | `<nav aria-label="Trilha de navegação">` + `<ol>`; último item `aria-current="page"` |

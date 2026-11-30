@@ -24,18 +24,15 @@ Layout: título e ações na mesma linha a partir de `md`; abaixo disso, as aç�
 
 ## Foco após navegação (SPA)
 
-Na troca de rota (não no primeiro carregamento), o `h1` recebe foco programático (`tabIndex={-1}`) e é anunciado pelo leitor de tela. O anel não aparece porque o `h1` não é um elemento tabulável (regra em `base.css`). Desative com `focusOnNavigate={false}` em páginas que movem o foco por conta própria, como um formulário que foca o primeiro erro.
+Na troca de rota (não no primeiro carregamento), o `AppShell` foca o `h1` (`tabIndex={-1}`), que é anunciado pelo leitor de tela. A detecção é pela prop `routeKey` do `AppShell` (veja `app-shell.md`), não pela montagem do `PageHeader`. O anel não aparece porque o `h1` não é um elemento tabulável (regra em `base.css`). Desative com `focusOnNavigate={false}` em páginas que movem o foco por conta própria, como um formulário que foca o primeiro erro.
 
 ## Implementação de referência
 
 ```tsx
 // page-header.tsx
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Heading } from "./heading";
 import { useDocumentTitle } from "./app-shell";
-
-// true depois da primeira página montada: daí em diante, toda montagem é navegação em SPA
-let hasNavigated = false;
 
 export interface PageHeaderProps {
   title: string;
@@ -50,20 +47,17 @@ export interface PageHeaderProps {
 export function PageHeader({
   title, description, actions, breadcrumb, meta, size = "3xl", focusOnNavigate = true,
 }: PageHeaderProps) {
-  const titleRef = useRef<HTMLHeadingElement>(null);
   useDocumentTitle(title);
-
-  useEffect(() => {
-    if (hasNavigated && focusOnNavigate) titleRef.current?.focus();
-    hasNavigated = true;
-  }, [focusOnNavigate]);
 
   return (
     <div className="flex flex-col gap-4">
       {breadcrumb}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">
-          <Heading ref={titleRef} level={1} size={size} tabIndex={-1}>{title}</Heading>
+          {/* tabIndex -1: alvo do foco após troca de rota (AppShell). data-route-focus="off" desliga. */}
+          <Heading level={1} size={size} tabIndex={-1} data-route-focus={focusOnNavigate ? undefined : "off"}>
+            {title}
+          </Heading>
           {description && <p className="max-w-reading text-base text-fg-secondary">{description}</p>}
           {meta && <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-secondary">{meta}</div>}
         </div>

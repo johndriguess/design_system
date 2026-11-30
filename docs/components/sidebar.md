@@ -43,7 +43,9 @@ A barra é feita com **borda** (`before:border-l-4`), não com fundo: no modo de
 
 ## Mobile
 
-< `lg`, o AppShell esconde a Sidebar e o botão "Menu" da Topbar a mostra como painel sob o cabeçalho, com largura total. Clicar num link fecha o painel. Esse comportamento de divulgação não é modal: não prende o foco nem bloqueia a página.
+< `lg`, o AppShell esconde a Sidebar e o botão "Menu" da Topbar a mostra como painel **fixo sob o cabeçalho** (`top-(--sticky-top)`), com largura total, altura máxima até o fim da tela e rolagem própria. Ele aparece em qualquer posição de rolagem da página.
+
+É um padrão de divulgação, não um modal: não prende o foco nem bloqueia a página. Fecha ao clicar num link, ao trocar de rota, com **Esc** (o foco volta ao botão "Menu") e quando o foco sai do painel. Esse último é obrigatório, porque o painel cobre o conteúdo e esconderia o elemento focado (NBR 5.1.3).
 
 ## Modo recolhido (somente ícones)
 
@@ -113,11 +115,25 @@ export function Sidebar({ groups, label = "Navegação principal", footer, rende
     <nav
       id={shell?.navId}
       aria-label={label}
+      onKeyDown={(e) => {
+        // < lg: Esc fecha o painel e devolve o foco ao botão "Menu"
+        if (e.key === "Escape" && shell?.navOpen) shell.closeNavAndRestoreFocus();
+      }}
+      onBlur={(e) => {
+        // < lg: foco saiu do painel (e não foi para o botão "Menu") → fecha (NBR 5.1.3)
+        const next = e.relatedTarget as HTMLElement | null;
+        if (!shell?.navOpen || !next) return;
+        if (e.currentTarget.contains(next) || shell.menuButtonsRef.current.has(next)) return;
+        shell.setNavOpen(false);
+      }}
       className={clsx(
         shell && !shell.navOpen ? "hidden" : "flex",
-        "w-full shrink-0 flex-col gap-6 border-b border-line-subtle bg-surface p-3",
-        "lg:sticky lg:top-(--sticky-top) lg:flex lg:max-h-(--viewport-below-header) lg:w-64 lg:self-start",
-        "lg:overflow-y-auto lg:border-b-0 lg:border-r",
+        "flex-col gap-6 bg-surface p-3",
+        // < lg: painel fixo sob o cabeçalho, visível em qualquer posição de rolagem
+        "fixed inset-x-0 top-(--sticky-top) z-(--z-drawer) max-h-(--viewport-below-header) overflow-y-auto",
+        "border-b border-line-subtle shadow-overlay",
+        // ≥ lg: coluna lateral fixa
+        "lg:sticky lg:z-auto lg:flex lg:w-64 lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:shadow-none",
       )}
     >
       {groups.map((group, gi) => {
@@ -143,7 +159,7 @@ function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
 }) {
   const [open, setOpen] = useState(hasCurrent(item));
   const subId = useId();
-  const indent = depth > 0 ? "pl-10" : "";
+  const indent = depth > 0 ? "pl-12" : ""; // 48px: alinha após o ícone (12 + 16 + 12 = 40) com folga
 
   if (item.children?.length) {
     return (
