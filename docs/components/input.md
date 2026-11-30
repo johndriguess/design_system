@@ -107,10 +107,19 @@ const heights: Record<Size, string> = {
   lg: "min-h-control-lg px-4",
 };
 
-const surface =
-  "rounded-control border border-line-control bg-surface text-fg " +
+const surface = "rounded-control border border-line-control bg-surface text-fg";
+
+// Estados aplicados ao próprio <input>/<textarea>.
+// ATENÇÃO: `read-only:` só pode ir em campo editável. `:read-only` casa com QUALQUER
+// elemento não editável (um <div> inclusive), então no contêiner usamos has-[input:…].
+const fieldStates =
   "aria-invalid:border-danger disabled:bg-muted disabled:opacity-50 " +
   "read-only:border-line-subtle read-only:bg-muted";
+
+// Os mesmos estados, lidos a partir do contêiner com prefixo/sufixo.
+const wrapperStates =
+  "has-[input[aria-invalid=true]]:border-danger has-[input:disabled]:bg-muted has-[input:disabled]:opacity-50 " +
+  "has-[input:read-only]:border-line-subtle has-[input:read-only]:bg-muted";
 
 const text = "py-2 text-base pointer-fine:text-sm placeholder:text-fg-placeholder";
 
@@ -121,19 +130,19 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { size = "md", prefix, suffix, id, className, type = "text", ...props },
+  { size = "md", prefix, suffix, id, "aria-describedby": describedBy, className, type = "text", ...props },
   ref,
 ) {
-  const field = useField(id);
+  const field = useField({ id, "aria-describedby": describedBy });
 
   if (!prefix && !suffix) {
     return (
       <input
         ref={ref}
         type={type}
-        {...field}
         {...props}
-        className={clsx("block w-full", surface, heights[size], text, className)}
+        {...field}
+        className={clsx("block w-full", surface, fieldStates, heights[size], text, className)}
       />
     );
   }
@@ -141,10 +150,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <div
       className={clsx(
-        "flex w-full items-center gap-2", surface, heights[size],
+        "flex w-full items-center gap-2", surface, wrapperStates, heights[size],
         // o foco é desenhado no contêiner, não no input
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
-        "has-aria-invalid:border-danger has-disabled:bg-muted has-disabled:opacity-50",
         className,
       )}
     >
@@ -152,8 +160,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <input
         ref={ref}
         type={type}
-        {...field}
         {...props}
+        {...field}
         className={clsx("min-w-0 flex-1 bg-transparent focus-visible:outline-none", text)}
       />
       {suffix && <span aria-hidden="true" className="shrink-0 text-sm text-fg-secondary [&_svg]:size-4">{suffix}</span>}
@@ -164,17 +172,17 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {}
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { id, className, rows = 4, ...props },
+  { id, "aria-describedby": describedBy, className, rows = 4, ...props },
   ref,
 ) {
-  const field = useField(id);
+  const field = useField({ id, "aria-describedby": describedBy });
   return (
     <textarea
       ref={ref}
       rows={rows}
-      {...field}
       {...props}
-      className={clsx("block min-h-24 w-full resize-y px-3 leading-normal", surface, text, className)}
+      {...field}
+      className={clsx("block min-h-24 w-full resize-y px-3 leading-normal", surface, fieldStates, text, className)}
     />
   );
 });

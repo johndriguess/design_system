@@ -67,16 +67,16 @@ export interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select(
-  { size = "md", placeholder = "Selecione…", id, className, children, ...props },
+  { size = "md", placeholder = "Selecione…", id, "aria-describedby": describedBy, className, children, ...props },
   ref,
 ) {
-  const field = useField(id);
+  const field = useField({ id, "aria-describedby": describedBy });
   return (
     <div className={clsx("relative w-full", className)}>
       <select
         ref={ref}
-        {...field}
         {...props}
+        {...field}
         className={clsx(
           "block w-full appearance-none rounded-control border border-line-control bg-surface",
           "py-2 pl-3 pr-8 text-base pointer-fine:text-sm text-fg",

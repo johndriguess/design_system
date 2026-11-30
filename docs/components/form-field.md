@@ -82,12 +82,18 @@ interface FieldContextValue {
 
 const FieldContext = createContext<FieldContextValue | null>(null);
 
-/** Props de ligação para o controle dentro de <FormField>. */
-export function useField(explicitId?: string) {
+/**
+ * Props de ligação para o controle dentro de <FormField>.
+ * Dentro de um FormField, o `id` é SEMPRE o do campo (senão o <label for> se perde),
+ * e o `aria-describedby` do controle é somado ao da ajuda/erro, nunca substitui.
+ * Espalhe o retorno DEPOIS das props do controle.
+ */
+export function useField(own: { id?: string; "aria-describedby"?: string } = {}) {
   const ctx = useContext(FieldContext);
+  const describedBy = [ctx?.describedBy, own["aria-describedby"]].filter(Boolean).join(" ") || undefined;
   return {
-    id: explicitId ?? ctx?.id,
-    "aria-describedby": ctx?.describedBy,
+    id: ctx?.id ?? own.id,
+    "aria-describedby": describedBy,
     "aria-invalid": ctx?.invalid || undefined,
     "aria-required": ctx?.required || undefined,
   } as const;
@@ -108,6 +114,8 @@ function ErrorMessage({ id, children }: { id: string; children: ReactNode }) {
 }
 
 export interface FormFieldProps {
+  /** id do controle. Opcional; passe aqui (não no controle) quando precisar de um id fixo. */
+  id?: string;
   label: string;
   hint?: ReactNode;
   error?: ReactNode;
@@ -116,8 +124,9 @@ export interface FormFieldProps {
   className?: string;
 }
 
-export function FormField({ label, hint, error, required = false, children, className }: FormFieldProps) {
-  const id = useId();
+export function FormField({ id: idProp, label, hint, error, required = false, children, className }: FormFieldProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;

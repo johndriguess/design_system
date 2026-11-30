@@ -143,7 +143,7 @@
 | 5.9.4 Rótulo de campo descritivo | R | 2.4.6 | REG | Rótulo identifica o propósito |
 | 5.9.5 Textos de ajuda previsíveis | R | 3.3.2 | COMP | Ajuda sempre entre rótulo e campo |
 | 5.9.6 Campos relacionados | R | 1.3.1 | COMP | `fieldset` + `legend` |
-| 5.9.7 Campos obrigatórios | R | 3.3.2 | COMP | Texto "(obrigatório)" + `required` |
+| 5.9.7 Campos obrigatórios | R | 3.3.2 | COMP | Texto "(obrigatório)" no rótulo + `aria-required="true"` no controle (formulários com `noValidate`; atributo `required` proibido) |
 | 5.9.8 Tipo de dado determinado | R | 1.3.5 | REG | `type`, `inputMode`, `autoComplete` |
 | 5.9.9 Mensagem de erro descritiva | R | 3.3.1 | COMP | Erro em texto, nomeando o campo; `ErrorSummary` |
 | 5.9.10 Sugestão de correção | R | 3.3.3 | REG | Mensagem diz como corrigir |

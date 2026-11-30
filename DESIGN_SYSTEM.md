@@ -130,6 +130,7 @@ Use-os para desempatar decisões que este documento não cobre.
 | Texto na cor da marca | `--accent-text` | `text-accent-fg` | Texto colorido sobre fundos claros |
 | Texto sobre destaque | `--on-accent` | `text-on-accent` | Rótulo do botão primário |
 | Status (×4) | `--status-{danger,warning,success,info}` | `bg-danger`, `text-danger-fg`, `bg-danger-subtle`, `text-on-danger` | Feedback |
+| Perigo hover | `--status-danger-hover` | `hover:bg-danger-hover` | Somente hover do `Button danger` |
 | Foco | `--focus-ring` | `outline-focus` | Já aplicado globalmente em `base.css` |
 
 ### 3.2 Regras de cor
@@ -156,6 +157,7 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `status-*-text` | canvas, surface, raised, `status-*-subtle` | **4.5:1** | 5.11.3 |
 | `on-accent` | accent, accent-hover, accent-active | **4.5:1** | 5.11.3 |
 | `on-status-*` | `status-*` | **4.5:1** | 5.11.3 |
+| `on-status-danger` | `status-danger-hover` | **4.5:1** | 5.11.3 |
 | `text-inverse` | `bg-inverse` | **4.5:1** | 5.11.3 |
 | `border-control` | canvas, surface, raised | **3:1** | 5.11.4 |
 | `accent`, `status-*` (ícones, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
@@ -389,7 +391,7 @@ Todo componente interativo **DEVE** implementar os estados aplicáveis:
 | **Active/Pressed** | `accent-active` / `bg-muted` mais escuro. Toggles: `aria-pressed` + indicador de forma | A ação dispara no **soltar** (`click`), nunca em `pointerdown`/`mousedown` (NBR 5.8.11) |
 | **Selected/Checked** | Indicador de forma (check, preenchimento, borda `line-strong`, sublinhado de 2px) com ≥ 3:1 contra o estado oposto, além da cor. Peso 600 pode acompanhar, nunca sozinho | `aria-selected` / `aria-checked` / `aria-current` |
 | **Disabled** | `opacity-50`, cursor padrão, sem efeito de hover | Ação que pode ficar disponível: **PREFIRA** manter habilitada e explicar o erro ao acionar. Se desabilitar, o motivo **DEVE** estar em texto visível próximo, nunca só em tooltip. `disabled` nativo para itens de formulário; `aria-disabled="true"` quando o elemento precisa continuar focável |
-| **Loading** | Spinner no lugar do ícone ou à esquerda do rótulo. **Largura preservada**, rótulo visível ("Salvando…") | `aria-busy="true"` no contêiner afetado; conclusão anunciada via região de status (NBR 5.13.8); clique duplo ignorado |
+| **Loading** | Botões: spinner centralizado sobre o conteúdo; o rótulo continua no DOM com `opacity-0` (**largura preservada**, nome acessível mantido, rótulo nunca trocado). Áreas de conteúdo: skeleton estático ou spinner com texto ("Carregando relatório…") | Botão: `aria-disabled="true"`, continua focável, clique repetido ignorado. Contêiner: `aria-busy="true"`. Início e conclusão anunciados na região de status (NBR 5.13.8) |
 | **Error** | Borda `border-danger`, ícone + mensagem `text-danger-fg` | `aria-invalid="true"` + `aria-describedby` apontando para a mensagem (NBR 5.9.9) |
 | **Empty** | Componente `EmptyState`: o que é, por que está vazio, próxima ação | — |
 | **Read-only** | Sem borda de controle, fundo `bg-muted`, texto `text-fg` | `readOnly`, continua focável e copiável |
