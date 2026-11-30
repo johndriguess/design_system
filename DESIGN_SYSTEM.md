@@ -197,10 +197,10 @@ Consequências práticas:
 | `text-sm` | 14px | 1.5 | UI densa: tabelas, menus, helper text, rótulos em `compact` |
 | `text-base` | 16px | 1.5 | Corpo padrão, inputs, botões em interfaces públicas |
 | `text-lg` | 18px | 1.5 | Corpo de leitura longa, lead |
-| `text-xl` | 20px | 1.4 | H4 / título de card |
-| `text-2xl` | 24px | 1.3 | H3 / título de seção |
-| `text-3xl` | 30px | 1.25 | H2 / título de página em app |
-| `text-4xl` | 36px | 1.2 | H1 |
+| `text-xl` | 20px | 1.4 | Padrão do H3 / subseção |
+| `text-2xl` | 24px | 1.3 | Padrão do H2 / seção da página |
+| `text-3xl` | 30px | 1.25 | Padrão do H1 em páginas de app |
+| `text-4xl` | 36px | 1.2 | H1 em páginas de conteúdo/marketing |
 | `text-5xl` | 48px | 1.1 | Display (somente páginas de marketing) |
 
 - **NUNCA** use tamanhos fora da escala. `text-6xl`+ não compila; valores arbitrários (`text-[15px]`) são proibidos.
@@ -367,6 +367,7 @@ Regras:
 - **Uma** biblioteca por produto (definida no `BRAND.md`; padrão: Lucide), traço consistente.
 - Tamanho atrelado ao texto: 16px com `text-sm`, 20px com `text-base`/`text-lg`.
 - Ícones servem para **ação** (botão) e **status** (alert, badge de status, validação). **NUNCA** para decorar títulos, itens de lista, badges neutros ou cards de feature.
+- **Exceção:** os itens de primeiro nível da navegação principal (`Sidebar`) podem ter ícones, em **todos** os itens ou em **nenhum**.
 - Ícone ao lado de texto: `aria-hidden="true"` (NBR 5.2.3).
 - Ícone sozinho em botão: o botão **DEVE** ter nome acessível (`aria-label`) e tooltip visível com o mesmo texto (NBR 5.2.2, 5.8.3, 5.13.7).
 - Mesma ação = mesmo ícone e mesmo rótulo em todo o produto (NBR 5.8.4, 5.8.5). Mantenha uma tabela "ação → ícone → rótulo" no `BRAND.md` quando houver mais de 10 ações.
@@ -556,7 +557,14 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | [`select.md`](docs/components/select.md) | Select | ✅ Lote A |
 | [`checkbox-radio.md`](docs/components/checkbox-radio.md) | Checkbox, Radio, RadioCard | ✅ Lote A |
 | [`switch.md`](docs/components/switch.md) | Switch | ✅ Lote A |
-| — | Demais | Contrato resumido (Lotes B–E) |
+| [`app-shell.md`](docs/components/app-shell.md) | AppShell, SkipLink, PageContainer, AppFooter, `useDocumentTitle` | ✅ Lote B |
+| [`topbar.md`](docs/components/topbar.md) | Topbar | ✅ Lote B |
+| [`sidebar.md`](docs/components/sidebar.md) | Sidebar | ✅ Lote B |
+| [`page-header.md`](docs/components/page-header.md) | PageHeader | ✅ Lote B |
+| [`heading.md`](docs/components/heading.md) | Heading, Section | ✅ Lote B |
+| [`card.md`](docs/components/card.md) | Card | ✅ Lote B |
+| [`prose.md`](docs/components/prose.md) | Prose | ✅ Lote B |
+| — | Demais | Contrato resumido (Lotes C–E) |
 
 ### 11.1 Ações
 

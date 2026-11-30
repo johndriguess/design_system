@@ -3,6 +3,26 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatíveis. Elas sempre ficam listadas aqui.
 
+## [Não lançado]
+
+### Adicionado
+
+- Specs do Lote B em `docs/components/`, com implementação de referência verificada (TypeScript strict + Tailwind 4.3):
+  - AppShell, SkipLink, PageContainer, AppFooter, `useDocumentTitle`;
+  - Topbar (busca mobile sem perda de função);
+  - Sidebar (item atual com barra de borda, visível em alto contraste);
+  - PageHeader (foco no `h1` após navegação em SPA);
+  - Heading e Section (nível de título calculado pelo contexto);
+  - Card (variante clicável com link único);
+  - Prose.
+- Tokens `--space-card` (sensível à densidade) e `--viewport-below-header`.
+- `base.css`: estilos completos de `[data-prose]`; alvos de foco programático (`main`, `h1`, `[data-focus-target]` com `tabindex="-1"`) sem anel.
+
+### Alterado
+
+- §4.2: tamanhos padrão dos títulos (`h1` 3xl em apps, 4xl em conteúdo; `h2` 2xl; `h3` xl).
+- §8.1: ícones permitidos nos itens de primeiro nível da navegação principal (todos ou nenhum).
+
 ## [0.1.0] - 2026-11-30
 
 ### Adicionado

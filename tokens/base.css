@@ -39,6 +39,14 @@
   :focus:not(:focus-visible) {
     outline: none;
   }
+  /* Alvos de foco programático (não tabuláveis): <main> do skip link e o <h1>
+     focado após navegação em SPA. Não são "elementos focáveis" (NBR 3.11),
+     então não exibem anel. NUNCA ampliar para [tabindex="-1"] genérico: itens
+     de menus/listas com tabindex roving precisam do anel. */
+  :where(main, h1, [data-focus-target])[tabindex="-1"]:focus {
+    outline: none;
+  }
+
   /* OBRIGATÓRIO em todo contêiner com fundo preenchido: bg-inverse (tooltip,
      snackbar/toast escuro, sidebar inversa), bg-accent (banner da marca) e
      bg-{status} sólido. Sem isto o anel não atinge 3:1 (NBR 5.11.6). */
@@ -70,9 +78,38 @@
   [data-prose] :where(h2, h3, h4) {
     margin-top: 2em;
     margin-bottom: 0.5em;
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+    text-wrap: balance;
   }
+  [data-prose] :where(h2) { @apply text-2xl; }
+  [data-prose] :where(h3) { @apply text-xl; }
+  [data-prose] :where(h4) { @apply text-lg; }
+  [data-prose] > :first-child { margin-top: 0; }
   [data-prose] :where(ul) { list-style: disc; padding-left: 1.5em; }
   [data-prose] :where(ol) { list-style: decimal; padding-left: 1.5em; }
+  [data-prose] :where(li + li) { margin-top: 0.5em; }
+  [data-prose] :where(strong) { font-weight: var(--font-weight-semibold); }
+  [data-prose] :where(blockquote) {
+    border-left: 2px solid var(--border-default);
+    padding-left: 1em;
+    color: var(--text-secondary);
+  }
+  [data-prose] :where(code):not(pre code) {
+    @apply rounded-indicator bg-muted px-1 font-mono text-sm;
+  }
+  [data-prose] :where(pre) {
+    @apply overflow-x-auto rounded-container bg-muted p-4 font-mono text-sm;
+  }
+  [data-prose] :where(hr) {
+    border-top: 1px solid var(--border-subtle);
+    margin-block: 2em;
+  }
+  [data-prose] :where(img, video) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-container-value);
+  }
 
   /* --- Números ------------------------------------------------------------- */
   table, [data-numeric] {

@@ -112,6 +112,11 @@
   --control-h-md: 2.5rem;  /* 40px — padrão                             */
   --control-h-lg: 2.75rem; /* 44px                                      */
   --row-h:        2.75rem; /* altura de linha de tabela (comfortable)   */
+  --space-card:   1.5rem;  /* padding de Card — uso: p-(--space-card)    */
+
+  /* --- Layout do AppShell ---------------------------------------------------
+     --sticky-top é escrito pelo AppShell (altura real da Topbar).            */
+  --viewport-below-header: calc(100dvh - var(--sticky-top, 0px));
 }
 
 /* Ponteiro grosso (touch): todo controle sobe para ≥ 44px (NBR 5.8.6). */
@@ -134,7 +139,8 @@
 
 /* Densidade compacta: apenas para telas de dados (tabelas, admin). */
 [data-density="compact"] {
-  --row-h: 2.25rem;
+  --row-h:      2.25rem;
+  --space-card: 1rem;
 }
 
 /* =============================================================================

@@ -41,7 +41,7 @@ Para atualizar: troque a tag (`#v0.2.0`) e leia o `CHANGELOG.md`.
 - [x] Matriz de conformidade NBR 17225
 - [x] Anti-padrões e matriz de estados
 - [x] Specs do Lote A: Button, IconButton, ButtonLink, FormField, Fieldset, Input, Textarea, Select, Checkbox, Radio, RadioCard, Switch
-- [ ] Lote B: AppShell, SkipLink, Sidebar, Topbar, PageHeader, Heading, Card, Prose
+- [x] Lote B: AppShell, SkipLink, PageContainer, Sidebar, Topbar, PageHeader, Heading, Section, Card, Prose
 - [ ] Lote C: Alert, Toast, Badge, Skeleton, Spinner, EmptyState, ErrorSummary, ProgressBar, região de status
 - [ ] Lote D: Table, Dialog, AlertDialog, Drawer, Tooltip, Popover, DropdownMenu, Tabs, Breadcrumb, Pagination, Combobox
 - [ ] Lote E: DateField, FileUpload, Chart, SessionTimeoutDialog
