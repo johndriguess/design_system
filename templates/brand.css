@@ -1,0 +1,57 @@
+/* =============================================================================
+   BRAND — <NOME DO PRODUTO>
+   -----------------------------------------------------------------------------
+   Copie este arquivo para o projeto e importe DEPOIS do index.css do DS.
+   Sobrescreva SOMENTE primitivos (e, se necessário, --focus-ring).
+   Nunca redefina tokens semânticos aqui sem registrar o motivo no BRAND.md.
+
+   Após editar: revalide os contratos de contraste (DESIGN_SYSTEM.md §3.3)
+   nos dois temas. Verificação automática (script + Kitchen Sink): planejada.
+
+   --focus-ring: se a marca o sobrescrever, declare-o DUAS vezes, em :root e
+   em [data-theme="dark"]. Declarado só em :root, este arquivo (carregado
+   depois) também substitui o valor do tema escuro.
+   ============================================================================= */
+
+/* Fontes: auto-hospedar (woff2) com font-display: swap.
+@font-face {
+  font-family: "Nome da Fonte";
+  src: url("/fonts/nome-da-fonte.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+*/
+
+:root {
+  /* --- Escala da marca: gere 50–950 a partir da cor-base, preservando a
+         luminosidade (L) da escala padrão. Ajuste só croma (C) e matiz (H). */
+  --brand-50:  oklch(0.970 0.020 255);
+  --brand-100: oklch(0.930 0.040 255);
+  --brand-200: oklch(0.870 0.070 255);
+  --brand-300: oklch(0.800 0.090 255);
+  --brand-400: oklch(0.700 0.140 255);
+  --brand-500: oklch(0.600 0.170 255);
+  --brand-600: oklch(0.520 0.170 255);
+  --brand-700: oklch(0.450 0.150 255);
+  --brand-800: oklch(0.380 0.120 255);
+  --brand-900: oklch(0.300 0.090 255);
+  --brand-950: oklch(0.220 0.060 255);
+
+  /* --- Neutros: mesmo L da escala padrão, croma 0.004–0.012, matiz da marca.
+  --neutral-0:   oklch(0.995 0.006 <H>);
+  ...
+  --neutral-950: oklch(0.155 0.006 <H>);
+  */
+
+  /* --- Tipografia */
+  --font-family-sans: "Nome da Fonte", ui-sans-serif, system-ui, sans-serif;
+  --font-family-display: var(--font-family-sans);
+  --tracking-heading: -0.02em; /* 0 para serifadas/humanistas */
+
+  /* --- Raios (personalidade) — só pode DIMINUIR em relação ao teto.
+         Sóbrio/institucional: 0 / 0.125rem / 0.25rem
+         Equilibrado (padrão): 0.25rem / 0.375rem / 0.5rem */
+  --radius-indicator-value: 0.25rem;
+  --radius-control-value:   0.375rem;
+  --radius-container-value: 0.5rem;
+}

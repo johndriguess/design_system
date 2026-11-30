@@ -1,0 +1,141 @@
+/* =============================================================================
+   BASE — comportamentos globais obrigatórios (acessibilidade NBR 17225)
+   -----------------------------------------------------------------------------
+   Requisito de HTML que este arquivo não cobre e o produto DEVE garantir:
+     <html lang="pt-BR" data-theme="light|dark">            (NBR 5.13.2)
+     <meta name="viewport" content="width=device-width, initial-scale=1">
+       — proibido maximum-scale / user-scalable=no           (NBR 5.13.5)
+     <title>Página — Produto</title> único por rota          (NBR 5.13.1)
+   ============================================================================= */
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-family-sans);
+    line-height: 1.5;                        /* NBR 5.12.1 */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Elemento focado nunca fica escondido sob header/rodapé fixos
+       (NBR 5.1.2 / 5.1.3). O AppShell atualiza estas variáveis. */
+    scroll-padding-top: calc(var(--sticky-top, 0px) + 1rem);
+    scroll-padding-bottom: calc(var(--sticky-bottom, 0px) + 1rem);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    font-variant-numeric: normal;
+  }
+
+  /* --- Foco visível (NBR 5.1.1, 5.10.5, 5.11.6) ------------------------------
+     Outline (não box-shadow): continua visível em modo de alto contraste do
+     Windows (forced-colors). Por isso `ring-*` do Tailwind é PROIBIDO para foco. */
+  :focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+  /* Foco por clique de mouse não mostra anel; foco por teclado sempre mostra. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+  /* OBRIGATÓRIO em todo contêiner com fundo preenchido: bg-inverse (tooltip,
+     snackbar/toast escuro, sidebar inversa), bg-accent (banner da marca) e
+     bg-{status} sólido. Sem isto o anel não atinge 3:1 (NBR 5.11.6). */
+  [data-surface="inverse"] {
+    --focus-ring: var(--focus-ring-inverse);
+  }
+
+  /* --- Links em texto: cor + sublinhado (NBR 5.11.1) ----------------------- */
+  :where(p, li, td, dd, blockquote, figcaption) a:where(:not([class])) {
+    color: var(--text-link);
+    text-decoration-line: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  :where(p, li, td, dd, blockquote, figcaption) a:where(:not([class])):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* --- Listas estilizadas sem marcador mantêm semântica (NBR 5.5.1) --------
+     O Safari/VoiceOver remove a semântica de lista quando list-style: none.
+     Em <ul>/<ol> sem marcador, use role="list" (o preflight do Tailwind zera
+     o marcador de todas as listas). */
+
+  /* --- Texto longo (componente Prose): NBR 5.12.2 pela proposição 1 --------
+     Uso: <div data-prose class="max-w-reading">…parágrafos…</div> */
+  [data-prose] :where(p, ul, ol, blockquote, pre, table, figure) + :where(p, ul, ol, blockquote, pre, table, figure) {
+    margin-top: 2em;
+  }
+  [data-prose] :where(h2, h3, h4) {
+    margin-top: 2em;
+    margin-bottom: 0.5em;
+  }
+  [data-prose] :where(ul) { list-style: disc; padding-left: 1.5em; }
+  [data-prose] :where(ol) { list-style: decimal; padding-left: 1.5em; }
+
+  /* --- Números ------------------------------------------------------------- */
+  table, [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- Seleção de texto ---------------------------------------------------- */
+  ::selection {
+    background-color: var(--accent-subtle);
+    color: var(--text-primary);
+  }
+
+  /* --- Texto oculto visualmente, disponível para leitor de tela ----------
+     (o Tailwind já tem `sr-only`; repetido aqui para uso fora de JSX) */
+  .visually-hidden:not(:focus):not(:active) {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  /* --- Movimento reduzido (NBR 5.15.2 adotada) -----------------------------
+     Remove deslocamento/escala; transições de cor e opacidade continuam. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-property: color, background-color, border-color, opacity, outline-color !important;
+    }
+    /* O spinner continua girando devagar: é o único indicador de progresso. */
+    .animate-spin {
+      animation-duration: 1.6s !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
+
+  /* --- Alto contraste do Windows ------------------------------------------- */
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+/* =============================================================================
+   Aplicação do tema antes da pintura (colocar no <head>, inline):
+
+   <script>
+     (function () {
+       try {
+         var t = localStorage.getItem("theme");
+         if (t !== "light" && t !== "dark") {
+           t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+         }
+         document.documentElement.dataset.theme = t;
+       } catch (e) {
+         document.documentElement.dataset.theme = "light";
+       }
+     })();
+   </script>
+   ============================================================================= */

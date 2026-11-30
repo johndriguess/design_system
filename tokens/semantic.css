@@ -1,0 +1,200 @@
+/* =============================================================================
+   CAMADA 2 — TOKENS SEMÂNTICOS
+   -----------------------------------------------------------------------------
+   Intenção de uso. É a ÚNICA camada que componentes podem consumir
+   (via utilitários Tailwind gerados em theme.css).
+
+   Dark mode = redefinir apenas esta camada em [data-theme="dark"].
+   O atributo data-theme é aplicado no <html> pela aplicação (ver base.css).
+
+   Cada token de cor tem um CONTRATO de contraste (DESIGN_SYSTEM.md §3.3),
+   exigido pela ABNT NBR 17225 (5.11.3, 5.11.4, 5.11.5, 5.11.6).
+   ============================================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* --- Fundos ------------------------------------------------------------- */
+  --bg-canvas:  var(--neutral-50);   /* fundo da página                         */
+  --bg-surface: var(--neutral-0);    /* cards, painéis, tabelas                 */
+  --bg-raised:  var(--neutral-0);    /* popovers, menus, dialogs (com sombra)   */
+  --bg-muted:   var(--neutral-100);  /* hover de linha, áreas de apoio, código  */
+  --bg-inverse: var(--neutral-900);  /* tooltips, snackbars                     */
+  --bg-scrim:   oklch(0.155 0.006 255 / 0.5); /* fundo atrás de modais         */
+
+  /* --- Texto (todos ≥ 4.5:1 sobre todos os fundos acima, exceto inverse) --- */
+  --text-primary:     var(--neutral-900); /* contrato ≥ 7:1 (NBR 5.11.2 adotada) */
+  --text-secondary:   var(--neutral-600); /* contrato ≥ 4.5:1                    */
+  --text-placeholder: var(--neutral-600); /* placeholder é texto: ≥ 4.5:1        */
+  --text-disabled:    var(--neutral-400); /* isento (componente inativo)         */
+  --text-inverse:     var(--neutral-50);  /* sobre --bg-inverse, ≥ 7:1           */
+  --text-link:        var(--brand-700);   /* ≥ 4.5:1 + sublinhado obrigatório    */
+
+  /* --- Bordas --------------------------------------------------------------- */
+  --border-subtle:  var(--neutral-200); /* decorativa: divisórias, cards       */
+  --border-default: var(--neutral-300); /* decorativa: tabelas, separação forte */
+  --border-control: var(--neutral-500); /* contrato ≥ 3:1: inputs, checkbox     */
+  --border-strong:  var(--neutral-900); /* seleção, estados ativos              */
+
+  /* --- Destaque (marca) ------------------------------------------------------ */
+  --accent:         var(--brand-600); /* contrato ≥ 3:1 vs fundos (gráfico)     */
+  --accent-hover:   var(--brand-700);
+  --accent-active:  var(--brand-800);
+  --accent-subtle:  var(--brand-50);  /* fundo de seleção/destaque             */
+  --accent-text:    var(--brand-700); /* texto na cor da marca, ≥ 4.5:1         */
+  --on-accent:      var(--neutral-0); /* texto sobre --accent, ≥ 4.5:1          */
+
+  /* --- Status --------------------------------------------------------------
+     --status-x        : ícones, indicadores, preenchimento sólido (≥ 3:1)
+     --status-x-subtle : fundo de Alert/Badge
+     --status-x-text   : texto colorido (≥ 4.5:1 sobre fundos e sobre -subtle)
+     --on-status-x     : texto sobre --status-x (≥ 4.5:1)
+     ------------------------------------------------------------------------ */
+  --status-danger:         var(--red-600);
+  --status-danger-hover:   var(--red-700); /* hover do Button danger        */
+  --status-danger-subtle:  var(--red-50);
+  --status-danger-text:    var(--red-700);
+  --on-status-danger:      var(--neutral-0);
+
+  --status-warning:        var(--amber-600);
+  --status-warning-subtle: var(--amber-50);
+  --status-warning-text:   var(--amber-700);
+  --on-status-warning:     var(--neutral-950);
+
+  --status-success:        var(--green-600);
+  --status-success-subtle: var(--green-50);
+  --status-success-text:   var(--green-700);
+  --on-status-success:     var(--neutral-0);
+
+  --status-info:           var(--blue-600);
+  --status-info-subtle:    var(--blue-50);
+  --status-info-text:      var(--blue-700);
+  --on-status-info:        var(--neutral-0);
+
+  /* --- Foco (NBR 5.1.1, 5.10.5, 5.11.6) ---------------------------------------
+     O outline fica 2px FORA do elemento, ou seja, sobre o fundo do contêiner.
+     --focus-ring: neutro de alto contraste, ≥ 3:1 sobre canvas, surface,
+       raised e muted, independentemente da cor da marca.
+     --focus-ring-inverse: OBRIGATÓRIO dentro de contêineres preenchidos
+       (bg-inverse, bg-accent, bg-{status} sólido). Ative com
+       data-surface="inverse" no contêiner (base.css). Sem isso o anel fica
+       1:1 sobre bg-inverse no claro e 2.6:1 sobre bg-accent no escuro.
+     ------------------------------------------------------------------------ */
+  --focus-ring:         var(--neutral-900);
+  --focus-ring-inverse: var(--neutral-50); /* dentro de áreas --bg-inverse/--accent */
+  --focus-ring-width:   2px;
+  --focus-ring-offset:  2px;
+
+  /* --- Elevação ---------------------------------------------------------------
+     Só para elementos que flutuam de verdade. Cards NÃO usam sombra.
+     ------------------------------------------------------------------------ */
+  --shadow-raised-value:  0 1px 2px oklch(0.155 0.006 255 / 0.06), 0 4px 12px oklch(0.155 0.006 255 / 0.08);
+  --shadow-overlay-value: 0 2px 4px oklch(0.155 0.006 255 / 0.06), 0 16px 40px oklch(0.155 0.006 255 / 0.16);
+
+  /* --- Movimento ------------------------------------------------------------ */
+  --duration-instant: 0ms;
+  --duration-fast:    120ms; /* hover, cor, opacidade        */
+  --duration-base:    200ms; /* abrir menus, popovers        */
+  --duration-slow:    280ms; /* drawers, dialogs             */
+
+  /* --- Camadas (z-index) — uso: z-(--z-modal) ------------------------------ */
+  --z-base:     0;
+  --z-sticky:   10; /* headers/colunas fixas                      */
+  --z-dropdown: 20; /* menus/popovers fora de modais              */
+  --z-drawer:   30;
+  --z-modal:    40;
+  --z-popover:  50; /* menus/tooltips abertos DENTRO de modais    */
+  --z-toast:    60;
+  --z-skiplink: 70; /* link "Pular para o conteúdo" sempre visível */
+
+  /* --- Densidade e alvos de toque (NBR 5.8.6 / 5.8.7) ------------------------ */
+  --control-h-sm: 2.25rem; /* 36px — mínimo do sistema em ponteiro fino */
+  --control-h-md: 2.5rem;  /* 40px — padrão                             */
+  --control-h-lg: 2.75rem; /* 44px                                      */
+  --row-h:        2.75rem; /* altura de linha de tabela (comfortable)   */
+}
+
+/* Ponteiro grosso (touch): todo controle sobe para ≥ 44px (NBR 5.8.6). */
+@media (pointer: coarse) {
+  :root {
+    --control-h-sm: 2.75rem;
+    --control-h-md: 2.75rem;
+    --row-h:        3rem;
+  }
+}
+
+/* Alvos grandes em qualquer ponteiro (NBR 5.8.6 integral). Opção do produto
+   para público amplo: <html data-target-size="large">. Ver BRAND.md §6. */
+[data-target-size="large"] {
+  --control-h-sm: 2.75rem;
+  --control-h-md: 2.75rem;
+  --control-h-lg: 3rem;
+  --row-h:        3rem;
+}
+
+/* Densidade compacta: apenas para telas de dados (tabelas, admin). */
+[data-density="compact"] {
+  --row-h: 2.25rem;
+}
+
+/* =============================================================================
+   DARK MODE
+   ============================================================================= */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas:  var(--neutral-950);
+  --bg-surface: var(--neutral-900);
+  --bg-raised:  var(--neutral-800);
+  --bg-muted:   var(--neutral-800);
+  --bg-inverse: var(--neutral-50);
+  --bg-scrim:   oklch(0.1 0.006 255 / 0.7);
+
+  --text-primary:     var(--neutral-50);
+  --text-secondary:   var(--neutral-400);
+  --text-placeholder: var(--neutral-400);
+  --text-disabled:    var(--neutral-600);
+  --text-inverse:     var(--neutral-900);
+  --text-link:        var(--brand-300);
+
+  --border-subtle:  var(--neutral-800);
+  --border-default: var(--neutral-700);
+  --border-control: var(--neutral-500);
+  --border-strong:  var(--neutral-50);
+
+  --accent:        var(--brand-400);
+  --accent-hover:  var(--brand-300);
+  --accent-active: var(--brand-200);
+  --accent-subtle: var(--brand-900);
+  --accent-text:   var(--brand-300);
+  --on-accent:     var(--neutral-950);
+
+  --status-danger:         var(--red-400);
+  --status-danger-hover:   var(--red-300);
+  --status-danger-subtle:  var(--red-950);
+  --status-danger-text:    var(--red-300);
+  --on-status-danger:      var(--neutral-950);
+
+  --status-warning:        var(--amber-400);
+  --status-warning-subtle: var(--amber-950);
+  --status-warning-text:   var(--amber-300);
+  --on-status-warning:     var(--neutral-950);
+
+  --status-success:        var(--green-400);
+  --status-success-subtle: var(--green-950);
+  --status-success-text:   var(--green-300);
+  --on-status-success:     var(--neutral-950);
+
+  --status-info:           var(--blue-400);
+  --status-info-subtle:    var(--blue-950);
+  --status-info-text:      var(--blue-300);
+  --on-status-info:        var(--neutral-950);
+
+  --focus-ring:         var(--neutral-50);
+  --focus-ring-inverse: var(--neutral-900);
+
+  /* No escuro a sombra quase não aparece: elementos flutuantes usam
+     --bg-raised (mais claro) + borda --border-default. */
+  --shadow-raised-value:  0 4px 12px oklch(0 0 0 / 0.4);
+  --shadow-overlay-value: 0 16px 40px oklch(0 0 0 / 0.6);
+}

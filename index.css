@@ -1,0 +1,13 @@
+/* =============================================================================
+   Ponto de entrada do Design System.
+
+   No projeto (ex.: src/app.css):
+     @import "<caminho>/design_system/index.css";
+     @import "./brand.css";        ← sempre DEPOIS, sobrescreve primitivos em :root
+   ============================================================================= */
+
+@import "tailwindcss";
+@import "./tokens/primitives.css";
+@import "./tokens/semantic.css";
+@import "./tokens/theme.css";
+@import "./tokens/base.css";
