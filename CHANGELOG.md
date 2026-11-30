@@ -15,6 +15,15 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
   - Heading e Section (nível de título calculado pelo contexto);
   - Card (variante clicável com link único);
   - Prose.
+- Specs do Lote C, também verificadas:
+  - região de status única (`AnnouncerProvider`, `useAnnounce`), montada pelo `AppShell`;
+  - Toast (`ToastProvider`, `useToast`): some sozinho só se for informativo, pausa no hover/foco, atalho F8, `--sticky-bottom`;
+  - Alert, Badge (status com ícone; contagem com rótulo oculto obrigatório);
+  - Spinner, Skeleton estático, Loadable e `useDelayedFlag` (espera de 300ms);
+  - ProgressBar (sem modo indeterminado);
+  - EmptyState;
+  - ErrorSummary e `focusFormTarget`.
+- Contratos de contraste (§3.3): ícone `status-*` sobre `status-*-subtle` e preenchimento `accent` sobre `bg-muted`, ≥ 3:1.
 - Tokens `--space-card` (sensível à densidade) e `--viewport-below-header`.
 - `base.css`: estilos completos de `[data-prose]`; alvos de foco programático (`main`, `h1`, `[data-focus-target]` com `tabindex="-1"`) sem anel.
 
@@ -22,6 +31,10 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 - §4.2: tamanhos padrão dos títulos (`h1` 3xl em apps, 4xl em conteúdo; `h2` 2xl; `h3` xl).
 - §8.1: ícones permitidos nos itens de primeiro nível da navegação principal (todos ou nenhum).
+- `Button`: prop `loadingText`, anunciada quando o loading começa.
+- `Fieldset`: prop `id`, para ser alvo do `ErrorSummary`.
+- `AppShell`: monta a região de status e os toasts.
+- §10.4: anúncios sempre via `announce()`; §11.3: `Tag` movida para o Lote D.
 
 ## [0.1.0] - 2026-11-30
 

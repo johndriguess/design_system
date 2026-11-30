@@ -1,6 +1,6 @@
 # AppShell, SkipLink, PageContainer
 
-> Lote: B · Status: rascunho · Itens NBR 17225: 5.1.2, 5.1.3, 5.1.4, 5.4.1–5.4.5, 5.7.11, 5.7.12, 5.7.15, 5.7.16, 5.10.2, 5.10.4, 5.13.1, 5.13.6
+> Lote: B · Status: rascunho · Itens NBR 17225: 5.1.2, 5.1.3, 5.1.4, 5.4.1–5.4.5, 5.7.11, 5.7.12, 5.7.15, 5.7.16, 5.10.2, 5.10.4, 5.13.1, 5.13.6, 5.13.8
 
 Esqueleto de toda página de aplicação. É ele que garante, uma vez só, os requisitos de **estrutura** da norma: regiões nativas, link para pular blocos, navegação e ajuda em posição consistente, foco nunca escondido pelo cabeçalho fixo e título de página.
 
@@ -52,6 +52,10 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
   Fechar quando o foco sai é obrigatório: como o painel fica por cima do conteúdo, um elemento focado atrás dele ficaria escondido (NBR 5.1.3).
 - Não há perda de função a 320px: toda a navegação continua alcançável pelo botão.
 
+### Mensagens de status e toasts (NBR 5.13.8)
+
+O AppShell monta o `AnnouncerProvider` (região de status, [`status-region.md`](status-region.md)) e o `ToastProvider` ([`toast.md`](toast.md)) uma única vez. Qualquer componente dentro dele usa `useAnnounce()` e `useToast()`. Telas fora do AppShell (login, páginas públicas) montam os dois providers por conta própria.
+
 ### Título da página (NBR 5.13.1)
 
 `useDocumentTitle("Faturas")` → `document.title = "Faturas — <Produto>"`. O `PageHeader` chama o hook automaticamente com o próprio título.
@@ -98,6 +102,8 @@ import {
   type MutableRefObject, type ReactNode,
 } from "react";
 import { clsx } from "clsx";
+import { AnnouncerProvider } from "./announcer";
+import { ToastProvider } from "./toast";
 
 interface ShellContextValue {
   productName: string;
@@ -184,15 +190,20 @@ export function AppShell({ productName, routeKey, topbar, sidebar, footer, child
     <ShellContext.Provider
       value={{ productName, hasNav: Boolean(sidebar), navOpen, setNavOpen, closeNavAndRestoreFocus, navId, menuButtonsRef }}
     >
-      <SkipLink />
-      <div className="flex min-h-dvh flex-col bg-canvas">
-        <div ref={headerRef} className="sticky top-0 z-(--z-sticky)">{topbar}</div>
-        <div className="flex flex-1 flex-col lg:flex-row">
-          {sidebar}
-          <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
-        </div>
-        {footer}
-      </div>
+      {/* Região de status e toasts: montadas uma vez, no fim do DOM (status-region.md, toast.md) */}
+      <AnnouncerProvider>
+        <ToastProvider>
+          <SkipLink />
+          <div className="flex min-h-dvh flex-col bg-canvas">
+            <div ref={headerRef} className="sticky top-0 z-(--z-sticky)">{topbar}</div>
+            <div className="flex flex-1 flex-col lg:flex-row">
+              {sidebar}
+              <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
+            </div>
+            {footer}
+          </div>
+        </ToastProvider>
+      </AnnouncerProvider>
     </ShellContext.Provider>
   );
 }

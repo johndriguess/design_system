@@ -163,6 +163,8 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `text-inverse` | `bg-inverse` | **4.5:1** | 5.11.3 |
 | `border-control` | canvas, surface, raised | **3:1** | 5.11.4 |
 | `accent`, `status-*` (ícones, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
+| `status-*` (ícone de Alert e Badge) | `status-*-subtle` | **3:1** | 5.11.5 |
+| `accent` (preenchimento do ProgressBar) | `bg-muted` (trilha) | **3:1** | 5.11.5 |
 | `focus-ring` | canvas, surface, raised, muted | **3:1** | 5.11.6 |
 | `focus-ring-inverse` | `bg-inverse`, `bg-accent`, `bg-{status}` sólidos | **3:1** | 5.11.6 |
 | `text-disabled` | — | isento | 5.11.3 (componente inativo) |
@@ -488,10 +490,11 @@ Texto de ajuda                ← id ligado via aria-describedby
 
 ### 10.4 Feedback e mensagens de status (NBR 5.13.8)
 
-- Mensagens que aparecem sem receber foco usam região viva:
-  - `role="status"` para sucesso, informação e "3 resultados encontrados";
-  - `role="alert"` só para erros que exigem atenção imediata.
-- A região viva **DEVE** existir no DOM antes da mensagem ser inserida.
+- Mensagens que aparecem sem receber foco são anunciadas com **`announce()`** ([`status-region.md`](docs/components/status-region.md)). Ele usa as regiões vivas que o `AppShell` monta uma vez:
+  - educada (`role="status"`) para sucesso, informação e "3 resultados encontrados";
+  - assertiva (`role="alert"`) só para erros que exigem atenção imediata.
+- A região viva **DEVE** existir no DOM antes da mensagem ser inserida. Por isso **NUNCA** crie `role="status"`/`role="alert"` junto com a mensagem.
+- Mensagem que recebe foco (resumo de erros, dialog) **não** é anunciada também: o foco já faz o leitor ler.
 - Toast:
   - some sozinho só se for informativo, com ≥ 6s e pausa no hover/foco;
   - toast com **ação** (ex.: "Desfazer") **NUNCA** some sozinho;
@@ -566,7 +569,15 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | [`heading.md`](docs/components/heading.md) | Heading, Section | ✅ Lote B |
 | [`card.md`](docs/components/card.md) | Card | ✅ Lote B |
 | [`prose.md`](docs/components/prose.md) | Prose | ✅ Lote B |
-| — | Demais | Contrato resumido (Lotes C–E) |
+| [`status-region.md`](docs/components/status-region.md) | AnnouncerProvider, `useAnnounce` | ✅ Lote C |
+| [`toast.md`](docs/components/toast.md) | ToastProvider, `useToast` | ✅ Lote C |
+| [`alert.md`](docs/components/alert.md) | Alert | ✅ Lote C |
+| [`badge.md`](docs/components/badge.md) | Badge | ✅ Lote C |
+| [`loading.md`](docs/components/loading.md) | Spinner, Skeleton, SkeletonText, Loadable, `useDelayedFlag` | ✅ Lote C |
+| [`progress-bar.md`](docs/components/progress-bar.md) | ProgressBar | ✅ Lote C |
+| [`empty-state.md`](docs/components/empty-state.md) | EmptyState | ✅ Lote C |
+| [`error-summary.md`](docs/components/error-summary.md) | ErrorSummary, `focusFormTarget` | ✅ Lote C |
+| — | Demais | Contrato resumido (Lotes D–E) |
 
 ### 11.1 Ações
 
@@ -596,11 +607,12 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 |---|---|
 | `Alert` | Variantes de status. Ícone + título + texto. Na página, não flutua. `role="alert"` só se surgir dinamicamente e for urgente |
 | `Toast` | §10.4. Canto inferior, `z-(--z-toast)`, nunca cobre foco. Se usar `bg-inverse`: `data-surface="inverse"` obrigatório |
-| `Badge` / `Tag` | Texto curto. Status = ícone/ponto + texto. Neutro = sem ícone |
+| `Badge` | Texto curto, não interativo. Status = ícone + texto. Neutro = sem ícone |
+| `Tag` (Lote D) | Filtro removível, interativo; vem com os filtros da `Table` e o `Combobox` múltiplo |
 | `Skeleton` | **Estático** (sem shimmer). Só após 300ms de espera. Contêiner com `aria-busy` |
 | `Spinner` | Só para ações bloqueantes. Acompanha texto ("Carregando relatório…") |
 | `EmptyState` | Título + descrição + ação primária. Sem ilustração genérica |
-| `ProgressBar` | `<progress>` ou `role="progressbar"` com `aria-valuenow` e rótulo |
+| `ProgressBar` | `role="progressbar"` com `aria-valuenow` e rótulo visível. Sem modo indeterminado (use `Spinner`) |
 
 ### 11.4 Navegação
 

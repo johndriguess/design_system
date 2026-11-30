@@ -61,7 +61,7 @@ Ordem num grupo de ações: **primária primeiro, à esquerda** (`Salvar` · `Ca
 | Active | primary → `accent-active`; secondary → `border-line-strong` | Ação dispara no `click` (soltar), nunca em `pointerdown` (NBR 5.8.11) |
 | Focus-visible | Outline global 2px. Em contêiner preenchido, o contêiner precisa de `data-surface="inverse"` | Não sobrescrever |
 | Disabled | `opacity-50`, sem hover | `disabled` nativo. **PREFIRA** manter habilitado e validar ao acionar. Se desabilitar, o motivo fica em texto visível, ligado por `aria-describedby` |
-| Loading | Spinner centralizado, rótulo com `opacity-0` (largura preservada; o nome acessível continua) | `aria-disabled="true"` (continua focável), clique ignorado; texto de progresso anunciado na região de status da página (Lote C) |
+| Loading | Spinner centralizado, rótulo com `opacity-0` (largura preservada; o nome acessível continua) | `aria-disabled="true"` (continua focável), clique ignorado. Com `loadingText` (ex.: "Salvando alterações…"), o início é anunciado na região de status ([`status-region.md`](status-region.md)). A conclusão é anunciada pelo produto (Toast ou `announce()`) |
 | Pressed (só IconButton toggle) | `bg-accent-subtle` + `text-accent-fg` + borda `line-strong` | `aria-pressed`. O rótulo **não muda** com o estado |
 
 ## Teclado
@@ -91,9 +91,10 @@ Ordem num grupo de ações: **primária primeiro, à esquerda** (`Salvar` · `Ca
 
 ```tsx
 // button.tsx
-import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { forwardRef, useEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { clsx } from "clsx";
+import { useAnnounce } from "./announcer";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
@@ -141,16 +142,25 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
   size?: Size;
   loading?: boolean;
+  /** Anunciado quando `loading` passa a true: "Salvando alterações…". */
+  loadingText?: string;
   iconStart?: ReactNode;
   iconEnd?: ReactNode;
   fullWidth?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "secondary", size = "md", type = "button", loading = false, iconStart, iconEnd,
+  { variant = "secondary", size = "md", type = "button", loading = false, loadingText, iconStart, iconEnd,
     fullWidth, className, children, onClick, ...props },
   ref,
 ) {
+  const announce = useAnnounce();
+  const wasLoading = useRef(loading);
+  useEffect(() => {
+    if (loading && !wasLoading.current && loadingText) announce(loadingText);
+    wasLoading.current = loading;
+  }, [loading, loadingText, announce]);
+
   return (
     <button
       ref={ref}
@@ -265,6 +275,7 @@ export const ButtonLink = forwardRef<HTMLAnchorElement, ButtonLinkProps>(functio
 - [ ] Todas as variantes × tamanhos × estados renderizam com os tokens corretos, nos dois temas
 - [ ] Hover não altera botão `disabled` nem `aria-disabled`
 - [ ] Loading: largura idêntica, foco mantido, clique repetido ignorado, nome acessível preservado
+- [ ] `loadingText` é anunciado uma vez quando o loading começa
 - [ ] Rótulo longo quebra linha a 320px sem cortar; botão cresce na altura
 - [ ] `IconButton` sem `label` não compila (TypeScript)
 - [ ] `ButtonLink external` anuncia "(abre em nova aba)"

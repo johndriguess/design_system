@@ -36,7 +36,8 @@ Espaçamento: `gap-1` entre rótulo e ajuda; `gap-2` entre esse bloco, o erro e 
 - Campo obrigatório: `aria-required="true"` (o `useField` aplica) **e** o marcador visível. Não use o atributo `required`, que dispara o balão nativo.
 - Se quase todos os campos forem obrigatórios, ainda assim marque **cada** obrigatório. Não troque por "todos são obrigatórios, exceto…": o marcador por campo é perceptível a todos (NBR 5.9.7).
 - Validação: no envio, e depois no `blur` dos campos que a pessoa já editou. Nunca a cada tecla.
-- Com 2 ou mais erros no envio: `ErrorSummary` no topo, que recebe foco e tem links para cada campo (Lote C). Com 1 erro: foco no próprio campo.
+- Com 2 ou mais erros no envio: `ErrorSummary` no topo, que recebe foco e tem links para cada campo ([`error-summary.md`](error-summary.md)). Com 1 erro: foco no próprio campo (`focusFormTarget`).
+- Campo que pode ter erro precisa de **`id` explícito** no `FormField` ou no `Fieldset` (ex.: `id="cpf"`): é o alvo dos links do resumo.
 - O erro some quando o valor fica válido (no `blur` ou no próximo envio), nunca enquanto a pessoa digita.
 
 ## Mensagens de erro: como escrever
@@ -151,6 +152,8 @@ export function FormField({ id: idProp, label, hint, error, required = false, ch
 /* ---------------------------------------------------------------- Fieldset */
 
 export interface FieldsetProps {
+  /** id do fieldset. Explícito quando o grupo pode ter erro (alvo do ErrorSummary). */
+  id?: string;
   legend: string;
   hint?: ReactNode;
   error?: ReactNode;
@@ -159,13 +162,15 @@ export interface FieldsetProps {
   className?: string;
 }
 
-export function Fieldset({ legend, hint, error, required = false, children, className }: FieldsetProps) {
-  const id = useId();
+export function Fieldset({ id: idProp, legend, hint, error, required = false, children, className }: FieldsetProps) {
+  const autoId = useId();
+  const id = idProp ?? autoId;
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
 
   return (
     <fieldset
+      id={id}
       aria-describedby={[hintId, errorId].filter(Boolean).join(" ") || undefined}
       className={clsx("min-w-0", className)}
     >
@@ -188,13 +193,13 @@ export function Fieldset({ legend, hint, error, required = false, children, clas
 
 ## Uso
 
-```tsx
+```tsx exemplo
 <form noValidate onSubmit={handleSubmit} className="flex max-w-form flex-col gap-6">
-  <FormField label="CPF" hint="Somente números" required error={errors.cpf}>
+  <FormField id="cpf" label="CPF" hint="Somente números" required error={errors.cpf}>
     <Input inputMode="numeric" autoComplete="off" />
   </FormField>
 
-  <Fieldset legend="Forma de contato preferida" required error={errors.contato}>
+  <Fieldset id="contato" legend="Forma de contato preferida" required error={errors.contato}>
     <Radio name="contato" value="email" label="E-mail" />
     <Radio name="contato" value="telefone" label="Telefone" />
   </Fieldset>

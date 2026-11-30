@@ -42,8 +42,8 @@ Para atualizar: troque a tag (`#v0.2.0`) e leia o `CHANGELOG.md`.
 - [x] Anti-padrões e matriz de estados
 - [x] Specs do Lote A: Button, IconButton, ButtonLink, FormField, Fieldset, Input, Textarea, Select, Checkbox, Radio, RadioCard, Switch
 - [x] Lote B: AppShell, SkipLink, PageContainer, Sidebar, Topbar, PageHeader, Heading, Section, Card, Prose
-- [ ] Lote C: Alert, Toast, Badge, Skeleton, Spinner, EmptyState, ErrorSummary, ProgressBar, região de status
-- [ ] Lote D: Table, Dialog, AlertDialog, Drawer, Tooltip, Popover, DropdownMenu, Tabs, Breadcrumb, Pagination, Combobox
+- [x] Lote C: Alert, Toast, Badge, Skeleton, Spinner, EmptyState, ErrorSummary, ProgressBar, região de status
+- [ ] Lote D: Table, Dialog, AlertDialog, Drawer, Tooltip, Popover, DropdownMenu, Tabs, Breadcrumb, Pagination, Combobox, Tag
 - [ ] Lote E: DateField, FileUpload, Chart, SessionTimeoutDialog
 - [ ] Padrões (§12) detalhados
 - [ ] Paleta categórica para gráficos (≥ 3:1)

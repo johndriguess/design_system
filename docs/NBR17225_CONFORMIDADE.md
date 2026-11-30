@@ -145,7 +145,7 @@
 | 5.9.6 Campos relacionados | R | 1.3.1 | COMP | `fieldset` + `legend` |
 | 5.9.7 Campos obrigatórios | R | 3.3.2 | COMP | Texto "(obrigatório)" no rótulo + `aria-required="true"` no controle (formulários com `noValidate`; atributo `required` proibido) |
 | 5.9.8 Tipo de dado determinado | R | 1.3.5 | REG | `type`, `inputMode`, `autoComplete` |
-| 5.9.9 Mensagem de erro descritiva | R | 3.3.1 | COMP | Erro em texto, nomeando o campo; `ErrorSummary` |
+| 5.9.9 Mensagem de erro descritiva | R | 3.3.1 | COMP | Erro em texto, nomeando o campo; `ErrorSummary` com links e foco (`error-summary.md`) |
 | 5.9.10 Sugestão de correção | R | 3.3.3 | REG | Mensagem diz como corrigir |
 | 5.9.11 Prevenção de erro | Rec ◐ | 3.3.4, 3.3.6 | REG | Desfazer ou confirmação em toda ação destrutiva. **Justificativa:** formulários simples e reversíveis (ex.: editar nome de exibição) não exigem etapa de revisão |
 | 5.9.12 Prevenção de erro para formulários críticos | R | 3.3.4 | REG, PROD | Revisão, confirmação ou desfazer; o produto lista os formulários críticos no `BRAND.md` |
@@ -206,7 +206,7 @@
 | 5.13.5 Zoom não bloqueado | R | 1.4.4, 1.4.10 | PROD | Viewport sem `maximum-scale`/`user-scalable=no` |
 | 5.13.6 Ordem de leitura | R | 1.3.2 | REG | DOM em ordem lógica |
 | 5.13.7 Texto visível no nome acessível | R | 2.5.3 | REG | `aria-label` começa com o texto visível |
-| 5.13.8 Mensagens de status | R | 4.1.3 | COMP | `Toast`/contagens em `role="status"`/`alert` (§10.4) |
+| 5.13.8 Mensagens de status | R | 4.1.3 | COMP | Região de status única montada pelo `AppShell` + `announce()` (`status-region.md`); usada por Toast, `Button loadingText`, contagens e cargas; `ErrorSummary` por foco (§10.4) |
 | 5.13.9 Propósito identificável | Rec ✓ | 1.3.6 | REG | `autoComplete` + regiões nativas |
 | 5.13.10 Componentes com nome acessível | R | 4.1.2 | COMP | Props de rótulo obrigatórias |
 | 5.13.11 Elementos nativos | Rec ◐ | 1.3.1 | COMP | Nativo primeiro. **Justificativa:** sem equivalente nativo (combobox, menu, tabs) usa-se biblioteca APG, que atende 5.13.12 e 5.13.13 |
