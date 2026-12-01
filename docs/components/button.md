@@ -79,7 +79,8 @@ Ordem num grupo de ações: **primária primeiro, à esquerda** (`Salvar` · `Ca
   - `IconButton`: prop `label` obrigatória → `aria-label`.
 - **Texto visível no nome** (NBR 5.13.7): nunca use `aria-label` diferente do rótulo visível. Para dar contexto extra (ex.: "Excluir" em cada linha), use texto oculto **depois** do visível: `Excluir <span class="sr-only">pedido 1234</span>`.
 - **Ícones** sempre `aria-hidden="true"` (NBR 5.2.3).
-- **Tooltip do IconButton:** obrigatório quando o `Tooltip` existir (Lote D), com o mesmo texto do `label`. Nunca atributo `title`.
+- **Tooltip do IconButton:** automático, com o mesmo texto do `label` ([`tooltip.md`](tooltip.md), modo `redundant`: o nome não é lido duas vezes). Nunca atributo `title`.
+- **Gatilhos do React Aria** (DropdownMenu, Popover) usam o `Button` do React Aria com `buttonClasses()`/`iconButtonClasses()`: mesmo visual e estados.
 - **Link externo / nova aba** (NBR 5.7.6, 5.7.8): `ButtonLink external` adiciona ícone e "(abre em nova aba)" oculto.
 - **Contraste:**
   - `on-accent` sobre `accent`/`accent-hover`/`accent-active` ≥ 4.5:1;
@@ -95,9 +96,12 @@ import { forwardRef, useEffect, useRef, type AnchorHTMLAttributes, type ButtonHT
 import { ExternalLink, Loader2 } from "lucide-react";
 import { clsx } from "clsx";
 import { useAnnounce } from "./announcer";
+import { Tooltip } from "./tooltip";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md" | "lg";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+type Variant = ButtonVariant;
+type Size = ButtonSize;
 
 const base =
   "relative inline-flex items-center justify-center gap-2 rounded-control border font-medium text-center " +
@@ -135,6 +139,16 @@ const iconSizes: Record<Size, string> = {
   md: "size-control-md [&_svg]:size-4",
   lg: "size-control-lg [&_svg]:size-5",
 };
+
+/**
+ * Classes do Button para gatilhos de componentes do React Aria (menu, popover),
+ * que exigem o Button deles. Mesmo visual, mesmos estados.
+ */
+export const buttonClasses = (variant: Variant = "secondary", size: Size = "md") =>
+  clsx(base, variants[variant].button, sizes[size]);
+
+export const iconButtonClasses = (variant: Exclude<Variant, "primary"> = "ghost", size: Size = "md") =>
+  clsx(base, variants[variant].button, iconSizes[size]);
 
 /* ------------------------------------------------------------------ Button */
 
@@ -203,8 +217,9 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
   { label, icon, variant = "ghost", size = "md", pressed, type = "button", className, ...props },
   ref,
 ) {
-  // TODO(Lote D): envolver com <Tooltip content={label}>.
+  // Tooltip com o mesmo texto do label (redundant: o nome não é lido duas vezes)
   return (
+    <Tooltip content={label} redundant>
     <button
       ref={ref}
       type={type}
@@ -219,6 +234,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
     >
       <span aria-hidden="true" className="inline-flex">{icon}</span>
     </button>
+    </Tooltip>
   );
 });
 

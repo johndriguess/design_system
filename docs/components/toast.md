@@ -62,6 +62,7 @@ Os toasts ficam numa região no **fim do DOM**, depois do conteúdo e do rodapé
 | Esc | Dentro dos toasts: devolve o foco para onde estava antes do F8, sem fechar |
 | Enter / Espaço | Aciona o botão focado |
 
+- Com um `Dialog` aberto, os toasts continuam visíveis e o F8 continua funcionando: a pilha tem `data-react-aria-top-layer`, que o React Aria exclui do ocultamento e da contenção de foco do modal.
 - O anúncio de um toast com ação inclui o atalho: "Projeto excluído. Para desfazer, pressione F8."
 - Ao fechar o toast que tem o foco, o foco volta para onde estava antes de entrar nos toasts (por F8, Tab ou clique), ou para o `main`. Nunca fica perdido no `body`.
 
@@ -205,6 +206,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         ref={viewportRef}
+        // top layer do React Aria: continua visível e alcançável (F8) com um Dialog aberto
+        data-react-aria-top-layer=""
         role={hasToasts ? "region" : undefined}
         aria-label={hasToasts ? "Notificações" : undefined}
         onMouseEnter={() => setPaused(true)}

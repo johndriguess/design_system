@@ -46,6 +46,7 @@ Mensagens:
 
 - `role="status"` implica `aria-live="polite"`, e `role="alert"`, `aria-live="assertive"`. Os dois papéis aparecem explícitos para compatibilidade.
 - As regiões usam `.sr-only` (recorte), nunca `display: none` nem `hidden`: uma região oculta assim não é lida.
+- Com um `Dialog` aberto, o React Aria oculta o resto da página, mas preserva elementos com `data-live-announcer="true"`. Por isso as duas regiões têm esse atributo e continuam sendo lidas sob modais.
 - O anúncio **complementa**, nunca substitui, a mudança visível. Quem não usa leitor de tela precisa ver a mesma informação (NBR 5.8.15).
 
 ## Implementação de referência
@@ -86,8 +87,9 @@ export function AnnouncerProvider({ children }: { children: ReactNode }) {
   return (
     <AnnouncerContext.Provider value={announce}>
       {children}
-      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{messages.polite}</div>
-      <div role="alert" aria-live="assertive" aria-atomic="true" className="sr-only">{messages.assertive}</div>
+      {/* data-live-announcer: o Modal do React Aria não oculta estas regiões (dialog.md) */}
+      <div data-live-announcer="true" role="status" aria-live="polite" aria-atomic="true" className="sr-only">{messages.polite}</div>
+      <div data-live-announcer="true" role="alert" aria-live="assertive" aria-atomic="true" className="sr-only">{messages.assertive}</div>
     </AnnouncerContext.Provider>
   );
 }

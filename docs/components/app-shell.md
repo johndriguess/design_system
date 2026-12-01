@@ -54,6 +54,8 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
 
 ### Mensagens de status e toasts (NBR 5.13.8)
 
+O AppShell também envolve tudo com o `I18nProvider locale="pt-BR"` do React Aria: sem ele, os textos internos ("Nenhum resultado", anúncios do Combobox) e a comparação sem acento seguiriam o idioma do navegador.
+
 O AppShell monta o `AnnouncerProvider` (região de status, [`status-region.md`](status-region.md)) e o `ToastProvider` ([`toast.md`](toast.md)) uma única vez. Qualquer componente dentro dele usa `useAnnounce()` e `useToast()`. Telas fora do AppShell (login, páginas públicas) montam os dois providers por conta própria.
 
 ### Título da página (NBR 5.13.1)
@@ -102,6 +104,7 @@ import {
   type MutableRefObject, type ReactNode,
 } from "react";
 import { clsx } from "clsx";
+import { I18nProvider } from "react-aria-components";
 import { AnnouncerProvider } from "./announcer";
 import { ToastProvider } from "./toast";
 
@@ -191,6 +194,8 @@ export function AppShell({ productName, routeKey, topbar, sidebar, footer, child
       value={{ productName, hasNav: Boolean(sidebar), navOpen, setNavOpen, closeNavAndRestoreFocus, navId, menuButtonsRef }}
     >
       {/* Região de status e toasts: montadas uma vez, no fim do DOM (status-region.md, toast.md) */}
+      {/* pt-BR fixo: o React Aria usaria o idioma do navegador nos textos e no filtro */}
+      <I18nProvider locale="pt-BR">
       <AnnouncerProvider>
         <ToastProvider>
           <SkipLink />
@@ -205,6 +210,7 @@ export function AppShell({ productName, routeKey, topbar, sidebar, footer, child
           </div>
         </ToastProvider>
       </AnnouncerProvider>
+      </I18nProvider>
     </ShellContext.Provider>
   );
 }
