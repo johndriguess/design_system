@@ -5,6 +5,8 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+## [0.4.0] - 2026-12-01
+
 ### Adicionado
 
 - Specs do Lote E, com implementação de referência verificada:

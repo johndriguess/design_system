@@ -14,7 +14,7 @@ Design system genérico para os produtos web (TypeScript + React + Tailwind CSS 
 1. Instale a versão desejada direto do GitHub (requer `tailwindcss@^4.1` no projeto):
 
    ```bash
-   npm install github:<usuario>/design_system#v0.3.0
+   npm install github:<usuario>/design_system#v0.4.0
    ```
 
 2. Copie `node_modules/design_system/templates/BRAND.md` e `brand.css` para o projeto e preencha.
@@ -33,7 +33,7 @@ Design system genérico para os produtos web (TypeScript + React + Tailwind CSS 
    componente em `node_modules/design_system/docs/components/` antes de mexer nele.
    ```
 
-Para atualizar: troque a tag (ex.: `#v0.4.0`) e leia o `CHANGELOG.md`.
+Para atualizar: troque a tag (ex.: `#v0.5.0`) e leia o `CHANGELOG.md`.
 
 ### Dependências do código de referência
 
