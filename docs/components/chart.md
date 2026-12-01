@@ -186,7 +186,7 @@ export function BarList({ items, format, slot = 1, sort = true }: BarListProps) 
           key={r.id}
           className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(0,12rem)_1fr_auto]"
         >
-          <span className="text-fg [overflow-wrap:anywhere]">{r.label}</span>
+          <span className="text-fg wrap-anywhere">{r.label}</span>
           <span aria-hidden="true" className="col-span-2 row-start-2 h-4 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <span
               className={clsx(

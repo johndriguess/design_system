@@ -1,12 +1,17 @@
 // Casca do Kitchen Sink: o próprio AppShell + Topbar + Sidebar do DS.
 import { useState, type ReactNode } from "react";
 import {
-  BarChart3, Bell, ClipboardCheck, FormInput, Layers, MousePointerClick, Navigation, Palette, SlidersHorizontal,
+  BarChart3, Bell, CircleHelp, ClipboardCheck, FormInput, Layers, MousePointerClick, Navigation, Palette, Search, SlidersHorizontal,
+  Table2,
 } from "lucide-react";
 import { AppFooter, AppShell, PageContainer } from "./ds/app-shell";
 import { Topbar } from "./ds/topbar";
 import { Sidebar, type NavGroup } from "./ds/sidebar";
 import { Popover } from "./ds/popover";
+import { Input } from "./ds/input";
+import { ButtonLink, iconButtonClasses } from "./ds/button";
+import { Tooltip } from "./ds/tooltip";
+import { useToast } from "./ds/toast";
 import { SettingsForm } from "./settings-form";
 import { useHashPath } from "./router";
 import { TokensPage } from "./pages/tokens";
@@ -39,16 +44,66 @@ function Brand({ compact = false }: { compact?: boolean }) {
   );
 }
 
+/** Link com só ícone (< sm), no orçamento de 44px da Topbar (topbar.md). */
+function IconLink({ href, label, icon }: { href: string; label: string; icon: ReactNode }) {
+  return (
+    <Tooltip content={label} redundant>
+      <a href={href} aria-label={label} className={iconButtonClasses("ghost")}>
+        <span aria-hidden="true" className="inline-flex">{icon}</span>
+      </a>
+    </Tooltip>
+  );
+}
+
+/** Ajuda na mesma posição em todos os tamanhos: texto ≥ sm, ícone < sm. */
+function HelpLink() {
+  return (
+    <>
+      {/* display no invólucro: no próprio ButtonLink, o inline-flex dele venceria o hidden */}
+      <span className="hidden sm:inline-flex"><ButtonLink href="#/auditoria" variant="ghost">Ajuda</ButtonLink></span>
+      <span className="inline-flex sm:hidden"><IconLink href="#/auditoria" label="Ajuda" icon={<CircleHelp />} /></span>
+    </>
+  );
+}
+
+/** Busca da Topbar (topbar.md): rótulo sr-only, Enter envia. Aqui só mostra um toast. */
+function SearchForm() {
+  const toast = useToast();
+  return (
+    <form
+      role="search"
+      className="w-full"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const q = new FormData(e.currentTarget).get("q");
+        toast.show({ message: `Busca de demonstração: "${q}"` });
+      }}
+    >
+      <label htmlFor="busca-global" className="sr-only">Buscar no Kitchen Sink</label>
+      <Input id="busca-global" type="search" name="q" placeholder="Buscar componentes…" prefix={<Search />} />
+    </form>
+  );
+}
+
 export function App() {
   const path = useHashPath();
   const [collapsed, setCollapsed] = useState(false);
   const route = routes.find((r) => r.path === path) ?? routes[0];
   const Page = route.page;
 
+  const item = (path: string) => {
+    const r = routes.find((x) => x.path === path)!;
+    return { label: r.label, href: `#${r.path}`, icon: r.icon, current: r === route };
+  };
+  // "Navegação e dados" tem subitens: exercita o submenu e o modo recolhido da Sidebar
   const groups: NavGroup[] = [
+    { label: "Fundamentos", items: [item("/"), item("/auditoria")] },
     {
       label: "Componentes",
-      items: routes.map((r) => ({ label: r.label, href: `#${r.path}`, icon: r.icon, current: r === route })),
+      items: [
+        item("/acoes"), item("/formularios"), item("/feedback"), item("/sobreposicoes"),
+        { label: "Navegação e dados", icon: <Table2 />, children: [item("/navegacao"), item("/dados")] },
+      ],
     },
   ];
 
@@ -60,11 +115,15 @@ export function App() {
         <Topbar
           brand={<Brand />}
           brandCompact={<Brand compact />}
+          search={<SearchForm />}
+          help={<HelpLink />}
           actions={
             <Popover trigger={<><SlidersHorizontal aria-hidden="true" className="size-4" /> Ajustes</>} title="Ajustes de teste" placement="bottom end">
               <SettingsForm />
             </Popover>
           }
+          // < sm: uma ação só (topbar.md). Os mesmos ajustes estão na página Auditoria.
+          actionsCompact={<IconLink href="#/auditoria" label="Ajustes" icon={<SlidersHorizontal />} />}
         />
       }
       sidebar={<Sidebar groups={groups} collapsed={collapsed} onCollapsedChange={setCollapsed} />}

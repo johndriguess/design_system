@@ -16,7 +16,8 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 - **Kitchen Sink** (`kitchen-sink/`, fora do pacote npm): todos os componentes extraídos das specs, com o AppShell do próprio DS.
   - Ajustes de tema, marca de demonstração, densidade e espaçamento de texto.
   - Página Auditoria com o contraste da §3.3 calculado ao vivo.
-  - `npm run audit` (Playwright + axe-core): 8 páginas × 6 combinações de tema, marca e largura, mais roteiros de teclado.
+  - `npm run audit` (Playwright + axe-core): 8 páginas × 6 combinações de tema, marca e largura, sobreposições abertas e roteiros de teclado.
+- `combobox.md`: nota sobre o `aria-hidden` que o React Aria aplica ao resto da página com a lista aberta (o axe acusa nesse estado; é esperado).
 
 ### Corrigido (encontrado no Kitchen Sink)
 

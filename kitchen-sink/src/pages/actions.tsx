@@ -4,7 +4,7 @@ import { PageHeader } from "../ds/page-header";
 import { Section } from "../ds/heading";
 import { Button, ButtonLink, IconButton, type ButtonVariant } from "../ds/button";
 import { Tooltip } from "../ds/tooltip";
-import { DropdownMenu, MenuItem, MenuSeparator } from "../ds/dropdown-menu";
+import { DropdownMenu, MenuItem, MenuSection, MenuSeparator } from "../ds/dropdown-menu";
 import { Popover } from "../ds/popover";
 import { FormField } from "../ds/form-field";
 import { Input } from "../ds/input";
@@ -87,14 +87,18 @@ export function ActionsPage() {
       </Section>
 
       <Section heading="DropdownMenu">
-        <Demo title="Gatilho com texto e só ícone">
+        <Demo title="Gatilho com texto e só ícone" note="O primeiro menu tem seções (MenuSection), item inativo e item destrutivo.">
           <Row>
             <DropdownMenu label="Ações" onAction={(id) => toast.show({ message: `Ação: ${id}` })}>
-              <MenuItem id="editar" icon={<Pencil />}>Editar</MenuItem>
-              <MenuItem id="duplicar" icon={<Copy />}>Duplicar</MenuItem>
-              <MenuItem id="indisponivel" isDisabled>Arquivar (indisponível)</MenuItem>
+              <MenuSection aria-label="Edição">
+                <MenuItem id="editar" icon={<Pencil />}>Editar</MenuItem>
+                <MenuItem id="duplicar" icon={<Copy />}>Duplicar</MenuItem>
+                <MenuItem id="indisponivel" isDisabled>Arquivar (indisponível)</MenuItem>
+              </MenuSection>
               <MenuSeparator />
-              <MenuItem id="excluir" icon={<Trash2 />} tone="danger">Excluir</MenuItem>
+              <MenuSection aria-label="Ações destrutivas">
+                <MenuItem id="excluir" icon={<Trash2 />} tone="danger">Excluir</MenuItem>
+              </MenuSection>
             </DropdownMenu>
             <DropdownMenu iconLabel="Mais ações" context="fatura 1234" placement="bottom end" onAction={(id) => toast.show({ message: `Ação: ${id}` })}>
               <MenuItem id="baixar" icon={<Download />}>Baixar PDF</MenuItem>

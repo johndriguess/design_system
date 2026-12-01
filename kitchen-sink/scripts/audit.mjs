@@ -8,10 +8,12 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const BASE = process.argv[2] ?? "http://localhost:5173";
 const OUT = new URL("../audit-out/", import.meta.url);
 mkdirSync(OUT, { recursive: true });
+const shot = (name) => fileURLToPath(new URL(name, OUT));
 
 // Mantenha em sincronia com `routes` em src/app.tsx.
 const ROUTES = ["/", "/acoes", "/formularios", "/feedback", "/sobreposicoes", "/navegacao", "/dados", "/auditoria"];
@@ -24,6 +26,8 @@ const ok = (msg) => console.log(`  ✓ ${msg}`);
 const url = (route, q = {}) => `${BASE}/?${new URLSearchParams(q)}#${route}`;
 
 async function open(page, route, q) {
+  // about:blank antes: um goto que só muda o hash não recarrega (sobreposições ficariam abertas)
+  await page.goto("about:blank");
   await page.goto(url(route, q));
   await page.locator("#conteudo h1").waitFor();
   await page.waitForTimeout(150);
@@ -96,7 +100,10 @@ const consoleErrors = [];
 const newPage = async (opts) => {
   const ctx = await browser.newContext({ locale: "pt-BR", ...opts });
   const page = await ctx.newPage();
-  page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(`${page.url()}: ${m.text()}`); });
+  page.on("console", (m) => {
+    // erros e avisos (o React e o React Aria avisam em dev com console.warn)
+    if (m.type() === "error" || m.type() === "warning") consoleErrors.push(`${m.type()} ${page.url()}: ${m.text()}`);
+  });
   page.on("pageerror", (e) => consoleErrors.push(`${page.url()}: ${e.message}`));
   return page;
 };
@@ -124,7 +131,7 @@ for (const c of combos) {
       if (bad.length) bad.forEach((r) => fail(where, `contraste ${r.fg} sobre ${r.bg}: ${r.ratio}:1 < ${r.min}:1`));
       else ok(`contraste: ${contrast.length} pares passam`);
     }
-    await page.screenshot({ path: new URL(`${slug(route)}-${c.width}-${c.theme}-${c.brand}.png`, OUT).pathname.slice(1), fullPage: true });
+    await page.screenshot({ path: shot(`${slug(route)}-${c.width}-${c.theme}-${c.brand}.png`), fullPage: true });
   }
   await page.context().close();
 }
@@ -135,7 +142,7 @@ console.log("\n▶ densidade compacta");
   const page = await newPage({ viewport: { width: 1280, height: 900 } });
   await open(page, "/dados", { density: "compact" });
   await checkPage(page, "dados compacta");
-  await page.screenshot({ path: new URL("dados-compacta.png", OUT).pathname.slice(1), fullPage: true });
+  await page.screenshot({ path: shot("dados-compacta.png"), fullPage: true });
   await page.context().close();
 }
 for (const width of [1280, 320]) {
@@ -146,7 +153,7 @@ for (const width of [1280, 320]) {
     await checkPage(page, `${slug(route)} espaçamento ${width}`, { axe: false });
     const clipped = await textClipping(page);
     clipped.forEach((c) => fail(`${slug(route)} espaçamento ${width}`, `texto cortado: ${c}`));
-    if (width === 320) await page.screenshot({ path: new URL(`${slug(route)}-espacamento-320.png`, OUT).pathname.slice(1), fullPage: true });
+    if (width === 320) await page.screenshot({ path: shot(`${slug(route)}-espacamento-320.png`), fullPage: true });
   }
   await page.context().close();
 }
@@ -155,9 +162,46 @@ console.log("\n▶ cores forçadas (forced-colors: active)");
   const page = await newPage({ viewport: { width: 1280, height: 900 }, forcedColors: "active" });
   for (const route of ["/acoes", "/formularios", "/feedback", "/dados"]) {
     await open(page, route);
-    await page.screenshot({ path: new URL(`${slug(route)}-forced.png`, OUT).pathname.slice(1), fullPage: true });
+    await page.screenshot({ path: shot(`${slug(route)}-forced.png`), fullPage: true });
   }
   ok("capturas em audit-out/*-forced.png. Atenção: a emulação do Chromium só liga a media query (as variantes forced-colors:), não troca as cores pelas do sistema. O teste real é no Windows com um tema de contraste.");
+  await page.context().close();
+}
+
+// 2b. Sobreposições ABERTAS: axe e captura de cada uma (as páginas acima só veem o estado fechado)
+const overlays = [
+  { name: "menu", route: "/acoes", open: async (p) => { await p.getByRole("button", { name: "Ações", exact: true }).focus(); await p.keyboard.press("Enter"); await p.getByRole("menu").waitFor(); await p.keyboard.press("ArrowDown"); } },
+  { name: "popover", route: "/acoes", open: async (p) => { await p.getByRole("button", { name: "Renomear" }).click(); await p.getByRole("dialog").waitFor(); } },
+  { name: "tooltip", route: "/acoes", open: async (p) => { await p.getByRole("button", { name: "Editar", exact: true }).focus(); await p.keyboard.press("Tab"); await p.getByRole("tooltip").waitFor(); } },
+  { name: "ajustes", wideOnly: true, route: "/", open: async (p) => { await p.getByRole("button", { name: "Ajustes", exact: true }).click(); await p.getByRole("dialog", { name: "Ajustes de teste" }).waitFor(); } },
+  { name: "combobox", route: "/formularios", open: async (p) => { const c = p.getByRole("combobox", { name: /Banco/ }); await c.focus(); await p.keyboard.type("ba"); await p.getByRole("listbox").waitFor(); await p.keyboard.press("ArrowDown"); } },
+  { name: "calendario", route: "/formularios", open: async (p) => { await p.getByRole("button", { name: "Escolher data no calendário" }).click(); await p.getByRole("grid").waitFor(); } },
+  { name: "dialog", route: "/sobreposicoes", open: async (p) => { await p.getByRole("button", { name: "Editar cliente" }).click(); await p.getByRole("dialog").waitFor(); } },
+  { name: "alertdialog", route: "/sobreposicoes", open: async (p) => { await p.getByRole("button", { name: "Excluir projeto" }).click(); await p.getByRole("alertdialog").waitFor(); } },
+  { name: "drawer", route: "/sobreposicoes", open: async (p) => { await p.getByRole("button", { name: "Filtros" }).click(); await p.getByRole("dialog", { name: "Filtros" }).waitFor(); } },
+  { name: "sessao", route: "/sobreposicoes", open: async (p) => { await p.getByRole("button", { name: "Simular sessão expirando" }).click(); await p.getByRole("alertdialog").waitFor({ timeout: 6000 }); } },
+];
+for (const c of [{ width: 1280, theme: "light", brand: "padrao" }, { width: 1280, theme: "dark", brand: "b" }, { width: 320, theme: "dark", brand: "padrao" }]) {
+  console.log(`\n▶ sobreposições abertas (${c.width}px, ${c.theme}, ${c.brand})`);
+  const page = await newPage({ viewport: { width: c.width, height: 900 } });
+  for (const o of overlays) {
+    if (o.wideOnly && c.width < 640) continue; // < sm o "Ajustes" é um link (actionsCompact)
+    const where = `${o.name} aberto ${c.width} ${c.theme} ${c.brand}`;
+    await open(page, o.route, { theme: c.theme, brand: c.brand });
+    try { await o.open(page); } catch (e) { fail(where, `não abriu: ${e.message.split("\n")[0]}`); continue; }
+    await page.waitForTimeout(350);
+    const res = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+    // region: o conteúdo do top layer (toasts, popovers) fica fora de landmarks por definição
+    // combobox: com a lista aberta o React Aria esconde o resto da página (aria-hidden) de propósito (combobox.md)
+    const expected = o.name === "combobox" ? ["aria-hidden-focus", "page-has-heading-one"] : [];
+    for (const v of res.violations.filter((v) => v.id !== "region" && !expected.includes(v.id))) {
+      fail(where, `axe ${v.id} (${v.impact}): ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`);
+    }
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (overflow > 0) fail(where, `rolagem horizontal de ${overflow}px`);
+    await page.screenshot({ path: shot(`aberto-${o.name}-${c.width}-${c.theme}-${c.brand}.png`) });
+  }
+  ok("sobreposições conferidas");
   await page.context().close();
 }
 
@@ -176,12 +220,12 @@ console.log("\n▶ roteiros de teclado");
   afterSkip === "conteudo" ? ok("skip link leva o foco ao main") : fail("skip link", `foco em ${afterSkip}`);
 
   // troca de rota foca o h1
-  await page.click("nav a[href='#/dados']");
+  await page.click("nav a[href='#/feedback']");
   await page.waitForTimeout(200);
   const routeFocus = await page.evaluate(() => document.activeElement?.tagName);
   routeFocus === "H1" ? ok("troca de rota foca o h1") : fail("rota", `foco em ${routeFocus}`);
   const title = await page.title();
-  title.startsWith("Dados") ? ok(`document.title = "${title}"`) : fail("rota", `document.title = "${title}"`);
+  title.startsWith("Feedback") ? ok(`document.title = "${title}"`) : fail("rota", `document.title = "${title}"`);
 
   // gatilhos de menu e popover (IconButton dentro de <Pressable> passa pelo Tooltip)
   await open(page, "/acoes");
@@ -276,7 +320,25 @@ console.log("\n▶ roteiros de teclado");
   await page.waitForTimeout(300);
   const toasts = await page.locator("[data-toast-id]").count();
   toasts <= 3 ? ok(`pilha de toasts com ${toasts} itens (máx. 3)`) : fail("toast", `${toasts} toasts visíveis`);
-  await page.screenshot({ path: new URL("toasts-1280.png", OUT).pathname.slice(1) });
+  await page.screenshot({ path: shot("toasts-1280.png") });
+
+  // Sidebar: submenu e modo recolhido
+  await open(page, "/acoes");
+  const parent = page.getByRole("button", { name: "Navegação e dados" });
+  const exp0 = await parent.getAttribute("aria-expanded");
+  await parent.click();
+  const exp1 = await parent.getAttribute("aria-expanded");
+  const child = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: "Dados" });
+  exp0 === "false" && exp1 === "true" && (await child.isVisible()) ? ok("submenu da Sidebar abre (aria-expanded)") : fail("sidebar", `aria-expanded ${exp0} → ${exp1}`);
+  await page.getByRole("button", { name: "Recolher" }).click();
+  const width = await page.getByRole("navigation", { name: "Navegação principal" }).evaluate((n) => n.getBoundingClientRect().width);
+  width <= 64 ? ok(`Sidebar recolhida (${width}px)`) : fail("sidebar", `largura recolhida ${width}px`);
+  await page.screenshot({ path: shot("sidebar-recolhida.png") });
+  await page.getByRole("button", { name: "Navegação e dados" }).click();
+  const expanded = await page.getByRole("navigation", { name: "Navegação principal" }).evaluate((n) => n.getBoundingClientRect().width);
+  expanded > 64 ? ok("item pai na Sidebar recolhida expande a navegação") : fail("sidebar", "item pai não expandiu a Sidebar recolhida");
+  const issues = await new AxeBuilder({ page }).include("nav").analyze();
+  issues.violations.forEach((v) => fail("sidebar", `axe ${v.id}: ${v.help}`));
   await page.context().close();
 }
 {
@@ -287,12 +349,21 @@ console.log("\n▶ roteiros de teclado");
   await menu.click();
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
   (await nav.isVisible()) ? ok("320px: Menu abre a navegação") : fail("menu mobile", "navegação não abriu");
-  await page.screenshot({ path: new URL("menu-320.png", OUT).pathname.slice(1) });
+  await page.screenshot({ path: shot("menu-320.png") });
   await nav.getByRole("link").first().focus();
   await page.keyboard.press("Escape");
   await page.waitForTimeout(100);
   const menuBack = await menu.evaluate((el) => el === document.activeElement);
   (!(await nav.isVisible()) && menuBack) ? ok("Esc fecha a navegação e devolve o foco ao Menu") : fail("menu mobile", `foco em ${await focused(page)}`);
+
+  // busca no mobile (painel da Topbar)
+  await open(page, "/acoes");
+  await page.getByRole("button", { name: /Buscar/ }).first().click();
+  await page.waitForTimeout(150);
+  const searchFocus = await page.evaluate(() => document.activeElement?.id);
+  searchFocus === "busca-global" ? ok("320px: botão de busca abre o painel e foca o campo") : fail("busca mobile", `foco em ${searchFocus}`);
+  await page.screenshot({ path: shot("busca-320.png") });
+  await page.keyboard.press("Escape");
 
   // calendário a 320px
   await open(page, "/formularios");
@@ -305,7 +376,7 @@ console.log("\n▶ roteiros de teclado");
     return { left: r.left, right: r.right, width: r.width, vw: innerWidth };
   });
   cal.left >= 0 && cal.right <= cal.vw ? ok(`calendário cabe em 320px (${Math.round(cal.width)}px)`) : fail("calendário", `fora da tela: ${JSON.stringify(cal)}`);
-  await page.screenshot({ path: new URL("calendario-320.png", OUT).pathname.slice(1) });
+  await page.screenshot({ path: shot("calendario-320.png") });
   await page.keyboard.press("Escape");
 
   // toasts a 320px com --sticky-bottom
@@ -314,14 +385,14 @@ console.log("\n▶ roteiros de teclado");
   await page.waitForTimeout(300);
   const sticky = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--sticky-bottom"));
   sticky ? ok(`--sticky-bottom = ${sticky.trim()}`) : fail("toast", "--sticky-bottom não definido");
-  await page.screenshot({ path: new URL("toasts-320.png", OUT).pathname.slice(1) });
+  await page.screenshot({ path: shot("toasts-320.png") });
   await page.context().close();
 }
 
 await browser.close();
 
 if (consoleErrors.length) {
-  console.log("\n▶ erros de console");
+  console.log("\n▶ erros e avisos de console");
   [...new Set(consoleErrors)].forEach((e) => fail("console", e));
 }
 writeFileSync(new URL("report.json", OUT), JSON.stringify({ problems }, null, 2));

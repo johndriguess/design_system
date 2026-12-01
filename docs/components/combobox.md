@@ -54,6 +54,7 @@ O foco fica no campo, e o destaque é virtual. Por isso o anel global de `:focus
 
 - Padrão APG Combobox com lista (React Aria): `role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`.
 - `validationBehavior="aria"`: obrigatório vira `aria-required`, sem balão nativo (§10.3).
+- Com a lista aberta, o React Aria marca o resto da página com `aria-hidden` (para leitores de tela móveis não saírem da lista). O axe acusa `aria-hidden-focus` e `page-has-heading-one` **nesse estado**: é o comportamento da biblioteca, não defeito. Tab e Esc fecham a lista e devolvem a página (conferido no Kitchen Sink).
 - O botão ▾ não entra na ordem de Tab (o teclado usa ↓); ele é para ponteiro.
 - **Contraste:** campo com `border-line-control` (≥ 3:1); anel ≥ 3:1 sobre `accent-subtle`; texto `text-fg` ≥ 7:1.
 

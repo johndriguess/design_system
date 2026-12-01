@@ -203,7 +203,7 @@ export function FileUpload({
             <li key={item.id} className="flex flex-col gap-2 rounded-control border border-line-subtle bg-surface p-3">
               <div className="flex items-center gap-3">
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-sm font-medium text-fg [overflow-wrap:anywhere]">{item.file.name}</span>
+                  <span className="text-sm font-medium text-fg wrap-anywhere">{item.file.name}</span>
                   <span className="text-xs text-fg-secondary">
                     {sizeFmt(item.file.size)}{statusText[item.status] && ` · ${statusText[item.status]}`}
                   </span>
