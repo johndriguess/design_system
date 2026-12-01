@@ -10,7 +10,7 @@ Rótulo curto e **não interativo** que classifica um item: status de uma fatura
 - Categoria ou atributo curto (1 a 2 palavras).
 - Contagem ao lado de um item de navegação ou aba.
 - **Não** use para:
-  - ação ou filtro clicável: use `Button` ou, para filtros removíveis, `Tag`. A `Tag` fica no **Lote D**, junto com os filtros da `Table` e o `Combobox` de seleção múltipla;
+  - ação ou filtro clicável: use `Button` ou, para filtros removíveis, `TagList` ([`tag.md`](tag.md));
   - frases: badge com mais de 3 palavras é texto;
   - enfeitar títulos ("Novo!", "Beta" em todo lugar).
 

@@ -33,14 +33,14 @@
 | 5.1.5 Uso de foco | Rec ✓ | 2.1.1, 2.1.3 | REG | Só elementos interativos (e regiões roláveis) são focáveis |
 | 5.1.6 Armadilha de foco | R | 2.1.2 | COMP | Dialog/Drawer prendem o foco **com** saída por Esc; nenhum outro componente prende |
 | 5.1.7 Conteúdo adicional | Rec ◐ | 1.4.13 | COMP | Menus abrem por clique. **Justificativa:** tooltip em hover/foco é mantido para rótulos de IconButton, sempre redundante ao nome acessível e à ação |
-| 5.1.8 Conteúdo adicional persistente | R | 1.4.13 | COMP | Tooltip permanece com ponteiro sobre gatilho ou tooltip; sem timer (§10.5) |
-| 5.1.9 Conteúdo adicional dispensável | R | 1.4.13 | COMP | Esc fecha tooltip/hover card sem mover o foco |
+| 5.1.8 Conteúdo adicional persistente | R | 1.4.13 | COMP | Tooltip (React Aria) reabre no hover do próprio tooltip, fecha com atraso de 300ms, sem timer (`tooltip.md`) |
+| 5.1.9 Conteúdo adicional dispensável | R | 1.4.13 | COMP | Esc fecha o tooltip sem mover o foco (`tooltip.md`) |
 | 5.1.10 Atalhos de teclado | Rec ✓ | 2.1.4 | REG | Atalhos globais sempre com modificador |
 | 5.1.11 Atalhos de teclado sem tecla modificadora | R | 2.1.4 | REG | Atendido por 5.1.10; atalhos de tecla única só com o componente em foco |
 | 5.1.12 Acessibilidade por teclado total | Rec ✓ | 2.1.1, 2.1.3 | COMP | Todos os componentes do catálogo seguem o ARIA APG |
 | 5.1.13 Acessibilidade por teclado parcial | R | 2.1.1 | COMP | Atendido por 5.1.12 |
 | 5.1.14 Mecanismos de entrada simultâneos | Rec ✓ | 2.5.6 | REG | Proibido desativar mouse, touch ou teclado por detecção de dispositivo |
-| 5.1.15 Comportamento de componentes customizados | Rec ✓ | 2.1.1, 2.1.3 | COMP | Padrões de teclado do APG via Radix/React Aria |
+| 5.1.15 Comportamento de componentes customizados | Rec ✓ | 2.1.1, 2.1.3 | COMP | Padrões de teclado do APG via React Aria Components |
 | 5.1.16 Instruções para componentes customizados | R | 3.3.2 | COMP | Componentes complexos (reordenação, editor, multi-combobox) exibem instruções visíveis ligadas por `aria-describedby` |
 
 ## 5.2 Imagens
@@ -209,8 +209,8 @@
 | 5.13.8 Mensagens de status | R | 4.1.3 | COMP | Região de status única montada pelo `AppShell` + `announce()` (`status-region.md`); usada por Toast, `Button loadingText`, contagens e cargas; `ErrorSummary` por foco (§10.4) |
 | 5.13.9 Propósito identificável | Rec ✓ | 1.3.6 | REG | `autoComplete` + regiões nativas |
 | 5.13.10 Componentes com nome acessível | R | 4.1.2 | COMP | Props de rótulo obrigatórias |
-| 5.13.11 Elementos nativos | Rec ◐ | 1.3.1 | COMP | Nativo primeiro. **Justificativa:** sem equivalente nativo (combobox, menu, tabs) usa-se biblioteca APG, que atende 5.13.12 e 5.13.13 |
-| 5.13.12 Semântica de componentes customizados | R | 1.3.1, 4.1.2 | COMP | Radix/React Aria: função, estado e valor programáticos |
+| 5.13.11 Elementos nativos | Rec ◐ | 1.3.1 | COMP | Nativo primeiro. **Justificativa:** sem equivalente nativo (combobox, menu, tabs, tooltip) usa-se React Aria Components, que atende 5.13.12 e 5.13.13. Modais usam o `Modal` do React Aria em vez de `<dialog>`: o nativo deixaria inertes os menus e listas em portal (`dialog.md`) |
+| 5.13.12 Semântica de componentes customizados | R | 1.3.1, 4.1.2 | COMP | React Aria Components: função, estado e valor programáticos |
 | 5.13.13 Estados, propriedades e valores de componentes customizados | R | 4.1.2 | COMP | Idem |
 
 ## 5.14 Áudio e vídeo

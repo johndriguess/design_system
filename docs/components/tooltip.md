@@ -1,6 +1,6 @@
 # Tooltip
 
-> Lote: D · Status: rascunho · Itens NBR 17225: 5.1.7, 5.1.8, 5.1.9, 5.2.2, 5.8.3, 5.13.7
+> Lote: D · Status: rascunho · Itens NBR 17225: 5.1.7, 5.1.8, 5.1.9, 5.8.3, 5.13.7, 5.13.10
 
 Texto curto que aparece ao passar o ponteiro **ou** focar um controle. Ele **repete** uma informação que já existe de outra forma, normalmente o nome acessível de um `IconButton` (§10.5).
 
@@ -22,8 +22,8 @@ Texto curto que aparece ao passar o ponteiro **ou** focar um controle. Ele **rep
 | Abre no hover **e** no foco por teclado | `TooltipTrigger` do React Aria |
 | Atraso para abrir: 400ms no hover; imediato no foco | `delay={400}`. Passando de um tooltip a outro, o seguinte abre sem atraso |
 | Continua aberto com o ponteiro **sobre o próprio tooltip** (5.1.8) | O React Aria reabre o tooltip no hover dele; o fechamento espera 300ms (`closeDelay`) |
-| Fecha com **Esc** sem mover o foco (5.1.7) | Nativo do React Aria |
-| Não some por tempo enquanto o ponteiro ou o foco estão ali (5.1.9) | Sem timer de fechamento |
+| Fecha com **Esc** sem mover o foco (5.1.9, dispensável) | Nativo do React Aria |
+| Não some por tempo enquanto o ponteiro ou o foco estão ali (5.1.8) | Sem timer de fechamento |
 | Fecha ao acionar o controle | Nativo |
 
 ## Visual

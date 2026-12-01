@@ -5,6 +5,25 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+### Adicionado
+
+- Specs do Lote D, com implementação de referência verificada:
+  - Tooltip (React Aria; persistente no hover, Esc fecha; modo `redundant` sem nome duplicado);
+  - Popover; Dialog, AlertDialog e Drawer (Modal do React Aria);
+  - DropdownMenu (item ativo com anel interno); Combobox (filtro sem acento, pt-BR); Tabs (ativação manual opcional);
+  - Table nativa (caption, ordenação anunciada, seleção, rolagem em região focável);
+  - Breadcrumb, Pagination (URL por página), TagList (foco à tag vizinha ao remover);
+  - Sidebar: modo recolhido (≥ lg) com rótulos em tooltip.
+- Contrato §3.3: anel `focus-ring` sobre `accent-subtle` (item destacado em lista).
+
+### Alterado
+
+- **Biblioteca headless única: `react-aria-components`** (§10.1). Nova dependência do código de referência.
+- IconButton mostra o Tooltip automaticamente; Button exporta `buttonClasses`/`iconButtonClasses`.
+- Região de status e toasts preservados sob modais (`data-live-announcer`, `data-react-aria-top-layer`).
+- AppShell envolve a aplicação com `I18nProvider locale="pt-BR"`.
+- §5.5: `--z-popover` para tudo que o React Aria renderiza em portal.
+
 ## [0.2.0] - 2026-11-30
 
 ### Adicionado

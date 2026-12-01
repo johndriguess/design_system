@@ -1,6 +1,6 @@
 # Popover
 
-> Lote: D · Status: rascunho · Itens NBR 17225: 5.1.4, 5.1.7, 5.7.9, 5.8.3, 5.13.13
+> Lote: D · Status: rascunho · Itens NBR 17225: 5.1.4, 5.1.7, 5.8.3, 5.13.10, 5.13.13
 
 Painel flutuante **com conteúdo interativo**, aberto por um botão: filtros rápidos, seletor de colunas, detalhes de um item com ações.
 

@@ -156,6 +156,7 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `text-link`, `accent-text` | canvas, surface, raised, muted | **4.5:1** | 5.11.3 |
 | `accent-text` | `accent-subtle` (item atual de navegação, IconButton pressionado) | **4.5:1** | 5.11.3 |
 | `accent`, `line-strong` (indicadores de estado) | `accent-subtle` (barra do item atual, borda do RadioCard marcado) | **3:1** | 5.11.4 |
+| `focus-ring` (anel interno do item destacado em menu e combobox) | `accent-subtle` | **3:1** | 5.1.1 / 5.11.6 |
 | `status-*-text` | canvas, surface, raised, `status-*-subtle` | **4.5:1** | 5.11.3 |
 | `on-accent` | accent, accent-hover, accent-active | **4.5:1** | 5.11.3 |
 | `on-status-*` | `status-*` | **4.5:1** | 5.11.3 |
@@ -175,6 +176,7 @@ Consequências práticas:
 - **`border-subtle` NUNCA é a borda de um controle.** Inputs, selects, checkbox, radio e switch usam `border-line-control`.
 - **Contêiner com fundo preenchido** (`bg-inverse`, `bg-accent`, `bg-{status}` sólido) **DEVE** ter `data-surface="inverse"`. Isso troca o anel de foco para `--focus-ring-inverse`. Sem o atributo, o anel padrão fica 1:1 sobre `bg-inverse` (claro) e 2.6:1 sobre `bg-accent` (escuro). Vale para Toast/snackbar escuro, Tooltip com conteúdo focável, sidebar inversa e banners da marca.
 - **Estados com significado** (marcado/desmarcado, ligado/desligado, aba ativa, página atual) **DEVEM** ter um indicador visual (check, preenchimento, borda, sublinhado) com **≥ 3:1 contra a aparência do estado oposto**, além de não depender só de cor (5.11.1). **Peso de fonte sozinho não conta como indicador.**
+- **Item destacado em lista** (DropdownMenu, Combobox, Tabs) usa **anel `focus-ring` interno**, não só fundo. No tema escuro `bg-muted` e `bg-raised` são o mesmo tom (1:1).
 - *Interpretação do sistema:* hover e pressed são feedback transitório e ficam fora da exigência de 3:1 "entre seus estados" do item 5.11.4. A norma não define quais estados contam; essa leitura segue a WCAG 1.4.11.
 - Texto "grande" para a norma (NBR 3.57) é **≥ 24px normal ou ≥ 18.66px negrito**. Só nesse caso o mínimo de texto cai para 3:1. Na dúvida, aplique 4.5:1.
 
@@ -298,10 +300,10 @@ Use **somente** estes tokens, com a sintaxe `z-(--z-modal)`. **NUNCA** use `z-10
 |---|---|---|
 | `--z-base` | 0 | Conteúdo |
 | `--z-sticky` | 10 | Header fixo, colunas fixas |
-| `--z-dropdown` | 20 | Menus e popovers fora de modais |
+| `--z-dropdown` | 20 | Menus e painéis **sem portal**, fora de modais |
 | `--z-drawer` | 30 | Drawer + scrim |
 | `--z-modal` | 40 | Dialog + scrim |
-| `--z-popover` | 50 | Menus/tooltips abertos dentro de modais |
+| `--z-popover` | 50 | Tudo o que o React Aria renderiza em portal (Tooltip, Popover, DropdownMenu, lista do Combobox): sempre acima de modais |
 | `--z-toast` | 60 | Notificações |
 | `--z-skiplink` | 70 | Link "Pular para o conteúdo" |
 
@@ -428,7 +430,8 @@ Todo componente interativo **DEVE** implementar os estados aplicáveis:
 - Listas reais (`ul`/`ol`/`dl`). Lista sem marcador visual leva `role="list"` (Safari remove a semântica).
 - Tabela de dados usa `<table>` com `<caption>` (visível ou `sr-only`) e `<th scope>`. **NUNCA** tabela para layout. **NUNCA** grid de `div` para dados tabulares (NBR 5.6).
 - **Elementos nativos primeiro** (NBR 5.13.11): `<button>`, `<a href>`, `<input>`, `<select>`, `<dialog>`, `<details>`.
-  - Componentes sem equivalente nativo (combobox, menu, tabs, date picker) usam biblioteca headless que implementa o ARIA APG (Radix UI ou React Aria).
+  - Componentes sem equivalente nativo (combobox, menu, tabs, tooltip, popover, date picker) usam **React Aria Components** (`react-aria-components`), a única biblioteca headless do sistema. Ela implementa o ARIA APG e cobre todos esses casos (o Radix não tem Combobox).
+  - **Modais** (`Dialog`, `AlertDialog`, `Drawer`) também usam o `Modal` do React Aria, e não `<dialog>` com `showModal()`, que deixaria inertes os menus, tooltips e listas renderizados em portal. Exceção justificada em [`dialog.md`](docs/components/dialog.md).
   - **NUNCA** escreva ARIA à mão para recriar o que existe nativamente.
 - **NUNCA** `<div onClick>` / `<span onClick>`.
 - Links **navegam**, botões **executam** (NBR 5.7.2, 5.8.2). **NUNCA** `<a>` sem `href`; **NUNCA** botão que só faz `navigate()`.
@@ -577,7 +580,17 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | [`progress-bar.md`](docs/components/progress-bar.md) | ProgressBar | ✅ Lote C |
 | [`empty-state.md`](docs/components/empty-state.md) | EmptyState | ✅ Lote C |
 | [`error-summary.md`](docs/components/error-summary.md) | ErrorSummary, `focusFormTarget` | ✅ Lote C |
-| — | Demais | Contrato resumido (Lotes D–E) |
+| [`tooltip.md`](docs/components/tooltip.md) | Tooltip (automático no IconButton) | ✅ Lote D |
+| [`popover.md`](docs/components/popover.md) | Popover | ✅ Lote D |
+| [`dialog.md`](docs/components/dialog.md) | Dialog, AlertDialog, Drawer | ✅ Lote D |
+| [`dropdown-menu.md`](docs/components/dropdown-menu.md) | DropdownMenu, MenuItem, MenuSeparator | ✅ Lote D |
+| [`combobox.md`](docs/components/combobox.md) | Combobox | ✅ Lote D |
+| [`tabs.md`](docs/components/tabs.md) | Tabs | ✅ Lote D |
+| [`table.md`](docs/components/table.md) | Table | ✅ Lote D |
+| [`breadcrumb.md`](docs/components/breadcrumb.md) | Breadcrumb | ✅ Lote D |
+| [`pagination.md`](docs/components/pagination.md) | Pagination | ✅ Lote D |
+| [`tag.md`](docs/components/tag.md) | TagList (filtros removíveis) | ✅ Lote D |
+| — | Demais (DateField, FileUpload, Chart, SessionTimeoutDialog) | Contrato resumido (Lote E) |
 
 ### 11.1 Ações
 
@@ -608,7 +621,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | `Alert` | Variantes de status. Ícone + título + texto. Na página, não flutua. `role="alert"` só se surgir dinamicamente e for urgente |
 | `Toast` | §10.4. Canto inferior, `z-(--z-toast)`, nunca cobre foco. Se usar `bg-inverse`: `data-surface="inverse"` obrigatório |
 | `Badge` | Texto curto, não interativo. Status = ícone + texto. Neutro = sem ícone |
-| `Tag` (Lote D) | Filtro removível, interativo; vem com os filtros da `Table` e o `Combobox` múltiplo |
+| `TagList` | Filtros aplicados / valores escolhidos, removíveis. Botão remover com nome completo; foco vai à tag vizinha |
 | `Skeleton` | **Estático** (sem shimmer). Só após 300ms de espera. Contêiner com `aria-busy` |
 | `Spinner` | Só para ações bloqueantes. Acompanha texto ("Carregando relatório…") |
 | `EmptyState` | Título + descrição + ação primária. Sem ilustração genérica |
@@ -619,7 +632,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | Componente | Contrato essencial |
 |---|---|
 | `AppShell` | Regiões nativas, skip link, posição fixa de navegação e ajuda, define `--sticky-top` |
-| `Sidebar` | `<nav aria-label>`, item atual com `aria-current="page"` + barra de borda. Modo recolhido adiado para o Lote D (depende do Tooltip) |
+| `Sidebar` | `<nav aria-label>`, item atual com `aria-current="page"` + barra de borda. Modo recolhido (≥ `lg`) com rótulo em tooltip |
 | `Topbar` | `<header>`; busca com `role="search"` |
 | `Tabs` | Padrão APG (setas, ativação manual se o painel for pesado). Aba ativa com borda inferior `line-strong` |
 | `Breadcrumb` | `<nav aria-label="Trilha de navegação">` + `<ol>`; último item `aria-current="page"` |
@@ -632,7 +645,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 |---|---|
 | `Table` | `<table>` + `caption` obrigatório + `th scope`. Ordenação: botão no `th` + `aria-sort`. Seleção: checkbox por linha com rótulo ("Selecionar linha Pedido 123"). Rolagem horizontal em região focável |
 | `Card` | Flat (§6.3). Se clicável, um único link no título |
-| `Dialog` | `<dialog>` nativo ou Radix. Título obrigatório (`aria-labelledby`). Foco preso, Esc fecha, foco volta ao gatilho. Nunca dialog sobre dialog |
+| `Dialog` | `Modal` do React Aria (não `<dialog>` nativo, ver §10.1). Título obrigatório. Foco preso, Esc fecha, foco volta ao gatilho. Nunca dialog sobre dialog |
 | `AlertDialog` | Confirmação destrutiva: botão destrutivo com verbo explícito ("Excluir projeto"), foco inicial em "Cancelar" |
 | `Drawer` | Como Dialog, lateral. Para formulários auxiliares e detalhes |
 | `Tooltip` | §10.5. Somente texto curto e redundante |

@@ -1,6 +1,6 @@
 # Sidebar
 
-> Lote: B · Status: rascunho · Itens NBR 17225: 5.4.5, 5.5.1, 5.7.1, 5.7.14, 5.7.15, 5.8.9, 5.11.1, 5.11.4, 5.13.12
+> Lote: B (modo recolhido: Lote D) · Status: rascunho · Itens NBR 17225: 5.1.7, 5.4.5, 5.5.1, 5.7.1, 5.7.14, 5.7.15, 5.8.9, 5.11.1, 5.11.4, 5.13.12
 
 Navegação principal da aplicação: `<nav aria-label="Navegação principal">` com listas de links. Vive dentro do `AppShell`, que controla a abertura no mobile.
 
@@ -47,9 +47,25 @@ A barra é feita com **borda** (`before:border-l-4`), não com fundo: no modo de
 
 É um padrão de divulgação, não um modal: não prende o foco nem bloqueia a página. Fecha ao clicar num link, ao trocar de rota, com **Esc** (o foco volta ao botão "Menu") e quando o foco sai do painel. Esse último é obrigatório, porque o painel cobre o conteúdo e esconderia o elemento focado (NBR 5.1.3).
 
-## Modo recolhido (somente ícones)
+## Modo recolhido (somente ícones, ≥ `lg`)
 
-Fica **adiado para o Lote D**. Ele depende do `Tooltip`, porque cada item recolhido precisa mostrar o rótulo ao receber foco ou hover. Até lá, a sidebar tem sempre rótulos visíveis.
+Para telas de trabalho que precisam de largura (tabelas, editores). Só vale a partir de `lg`; abaixo disso o painel mobile mostra sempre os rótulos.
+
+| Regra | Como |
+|---|---|
+| Pré-requisito | **Todos** os itens de primeiro nível têm ícone (§8.1). Sem ícones, não ofereça o modo recolhido |
+| Largura | `lg:w-16` (64px) |
+| Rótulo dos itens | Continua no DOM como `lg:sr-only`: é o nome acessível do link |
+| Rótulo visível | `Tooltip` com o mesmo texto, à direita (`placement="end"`, `redundant`), no hover e no foco (NBR 5.1.7) |
+| Rótulos de grupo | `lg:sr-only` (os grupos continuam nomeados para o leitor) |
+| Item com subitens | Ao ser acionado, **expande a sidebar** e abre o submenu. Não há flyout |
+| Item atual | Mesma barra + fundo do modo normal |
+| Alternar | No rodapé da sidebar, só ≥ `lg`: expandida → `Button ghost sm` "Recolher"; recolhida → `IconButton label="Expandir navegação"` |
+
+- O estado é **controlado pelo produto** (`collapsed` + `onCollapsedChange`), que pode guardá-lo em `localStorage` (é uma preferência pessoal).
+- O botão de alternar muda de rótulo conforme a ação ("Recolher" / "Expandir navegação"), sem `aria-pressed`: é um botão de ação, não um toggle de estado.
+- Sem animação de largura: a troca é imediata (§7, movimento só para explicar mudança).
+- No painel mobile (< `lg`) os tooltips continuam existindo, mas não há hover em toque e o rótulo está visível.
 
 ## Integração com o roteador
 
@@ -59,10 +75,12 @@ A prop `renderLink` recebe as props prontas (`href`, `className`, `aria-current`
 
 ```tsx
 // sidebar.tsx
-import { useId, useState, type MouseEventHandler, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { useId, useState, type MouseEventHandler, type ReactElement, type ReactNode } from "react";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { clsx } from "clsx";
 import { useShell } from "./app-shell";
+import { Button, IconButton } from "./button";
+import { Tooltip } from "./tooltip";
 
 export interface NavItem {
   label: string;
@@ -104,9 +122,15 @@ export interface SidebarProps {
   label?: string;
   footer?: ReactNode;
   renderLink?: (props: LinkRenderProps) => ReactNode;
+  /** Modo recolhido (≥ lg). Exige ícone em todos os itens de primeiro nível. */
+  collapsed?: boolean;
+  /** Presente = mostra o botão Recolher/Expandir (≥ lg). */
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
-export function Sidebar({ groups, label = "Navegação principal", footer, renderLink = defaultRenderLink }: SidebarProps) {
+export function Sidebar({
+  groups, label = "Navegação principal", footer, renderLink = defaultRenderLink, collapsed = false, onCollapsedChange,
+}: SidebarProps) {
   const shell = useShell();
   const groupId = useId();
   const close = () => shell?.setNavOpen(false);
@@ -133,30 +157,52 @@ export function Sidebar({ groups, label = "Navegação principal", footer, rende
         "fixed inset-x-0 top-(--sticky-top) z-(--z-drawer) max-h-(--viewport-below-header) overflow-y-auto",
         "border-b border-line-subtle shadow-overlay",
         // ≥ lg: coluna lateral fixa
-        "lg:sticky lg:z-auto lg:flex lg:w-64 lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:shadow-none",
+        "lg:sticky lg:z-auto lg:flex lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:shadow-none",
+        collapsed ? "lg:w-16" : "lg:w-64",
       )}
     >
       {groups.map((group, gi) => {
         const labelId = group.label ? `${groupId}-${gi}` : undefined;
         return (
           <div key={gi} className="flex flex-col gap-1">
-            {group.label && <p id={labelId} className="px-3 text-xs font-medium text-fg-secondary">{group.label}</p>}
+            {group.label && (
+              <p id={labelId} className={clsx("px-3 text-xs font-medium text-fg-secondary", collapsed && "lg:sr-only")}>{group.label}</p>
+            )}
             <ul role="list" aria-labelledby={labelId} className="flex flex-col gap-1">
               {group.items.map((item) => (
-                <NavEntry key={item.label} item={item} renderLink={renderLink} onNavigate={close} />
+                <NavEntry
+                  key={item.label} item={item} renderLink={renderLink} onNavigate={close}
+                  collapsed={collapsed} onExpand={() => onCollapsedChange?.(false)}
+                />
               ))}
             </ul>
           </div>
         );
       })}
-      {footer && <div className="mt-auto border-t border-line-subtle pt-3">{footer}</div>}
+      {footer && <div className={clsx("mt-auto border-t border-line-subtle pt-3", collapsed && "lg:hidden")}>{footer}</div>}
+      {onCollapsedChange && (
+        <div className={clsx("hidden border-t border-line-subtle pt-3 lg:flex", !footer && "mt-auto")}>
+          {collapsed ? (
+            <IconButton label="Expandir navegação" icon={<PanelLeftOpen />} onClick={() => onCollapsedChange(false)} />
+          ) : (
+            <Button variant="ghost" size="sm" iconStart={<PanelLeftClose />} onClick={() => onCollapsedChange(true)}>
+              Recolher
+            </Button>
+          )}
+        </div>
+      )}
     </nav>
   );
 }
 
-function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
+function NavEntry({ item, renderLink, onNavigate, depth = 0, collapsed = false, onExpand }: {
   item: NavItem; renderLink: (p: LinkRenderProps) => ReactNode; onNavigate: () => void; depth?: number;
+  collapsed?: boolean; onExpand?: () => void;
 }) {
+  // rótulo continua no DOM (nome acessível); no modo recolhido fica só para o leitor e no tooltip
+  const labelClass = collapsed && depth === 0 ? "lg:sr-only" : undefined;
+  const withTooltip = (el: ReactNode) =>
+    collapsed && depth === 0 ? <Tooltip content={item.label} placement="end" redundant>{el as ReactElement}</Tooltip> : el;
   const [open, setOpen] = useState(hasCurrent(item));
   const subId = useId();
   const indent = depth > 0 ? "pl-12" : ""; // 48px: alinha após o ícone (12 + 16 + 12 = 40) com folga
@@ -164,18 +210,26 @@ function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
   if (item.children?.length) {
     return (
       <li>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={subId}
-          onClick={() => setOpen((v) => !v)}
-          className={clsx(itemBase, itemIdle, indent)}
-        >
-          {item.icon && <span aria-hidden="true" className="inline-flex">{item.icon}</span>}
-          <span className="flex-1">{item.label}</span>
-          <ChevronDown aria-hidden="true" className={clsx("transition-transform duration-(--duration-fast)", open && "rotate-180")} />
-        </button>
-        <ul role="list" id={subId} hidden={!open} className="mt-1 flex flex-col gap-1">
+        {withTooltip(
+          <button
+            type="button"
+            aria-expanded={open && !collapsed}
+            aria-controls={subId}
+            onClick={() => {
+              // recolhida: expande a sidebar e abre o submenu (sem flyout)
+              if (collapsed) { onExpand?.(); setOpen(true); } else setOpen((v) => !v);
+            }}
+            className={clsx(itemBase, itemIdle, indent)}
+          >
+            {item.icon && <span aria-hidden="true" className="inline-flex">{item.icon}</span>}
+            <span className={clsx("flex-1", labelClass)}>{item.label}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className={clsx("transition-transform duration-(--duration-fast)", open && "rotate-180", collapsed && "lg:hidden")}
+            />
+          </button>,
+        )}
+        <ul role="list" id={subId} hidden={!open || collapsed} className="mt-1 flex flex-col gap-1">
           {item.children.map((child) => (
             <NavEntry key={child.label} item={child} renderLink={renderLink} onNavigate={onNavigate} depth={depth + 1} />
           ))}
@@ -186,7 +240,7 @@ function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
 
   return (
     <li>
-      {renderLink({
+      {withTooltip(renderLink({
         href: item.href ?? "#",
         className: clsx(itemBase, indent, item.current ? itemCurrent : itemIdle),
         "aria-current": item.current ? "page" : undefined,
@@ -194,10 +248,10 @@ function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
         children: (
           <>
             {item.icon && <span aria-hidden="true" className="inline-flex">{item.icon}</span>}
-            <span>{item.label}</span>
+            <span className={labelClass}>{item.label}</span>
           </>
         ),
-      })}
+      }))}
     </li>
   );
 }
@@ -221,3 +275,5 @@ function NavEntry({ item, renderLink, onNavigate, depth = 0 }: {
 - [ ] Subgrupo com o item atual começa aberto; os demais fechados
 - [ ] < `lg`: link clicado fecha o painel
 - [ ] Sidebar rola sozinha quando é mais alta que a tela (≥ `lg`), sem cobrir o conteúdo
+- [ ] Recolhida: cada item mostra o rótulo em tooltip no hover e no foco; o leitor lê o rótulo uma vez
+- [ ] Recolhida: item com subitens expande a sidebar e abre o submenu

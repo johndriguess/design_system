@@ -7,14 +7,14 @@ Topo de cada página: trilha de navegação (opcional), **o único `h1`**, descr
 ## Anatomia
 
 ```
-Faturamento › Faturas                           ← breadcrumb (Lote D), opcional
+Faturamento › Faturas                           ← breadcrumb, opcional
 Faturas                        [Criar fatura] [Exportar]   ← h1 · ações (primária primeiro)
 Emita, acompanhe e exporte faturas.             ← descrição, max-w-reading
 ```
 
 | Slot | Obrigatório | Regra |
 |---|---|---|
-| `breadcrumb` | não | Componente `Breadcrumb` (Lote D) |
+| `breadcrumb` | não | Componente `Breadcrumb` ([`breadcrumb.md`](breadcrumb.md)). O último item é igual ao `title` |
 | `title` | sim | `string`. Vira o `h1` (tamanho `3xl`; `4xl` em páginas de conteúdo) **e** o `document.title` ("Faturas — Faturamento") |
 | `description` | não | Uma frase sobre o que se faz na página. `text-fg-secondary`, `max-w-reading` |
 | `actions` | não | Ações da página inteira. Uma primária no máximo. Ordem: primária primeiro (regra global de botões) |

@@ -68,7 +68,7 @@ A **ordem relativa** (menu → marca → busca → ajuda → ações) é a mesma
 </form>
 ```
 
-O rótulo pode ser `sr-only` porque o propósito do campo é visualmente evidente (ícone de busca + placeholder + posição convencional) e ele tem nome acessível (NBR 5.9.1, 2ª proposição). Enter envia: não há busca automática que navegue enquanto a pessoa digita (NBR 5.8.10). Sugestões em tempo real são permitidas como lista abaixo do campo (`Combobox`, Lote D).
+O rótulo pode ser `sr-only` porque o propósito do campo é visualmente evidente (ícone de busca + placeholder + posição convencional) e ele tem nome acessível (NBR 5.9.1, 2ª proposição). Enter envia: não há busca automática que navegue enquanto a pessoa digita (NBR 5.8.10). Sugestões em tempo real são permitidas como lista abaixo do campo ([`combobox.md`](combobox.md)).
 
 ## Implementação de referência
 

@@ -10,7 +10,7 @@
 |---|---|
 | 2 a 5 opções curtas, e ver todas ajuda a decidir | `Radio` (opções visíveis, um clique a menos) |
 | 6 a ~15 opções | **`Select`** |
-| Mais de ~15 opções, ou quando a pessoa sabe o que procura (cidades, bancos, CNAE) | `Combobox` com busca (Lote D) |
+| Mais de ~15 opções, ou quando a pessoa sabe o que procura (cidades, bancos, CNAE) | `Combobox` com busca ([`combobox.md`](combobox.md)) |
 | Várias opções selecionáveis | Grupo de `Checkbox` (até ~10) ou Combobox múltiplo. **NUNCA** `<select multiple>` |
 | Ação ou navegação ("Ir para…") | `DropdownMenu` ou links. **NUNCA** select que navega no `onChange` (NBR 5.8.10) |
 
