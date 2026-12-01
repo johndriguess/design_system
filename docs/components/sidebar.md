@@ -172,9 +172,9 @@ export function Sidebar({
         "flex-col gap-6 bg-surface p-3",
         // < lg: painel fixo sob o cabeçalho, visível em qualquer posição de rolagem
         "fixed inset-x-0 top-(--sticky-top) z-(--z-drawer) max-h-(--viewport-below-header) overflow-y-auto",
-        "border-b border-line-subtle shadow-overlay",
+        "border-b border-line-floating shadow-overlay",
         // ≥ lg: coluna lateral fixa
-        "lg:sticky lg:z-auto lg:flex lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:shadow-none",
+        "lg:sticky lg:z-auto lg:flex lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:border-line-subtle lg:shadow-none",
         collapsed ? "lg:w-16" : "lg:w-64",
       )}
     >

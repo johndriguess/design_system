@@ -46,7 +46,7 @@ O sistema usa o `ModalOverlay`/`Modal` do React Aria, e não `<dialog>` com `sho
 | corpo | Rola sozinho quando passa da altura; título e rodapé ficam fixos |
 | `footer` | Ações. **Primária primeiro**, à esquerda (regra global de botões) |
 
-Visual: `bg-raised rounded-container shadow-overlay border border-line-subtle`. Scrim `bg-scrim`. `z-(--z-modal)`; o Drawer usa `z-(--z-drawer)`.
+Visual: `bg-raised rounded-container shadow-overlay border border-line-floating`. Scrim `bg-scrim`. `z-(--z-modal)`; o Drawer usa `z-(--z-drawer)`.
 
 | Tamanho | Largura máxima |
 |---|---|
@@ -158,7 +158,7 @@ export function Dialog({ open, onOpenChange, size = "md", ...frame }: DialogProp
     <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "z-(--z-modal) flex items-center justify-center p-4")}>
       <Modal
         className={clsx(
-          "flex max-h-full w-full flex-col rounded-container border border-line-subtle bg-raised shadow-overlay",
+          "flex max-h-full w-full flex-col rounded-container border border-line-floating bg-raised shadow-overlay",
           "transition-opacity duration-(--duration-slow) ease-out starting:opacity-0",
           widths[size],
         )}
@@ -186,7 +186,7 @@ export function AlertDialog({
 }: AlertDialogProps) {
   return (
     <ModalOverlay isOpen={open} onOpenChange={onOpenChange} className={clsx(overlay, "z-(--z-modal) flex items-center justify-center p-4")}>
-      <Modal className="flex max-h-full w-full max-w-md flex-col rounded-container border border-line-subtle bg-raised shadow-overlay">
+      <Modal className="flex max-h-full w-full max-w-md flex-col rounded-container border border-line-floating bg-raised shadow-overlay">
         <Frame
           {...frame}
           role="alertdialog"
@@ -210,7 +210,7 @@ export function Drawer({ open, onOpenChange, ...frame }: BaseProps) {
     <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "z-(--z-drawer) flex justify-end")}>
       <Modal
         className={clsx(
-          "flex h-full w-full flex-col border-l border-line-subtle bg-raised shadow-overlay sm:max-w-md",
+          "flex h-full w-full flex-col border-l border-line-floating bg-raised shadow-overlay sm:max-w-md",
           "transition-[opacity,translate] duration-(--duration-slow) ease-out starting:translate-x-8 starting:opacity-0",
         )}
       >

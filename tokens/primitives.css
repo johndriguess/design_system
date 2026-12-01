@@ -99,11 +99,11 @@
 
   /* ---------------------------------------------------------------------------
      Sombras — padrão: DURAS (sem desfoque), deslocadas na diagonal, na cor de
-     --border-strong. A cor vem do tema ativo (data-theme no <html>), então
+     --border-floating. A cor vem do tema ativo (data-theme no <html>), então
      funciona no claro e no escuro sem redefinir aqui.
      A marca pode trocar o estilo sobrescrevendo os dois valores. Nunca sombra
      colorida, glow ou blur (§14).
      --------------------------------------------------------------------------- */
-  --shadow-raised-value:  2px 2px 0 var(--border-strong); /* menu, popover    */
-  --shadow-overlay-value: 6px 6px 0 var(--border-strong); /* dialog, drawer   */
+  --shadow-raised-value:  2px 2px 0 var(--border-floating); /* menu, popover    */
+  --shadow-overlay-value: 6px 6px 0 var(--border-floating); /* dialog, drawer   */
 }

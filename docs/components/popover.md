@@ -29,7 +29,7 @@ O gatilho tem `aria-expanded` e `aria-controls` automáticos (React Aria `Dialog
 
 ## Visual
 
-Nível "Raised" de §6.3: `bg-raised border border-line-subtle shadow-raised rounded-container p-4`, `max-w-80` (`w-[min(20rem,calc(100vw-2rem))]` a 320px). `z-(--z-popover)`, portal no fim do `body`. Sem seta.
+Nível "Raised" de §6.3: `bg-raised border border-line-floating shadow-raised rounded-container p-4`, `max-w-80` (`w-[min(20rem,calc(100vw-2rem))]` a 320px). `z-(--z-popover)`, portal no fim do `body`. Sem seta.
 
 Título opcional (`title`) vira o nome acessível do painel (`role="dialog"` + `aria-labelledby`). Sem título, passe `aria-label`.
 
@@ -70,7 +70,7 @@ export function Popover({
       <AriaPopover
         placement={placement}
         offset={8}
-        className="z-(--z-popover) w-[min(20rem,calc(100vw-2rem))] rounded-container border border-line-subtle bg-raised p-4 shadow-raised"
+        className="z-(--z-popover) w-[min(20rem,calc(100vw-2rem))] rounded-container border border-line-floating bg-raised p-4 shadow-raised"
       >
         <Dialog aria-label={title ? undefined : aria["aria-label"]} className="flex flex-col gap-3 outline-none">
           {({ close }) => (

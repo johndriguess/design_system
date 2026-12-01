@@ -58,9 +58,9 @@
   --radius-container-value: 0.5rem;
 
   /* --- Sombras (opcional). Padrão do DS: dura, sem desfoque, na diagonal.
-         Para outro estilo, sobrescreva os dois. Use var(--border-strong) ou
+         Para outro estilo, sobrescreva os dois. Use var(--border-floating) ou
          outro token semântico para a cor seguir o tema. Nunca colorida/glow.
-  --shadow-raised-value:  2px 2px 0 var(--border-strong);
-  --shadow-overlay-value: 6px 6px 0 var(--border-strong);
+  --shadow-raised-value:  2px 2px 0 var(--border-floating);
+  --shadow-overlay-value: 6px 6px 0 var(--border-floating);
   */
 }

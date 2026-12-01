@@ -180,7 +180,7 @@ export function DateField({ value, onChange, onBlur, calendar = false, min, max,
           <Pressable>
             {(<IconButton label="Escolher data no calendário" icon={<CalendarDays />} variant="secondary" disabled={disabled} />) as unknown as PressableChild}
           </Pressable>
-          <Popover placement="bottom end" offset={8} className="z-(--z-popover) rounded-container border border-line-subtle bg-raised p-1 shadow-raised">
+          <Popover placement="bottom end" offset={8} className="z-(--z-popover) rounded-container border border-line-floating bg-raised p-1 shadow-raised">
             <Dialog aria-label="Calendário" className="outline-none">
               {({ close }) => (
                 <Calendar<CalendarDate>

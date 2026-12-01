@@ -168,7 +168,7 @@ export function Topbar({ brand, brandCompact, search, help, actions, actionsComp
             }}
             className={clsx(
               searchOpen ? "block" : "hidden",
-              "absolute inset-x-0 top-full border-b border-line-subtle bg-surface p-4 shadow-raised",
+              "absolute inset-x-0 top-full border-b border-line-floating bg-surface p-4 shadow-raised",
               "md:static md:block md:border-0 md:bg-transparent md:p-0 md:shadow-none",
             )}
           >

@@ -32,7 +32,7 @@ Notificação breve e não modal sobre o resultado de uma ação que a pessoa ac
 | ação | `Button size="sm" variant="secondary"` | não | **No máximo uma.** Verbo no infinitivo: "Desfazer", "Ver fatura" |
 | fechar | `IconButton label="Fechar notificação"` | sim | Sempre presente, inclusive nos que somem sozinhos |
 
-Visual: `bg-raised`, `border border-line`, `shadow-overlay` (é sobreposição: nível 3 de §6.3), `rounded-container`, `p-4`. **Não** usa `bg-inverse`: com superfície elevada, o foco e as cores de status seguem os contratos padrão, sem precisar de `data-surface="inverse"`.
+Visual: `bg-raised`, `border border-line-floating`, `shadow-overlay` (é sobreposição: nível 3 de §6.3), `rounded-container`, `p-4`. **Não** usa `bg-inverse`: com superfície elevada, o foco e as cores de status seguem os contratos padrão, sem precisar de `data-surface="inverse"`.
 
 ## Tons
 
@@ -250,7 +250,7 @@ function ToastCard({ toast, paused, onDismiss }: { toast: ToastItem; paused: boo
     <div
       data-toast-id={toast.id}
       className={clsx(
-        "pointer-events-auto flex items-start gap-3 rounded-container border border-line bg-raised p-4 shadow-overlay",
+        "pointer-events-auto flex items-start gap-3 rounded-container border border-line-floating bg-raised p-4 shadow-overlay",
         "transition-[opacity,translate] duration-(--duration-base) ease-out starting:translate-y-2 starting:opacity-0",
       )}
     >

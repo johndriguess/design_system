@@ -33,7 +33,7 @@ Lista de **ações** aberta por um botão: "Mais ações" numa linha de tabela, 
 | desabilitado | Evite: prefira esconder a ação ou explicar. Se usar, `opacity-50` e o motivo fica visível fora do menu |
 | separador | `<Separator>` entre grupos |
 
-Visual do painel: `bg-raised border border-line-subtle shadow-raised rounded-container p-1`, `min-w-48`, `z-(--z-popover)`.
+Visual do painel: `bg-raised border border-line-floating shadow-raised rounded-container p-1`, `min-w-48`, `z-(--z-popover)`.
 
 ## Item destacado (foco e hover)
 
@@ -127,7 +127,7 @@ export function DropdownMenu({
       <Popover
         placement={placement}
         offset={4}
-        className="z-(--z-popover) min-w-48 rounded-container border border-line-subtle bg-raised p-1 shadow-raised"
+        className="z-(--z-popover) min-w-48 rounded-container border border-line-floating bg-raised p-1 shadow-raised"
       >
         <Menu onAction={(key) => onAction(String(key))} className="flex flex-col outline-none">
           {children}

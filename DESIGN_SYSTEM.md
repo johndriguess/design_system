@@ -125,6 +125,7 @@ Use-os para desempatar decisões que este documento não cobre.
 | Borda padrão | `--border-default` | `border-line` | Grade de tabela, separação forte |
 | Borda de controle | `--border-control` | `border-line-control` | **Inputs, selects, checkbox, radio, switch** |
 | Borda forte | `--border-strong` | `border-line-strong` | Item selecionado, aba ativa |
+| Borda flutuante | `--border-floating` | `border-line-floating` | Borda **e** cor da sombra do que flutua (menu, popover, dialog, toast). Quase preta no claro, cinza médio no escuro |
 | Destaque | `--accent` | `bg-accent` | Botão primário, estado ativo, indicadores |
 | Destaque hover/ativo | `--accent-hover/active` | `hover:bg-accent-hover` | Estados do botão primário |
 | Destaque suave | `--accent-subtle` | `bg-accent-subtle` | Item selecionado em lista/menu |
@@ -175,7 +176,7 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `focus-ring` | canvas, surface, raised, muted | **3:1** | 5.11.6 |
 | `focus-ring-inverse` | `bg-inverse`, `bg-accent`, `bg-{status}` sólidos | **3:1** | 5.11.6 |
 | `text-disabled` | — | isento | 5.11.3 (componente inativo) |
-| `border-subtle`, `border-default` | — | isento (decorativo) | — |
+| `border-subtle`, `border-default`, `border-floating` | — | isento (decorativo) | — |
 
 Consequências práticas:
 
@@ -340,10 +341,10 @@ A marca pode **diminuir** os raios (até 0), **nunca** aumentar. **NUNCA** use `
 | Nível | Implementação | Uso |
 |---|---|---|
 | **Flat** | `bg-surface border border-line-subtle` | Cards, painéis, tabelas (99% dos casos) |
-| **Raised** | `bg-raised shadow-raised border border-line-subtle` | Dropdown, popover, combobox, tooltip rico |
-| **Overlay** | `bg-raised shadow-overlay border border-line-subtle` + scrim | Dialog, drawer, toast |
+| **Raised** | `bg-raised shadow-raised border border-line-floating` | Dropdown, popover, combobox, tooltip rico |
+| **Overlay** | `bg-raised shadow-overlay border border-line-floating` + scrim | Dialog, drawer, toast |
 
-- **Sombra dura** (padrão): sem desfoque, deslocada na diagonal (2px no Raised, 6px no Overlay), na cor de `--border-strong`. Por isso todo elemento com sombra tem borda: sem ela, o bloco de sombra fica solto do painel.
+- **Sombra dura** (padrão): sem desfoque, deslocada na diagonal (2px no Raised, 6px no Overlay), na cor de `--border-floating`. Todo elemento com sombra tem borda `border-line-floating`, da mesma cor da sombra: sem ela, o bloco de sombra fica solto do painel. No escuro o token é cinza médio, para a sombra não virar um bloco branco.
 - A marca pode trocar o estilo sobrescrevendo `--shadow-raised-value` e `--shadow-overlay-value` no `brand.css`. Continua proibido sombra colorida, glow e blur (§14).
 - A sombra é só reforço visual. Em alto contraste (`forced-colors`) o navegador a remove; o que separa o painel é a borda.
 

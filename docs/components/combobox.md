@@ -141,7 +141,7 @@ export function Combobox({
       </div>
       <Popover
         offset={4}
-        className="z-(--z-popover) w-(--trigger-width) rounded-container border border-line-subtle bg-raised p-1 shadow-raised"
+        className="z-(--z-popover) w-(--trigger-width) rounded-container border border-line-floating bg-raised p-1 shadow-raised"
       >
         <ListBox<ComboboxOption>
           className="max-h-72 overflow-y-auto outline-none"

@@ -40,6 +40,7 @@ const borders = [
   ["border-line", "line (decorativa)"],
   ["border-line-control", "line-control (controles, 3:1)"],
   ["border-line-strong", "line-strong (indicador, 3:1)"],
+  ["border-line-floating", "line-floating (borda e sombra do que flutua)"],
 ] as const;
 
 const typeScale = ["text-5xl", "text-4xl", "text-3xl", "text-2xl", "text-xl", "text-lg", "text-base", "text-sm", "text-xs"] as const;
@@ -139,8 +140,8 @@ export function TokensPage() {
             <li className="rounded-indicator border border-line-control bg-surface p-4 text-sm text-fg">rounded-indicator</li>
             <li className="rounded-control border border-line-control bg-surface p-4 text-sm text-fg">rounded-control</li>
             <li className="rounded-container border border-line-control bg-surface p-4 text-sm text-fg">rounded-container</li>
-            <li className="rounded-container border border-line-subtle bg-raised p-4 text-sm text-fg shadow-raised">shadow-raised</li>
-            <li className="rounded-container border border-line-subtle bg-raised p-4 text-sm text-fg shadow-overlay">shadow-overlay</li>
+            <li className="rounded-container border border-line-floating bg-raised p-4 text-sm text-fg shadow-raised">shadow-raised</li>
+            <li className="rounded-container border border-line-floating bg-raised p-4 text-sm text-fg shadow-overlay">shadow-overlay</li>
           </ul>
         </Demo>
       </Section>

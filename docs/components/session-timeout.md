@@ -121,7 +121,7 @@ export function SessionTimeoutDialog({ open, remainingMs, onExtend, onSignOut }:
       onOpenChange={(next) => { if (!next) onExtend(); }}
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-scrim p-4"
     >
-      <Modal className="w-full max-w-md rounded-container border border-line-subtle bg-raised shadow-overlay">
+      <Modal className="w-full max-w-md rounded-container border border-line-floating bg-raised shadow-overlay">
         {/* descrição = frase fixa (não a contagem, que muda a cada segundo) */}
         <AriaDialog role="alertdialog" aria-describedby={descId} className="flex flex-col gap-4 p-6 outline-none">
           <Heading slot="title" level={2} className="text-xl font-semibold text-fg">Sua sessão vai terminar</Heading>
