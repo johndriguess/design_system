@@ -1,6 +1,6 @@
 {
   "name": "design_system",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Design system genérico (React + Tailwind CSS 4) com marca por produto e conformidade ABNT NBR 17225:2025.",
   "style": "./index.css",
