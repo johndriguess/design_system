@@ -50,33 +50,33 @@
      Status — compartilhados por todos os produtos (convenção universal).
      Um produto só altera estes valores se a cor de marca colidir com eles.
      --------------------------------------------------------------------------- */
-  --red-50:  oklch(0.970 0.015 27);
+  --red-50:  oklch(0.955 0.022 27);  /* 50 e 950: só fundos (Alert, Badge) */
   --red-300: oklch(0.800 0.110 25);
   --red-400: oklch(0.700 0.170 25);
   --red-600: oklch(0.530 0.200 27);
   --red-700: oklch(0.460 0.180 27);
-  --red-950: oklch(0.260 0.070 27);
+  --red-950: oklch(0.270 0.045 27);
 
-  --amber-50:  oklch(0.980 0.030 90);
+  --amber-50:  oklch(0.960 0.035 85);
   --amber-300: oklch(0.870 0.110 90);
   --amber-400: oklch(0.800 0.150 80);
   --amber-600: oklch(0.600 0.140 70);
   --amber-700: oklch(0.500 0.120 60);
-  --amber-950: oklch(0.280 0.060 60);
+  --amber-950: oklch(0.280 0.040 65);
 
-  --green-50:  oklch(0.970 0.020 150);
+  --green-50:  oklch(0.955 0.025 150);
   --green-300: oklch(0.840 0.110 150);
   --green-400: oklch(0.740 0.150 150);
   --green-600: oklch(0.530 0.130 150);
   --green-700: oklch(0.450 0.110 152);
-  --green-950: oklch(0.260 0.050 152);
+  --green-950: oklch(0.270 0.035 152);
 
-  --blue-50:  oklch(0.970 0.020 240);
+  --blue-50:  oklch(0.955 0.022 240);
   --blue-300: oklch(0.800 0.090 240);
   --blue-400: oklch(0.700 0.140 240);
   --blue-600: oklch(0.520 0.170 240);
   --blue-700: oklch(0.450 0.150 240);
-  --blue-950: oklch(0.220 0.060 240);
+  --blue-950: oklch(0.270 0.040 240);
 
   /* ---------------------------------------------------------------------------
      Tipografia — famílias (o produto escolhe; ver templates/BRAND.md)

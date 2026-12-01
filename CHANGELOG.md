@@ -33,7 +33,8 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 - §10.7 e `dialog.md`: o aviso de sessão é a única interrupção espontânea e o único dialog sobre dialog permitidos.
 - README: `@internationalized/date` nas dependências do código de referência.
 - **Sombras duras** (padrão): `shadow-raised` e `shadow-overlay` passam a ser sem desfoque, deslocadas na diagonal (2px e 6px), na cor do novo token `--border-floating` (`border-line-floating`): quase preto no claro, cinza médio no escuro. Painéis flutuantes (menu, popover, combobox, calendário, dialog, drawer, toast, aviso de sessão, painéis móveis da Topbar e da Sidebar) usam essa borda, da mesma cor da sombra. Os valores das sombras saíram de `semantic.css` para `primitives.css`, e a marca pode trocá-los no `brand.css` (§6.3).
-- **Alert:** superfície e borda neutras (`bg-surface border-line`) em todos os tons; a cor do tom fica só no ícone. Antes: fundo `{tom}-subtle` + borda `{tom}`, que no escuro ficava quase branca.
+- **Alert:** sem borda colorida (`border-transparent`, visível em alto contraste); o tom fica no fundo `{tom}-subtle` e no ícone. Antes, a borda `{tom}` saturada repetia o tom e no escuro ficava quase branca.
+- Fundos de status (`--{red,amber,green,blue}-50` e `-950`, usados por Alert e Badge): no claro um pouco mais presentes (L 0,955), no escuro bem menos saturados (croma ~0,04).
 
 ## [0.3.0] - 2026-11-30
 
