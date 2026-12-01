@@ -129,7 +129,7 @@
 | 5.8.10 Mudança de contexto previsível na entrada | R | 3.2.2 | REG | `select` não navega no `onChange`; botão "Aplicar" |
 | 5.8.11 Acionamento por ponteiro único | R | 2.5.2 | REG | Ações no `click` (up-event), nunca `pointerdown` |
 | 5.8.12 Operação por gestos de ponteiro | R | 2.5.1 | REG | Alternativa por clique/toque simples |
-| 5.8.13 Operação por movimento de arrastar | R | 2.5.7 | COMP | Reordenação com botões/menu; slider com clique e teclado |
+| 5.8.13 Operação por movimento de arrastar | R | 2.5.7 | COMP | Reordenação com botões/menu; slider com clique e teclado; `FileUpload` com botão "Selecionar arquivo" (arrastar é atalho) |
 | 5.8.14 Operação por movimento | R | 2.5.4 | REG | Sem funções acionadas por movimento do aparelho sem alternativa |
 | 5.8.15 Controles com retorno | Rec ✓ | 1.3.3, 4.1.3 | COMP | Estados pressed/loading + mensagem de status |
 
@@ -245,8 +245,8 @@
 | 5.16.2 Limite de tempo ajustável | R | 2.2.1 | COMP | `SessionTimeoutDialog`: aviso 2 min antes, "Continuar conectado" (e Esc) renovam; tempo derivado do horário de expiração (`session-timeout.md`) |
 | 5.16.3 Controle de atualização | R | 2.2.2 | REG | Pausar/frequência em conteúdo ao vivo; "N novos itens: mostrar" |
 | 5.16.4 Interrupções | Rec ✓ | 2.2.4 | REG | Sem modais espontâneos; avisos não críticos não interrompem |
-| 5.16.5 Reautenticação | Rec ✓ | 2.2.1, 2.2.5 | REG, PROD | Dados preservados após reautenticar |
-| 5.16.6 Tempo de inatividade | Rec ✓ | 2.2.1, 2.2.6 | REG, PROD | Aviso antes de perda de dados por inatividade |
+| 5.16.5 Reautenticação | Rec ✓ | 2.2.1, 2.2.5 | REG, PROD | Dados preservados após reautenticar: `onExpire` do `SessionTimeoutDialog` salva o rascunho (`session-timeout.md`) |
+| 5.16.6 Tempo de inatividade | Rec ✓ | 2.2.1, 2.2.6 | REG, PROD | Aviso antes de perda de dados por inatividade (`SessionTimeoutDialog`) |
 
 ---
 

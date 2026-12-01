@@ -92,7 +92,7 @@ Para exclusões críticas (conta, organização), peça para digitar o nome do i
 
 ```tsx
 // dialog.tsx
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { HeadingLevelProvider } from "./heading";
 import { X } from "lucide-react";
@@ -117,14 +117,16 @@ interface BaseProps {
 function Frame({ title, description, children, footer, onClose, role = "dialog" }: Omit<BaseProps, "open" | "onOpenChange"> & {
   onClose?: () => void; role?: "dialog" | "alertdialog";
 }) {
+  const descId = useId();
   return (
-    <AriaDialog role={role} className="flex max-h-full min-h-0 flex-col outline-none">
+    // aria-describedby explícito: o React Aria só liga a descrição sozinho em alertdialog com slot
+    <AriaDialog role={role} aria-describedby={description ? descId : undefined} className="flex max-h-full min-h-0 flex-col outline-none">
       {({ close }) => (
         <>
           <div className="flex items-start gap-4 border-b border-line-subtle p-6">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <Heading slot="title" level={2} className="text-xl font-semibold text-fg text-balance">{title}</Heading>
-              {description && <p className="text-sm text-fg-secondary">{description}</p>}
+              {description && <p id={descId} className="text-sm text-fg-secondary">{description}</p>}
             </div>
             {onClose && <IconButton label="Fechar" icon={<X />} onClick={close} className="-mr-2 -mt-2" />}
           </div>

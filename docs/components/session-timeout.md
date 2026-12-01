@@ -13,8 +13,8 @@ Aviso **antes** de a sessão expirar, com a opção de continuar conectado. Aten
 
 | Momento | O que acontece |
 |---|---|
-| 2 min antes de expirar (`warnBefore`, padrão 120s) | Abre o `SessionTimeoutDialog` (`role="alertdialog"`). O foco vai para **"Continuar conectado"** |
-| Contagem | Texto visível "Sua sessão termina em 1 min 45 s", atualizado a cada segundo **sem** região viva (seria lido a cada segundo) |
+| 2 min antes de expirar (`warnBefore`, padrão 120s) | Abre o `SessionTimeoutDialog` (`role="alertdialog"`). O foco vai para **"Continuar conectado"**; o leitor lê o título e a descrição fixa (`aria-describedby`) |
+| Contagem | Texto visível "Tempo restante: 1 min 45 s", atualizado a cada segundo **sem** região viva (seria lido a cada segundo) e fora da descrição |
 | 60s e 15s restantes | `announce("Restam 60 segundos")`, um anúncio em cada marco |
 | "Continuar conectado" ou Esc | Chama `onExtend` (o produto renova a sessão no servidor) e fecha. Esc **renova**, porque fechar sem renovar deixaria a sessão expirar em silêncio |
 | "Sair" | Chama `onSignOut` |
@@ -30,11 +30,11 @@ Ao expirar, o produto **DEVE** guardar o rascunho do que estava sendo feito (for
 
 Este é o único componente que pode:
 1. **abrir sem ação da pessoa** (§10.7 e NBR 5.16.4 proíbem interrupções espontâneas). A interrupção existe justamente para evitar perda de dados, e o aviso é o mecanismo que a 5.16.2 exige;
-2. **abrir sobre outro dialog** (`dialog.md` proíbe dialog sobre dialog). O React Aria empilha os modais: o de cima prende o foco e, ao fechar, o foco volta ao elemento do dialog de baixo que estava focado.
+2. **abrir sobre outro dialog** (`dialog.md` proíbe dialog sobre dialog). O React Aria empilha os modais: o de cima prende o foco e, ao fechar, devolve o foco ao elemento que estava focado antes (no dialog de baixo). Menus, popovers, tooltips e a lista do Combobox fecham quando perdem o foco (comportamento do React Aria, conferido na fonte), então não ficam por cima do aviso. Esse empilhamento ainda precisa ser conferido no navegador (Kitchen Sink).
 
 ## Acessibilidade
 
-- `role="alertdialog"` com título e descrição: ao abrir, o leitor lê o título e a contagem.
+- `role="alertdialog"` com título e descrição fixa: ao abrir, o leitor lê os dois. A contagem fica fora da descrição e só é anunciada nos marcos.
 - O foco inicial fica em "Continuar conectado", a ação segura e a mais provável.
 - Os botões são as duas únicas saídas; clique fora não fecha.
 - **Contraste:** tokens normais sobre `raised`.
@@ -43,7 +43,7 @@ Este é o único componente que pode:
 
 ```tsx
 // session-timeout.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { Button } from "./button";
 import { useAnnounce } from "./announcer";
@@ -98,6 +98,7 @@ export interface SessionTimeoutDialogProps {
 
 export function SessionTimeoutDialog({ open, remainingMs, onExtend, onSignOut }: SessionTimeoutDialogProps) {
   const announce = useAnnounce();
+  const descId = useId();
   const seconds = Math.ceil(remainingMs / 1000);
   const announced = useRef(new Set<number>());
 
@@ -107,7 +108,8 @@ export function SessionTimeoutDialog({ open, remainingMs, onExtend, onSignOut }:
     for (const mark of [60, 15]) {
       if (seconds <= mark && !announced.current.has(mark)) {
         announced.current.add(mark);
-        announce(`Restam ${mark} segundos para a sessão terminar`, { politeness: "assertive" });
+        // só anuncia o marco na hora em que ele é cruzado (abrir com 40s não anuncia "60")
+        if (seconds > mark - 3) announce(`Restam ${mark} segundos para a sessão terminar`, { politeness: "assertive" });
       }
     }
   }, [open, seconds, announce]);
@@ -120,12 +122,14 @@ export function SessionTimeoutDialog({ open, remainingMs, onExtend, onSignOut }:
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-scrim p-4"
     >
       <Modal className="w-full max-w-md rounded-container border border-line-subtle bg-raised shadow-overlay">
-        <AriaDialog role="alertdialog" className="flex flex-col gap-4 p-6 outline-none">
+        {/* descrição = frase fixa (não a contagem, que muda a cada segundo) */}
+        <AriaDialog role="alertdialog" aria-describedby={descId} className="flex flex-col gap-4 p-6 outline-none">
           <Heading slot="title" level={2} className="text-xl font-semibold text-fg">Sua sessão vai terminar</Heading>
+          <p id={descId} className="text-sm text-fg">
+            Por segurança, sua sessão vai terminar. Continue conectado para não perder o que está fazendo.
+          </p>
           <p className="text-sm text-fg">
-            Por segurança, sua sessão termina em{" "}
-            <span className="font-semibold tabular-nums">{formatRemaining(remainingMs)}</span>.
-            Continue conectado para não perder o que está fazendo.
+            Tempo restante: <span className="font-semibold tabular-nums">{formatRemaining(remainingMs)}</span>
           </p>
           <div className="flex flex-wrap gap-3">
             <Button variant="primary" autoFocus onClick={onExtend}>Continuar conectado</Button>
@@ -166,7 +170,7 @@ function SessionGuard() {
 
 - [ ] Abre `warnBefore` antes da expiração, com foco em "Continuar conectado"
 - [ ] Com a aba em segundo plano por 5 min, ao voltar o tempo exibido está correto
-- [ ] Leitor anuncia título e contagem ao abrir, e os marcos de 60s e 15s
+- [ ] Leitor anuncia título e descrição ao abrir, e os marcos de 60s e 15s (só quando cruzados)
 - [ ] "Continuar conectado" e Esc renovam; clique fora não fecha
 - [ ] Ao expirar, o rascunho é preservado e restaurado após o login
 - [ ] Abre corretamente sobre um Dialog aberto; ao fechar, o foco volta ao Dialog de baixo

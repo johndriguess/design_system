@@ -53,7 +53,7 @@ Regras:
 | Área | Cor da série com ~10% de opacidade |
 | Grade e eixos | 1px, sólidos (`line-subtle` para a grade, `line` para a base), discretos. Nunca tracejados |
 
-**Rótulos seletivos:** valor na ponta de cada barra num `BarList` (poucas barras); nas linhas, só o valor final de cada série. **Nunca** um número em cada ponto.
+**Rótulos seletivos:** valor ao lado de cada barra num `BarList` (poucas barras; abaixo de `sm`, rótulo e valor ficam numa linha e a barra embaixo); nas linhas, só o valor final de cada série. **Nunca** um número em cada ponto.
 
 ## Acessibilidade (NBR 5.2.4, 5.11.1)
 
@@ -62,7 +62,7 @@ Regras:
 - **Identidade sem cor:** com 2 ou mais séries há sempre legenda, e até 4 séries também têm rótulo direto. Uma série só não tem legenda: o título já diz o que é.
 - **Sem conteúdo só no hover (§9):** todo valor relevante está visível em texto (rótulo direto) ou na tabela. Tooltip de hover numa biblioteca é **complemento**, nunca o único acesso a um número.
 - **SVG de biblioteca:** o `<svg>` recebe `role="img"` e `aria-label` com o título. Os números ficam na descrição e na tabela.
-- **Alto contraste do Windows:** o `BarList` é HTML. As barras usam `forced-color-adjust: none` + a cor de sistema `CanvasText`, como o `ProgressBar`, e os rótulos são texto normal. Em gráficos SVG de biblioteca, verifique no Kitchen Sink. Se as séries se confundirem, a legenda e a tabela continuam valendo.
+- **Alto contraste do Windows:** o `BarList` é HTML. As barras (uma série só) usam `forced-color-adjust: none` + a cor de sistema `CanvasText`, como o `ProgressBar`, e os rótulos são texto normal. Na legenda, as amostras **mantêm a cor da série** (`forced-color-adjust: none`) e ganham contorno, para que as séries continuem distinguíveis. Em gráficos SVG de biblioteca, verifique no Kitchen Sink. Se as séries se confundirem, a legenda e a tabela continuam valendo.
 - **Movimento:** sem animação de entrada ou de crescimento das barras.
 
 ## Implementação de referência
@@ -140,9 +140,10 @@ export function ChartLegend({ series }: { series: ChartSeries[] }) {
     <ul role="list" aria-label="Legenda" className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-fg-secondary">
       {series.map((s) => (
         <li key={s.label} className="inline-flex items-center gap-2">
+          {/* alto contraste: mantém a cor da série (identidade) e ganha contorno */}
           <span
             aria-hidden="true"
-            className={clsx("size-3 rounded-indicator forced-colors:bg-[CanvasText] forced-color-adjust-none", swatch[s.slot - 1])}
+            className={clsx("size-3 rounded-indicator border border-transparent forced-color-adjust-none", swatch[s.slot - 1])}
           />
           {s.label}
         </li>
@@ -179,9 +180,14 @@ export function BarList({ items, format, slot = 1, sort = true }: BarListProps) 
   return (
     <ul role="list" className="flex flex-col gap-3">
       {rows.map((r) => (
-        <li key={r.id} className="grid grid-cols-[minmax(0,8rem)_1fr_auto] items-center gap-3 text-sm sm:grid-cols-[minmax(0,12rem)_1fr_auto]">
+        // < sm: rótulo e valor na 1ª linha, barra inteira embaixo (320 − 32 − 48 = 240px úteis)
+        // ≥ sm: rótulo · barra · valor numa linha só
+        <li
+          key={r.id}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm sm:grid-cols-[minmax(0,12rem)_1fr_auto]"
+        >
           <span className="truncate text-fg">{r.label}</span>
-          <span aria-hidden="true" className="h-4">
+          <span aria-hidden="true" className="col-span-2 row-start-2 h-4 sm:col-span-1 sm:col-start-2 sm:row-start-1">
             <span
               className={clsx(
                 "block h-full rounded-r-indicator forced-colors:bg-[CanvasText] forced-color-adjust-none",
@@ -190,7 +196,7 @@ export function BarList({ items, format, slot = 1, sort = true }: BarListProps) 
               style={{ width: max > 0 ? `${(r.value / max) * 100}%` : "0%" }}
             />
           </span>
-          <span className="tabular-nums text-right text-fg">
+          <span className="col-start-2 row-start-1 tabular-nums text-right text-fg sm:col-start-3">
             <span className="sr-only">: </span>
             {format(r.value)}
           </span>

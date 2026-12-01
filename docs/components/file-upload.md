@@ -47,7 +47,8 @@ PDF ou JPG, até 10 MB                               ← hint: tipos e tamanho S
 |---|---|
 | Tipo | "relatorio.docx: tipo não permitido. Envie PDF ou JPG" |
 | Tamanho | "foto.png: maior que 10 MB" |
-| Quantidade | "Envie no máximo 5 arquivos" (erro do grupo) |
+| Quantidade (`maxFiles`) | "anexo6.pdf: limite de 5 arquivos atingido" (no arquivo excedente) |
+| Modo único | Um novo arquivo **substitui** o anterior |
 | Falha no envio | "contrato.pdf: não foi possível enviar. Remova e tente de novo" |
 
 ## Anúncios e foco
@@ -118,13 +119,15 @@ export interface FileUploadProps {
   /** Usado nas mensagens: "PDF ou JPG". */
   acceptLabel: string;
   maxSize: number;
+  /** Máximo de arquivos (modo múltiplo). Excedentes entram na lista com erro. */
+  maxFiles?: number;
   items: UploadItem[];
   onAdd: (items: UploadItem[]) => void;
   onRemove: (id: string) => void;
 }
 
 export function FileUpload({
-  id, label, hint, error, required, multiple = false, accept, acceptLabel, maxSize, items, onAdd, onRemove,
+  id, label, hint, error, required, multiple = false, accept, acceptLabel, maxSize, maxFiles, items, onAdd, onRemove,
 }: FileUploadProps) {
   const input = useRef<HTMLInputElement>(null);
   const selectButton = useRef<HTMLButtonElement>(null);
@@ -134,7 +137,17 @@ export function FileUpload({
 
   const add = (files: File[]) => {
     if (files.length === 0) return;
+    // modo único: o novo arquivo SUBSTITUI o anterior
+    if (!multiple) items.forEach((i) => onRemove(i.id));
     const list = toUploadItems(multiple ? files : files.slice(0, 1), { accept, maxSize, acceptLabel });
+    if (multiple && maxFiles) {
+      let room = maxFiles - items.filter((i) => i.status !== "error").length;
+      for (const item of list) {
+        if (item.status === "error") continue;
+        if (room > 0) room--;
+        else Object.assign(item, { status: "error", error: `${item.file.name}: limite de ${maxFiles} arquivos atingido` });
+      }
+    }
     onAdd(list);
     const rejected = list.filter((i) => i.status === "error").length;
     const ok = list.length - rejected;

@@ -77,7 +77,7 @@ dd/mm/aaaa, por exemplo 25/12/2026          ← hint do FormField: SEMPRE com o 
 
 ```tsx
 // date-field.tsx
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import {
   Button as AriaButton, Calendar, CalendarCell, CalendarGrid, CalendarGridBody, CalendarGridHeader,
   CalendarHeaderCell, Dialog, DialogTrigger, Heading, Popover, Pressable,
@@ -119,8 +119,13 @@ type PressableChild = ComponentProps<typeof Pressable>["children"];
 export interface DateFieldProps {
   /** ISO aaaa-mm-dd ou null. */
   value: string | null;
-  /** Chamado no blur e ao escolher no calendário. `parsed` permite ao produto montar o erro. */
+  /**
+   * Chamado a cada alteração (digitação ou calendário). `iso` é null enquanto o texto não é
+   * uma data válida; `parsed` diz por quê (vazio, formato, inexistente) para o produto montar o erro.
+   */
   onChange: (iso: string | null, parsed: ParsedDate) => void;
+  /** Chamado ao sair do campo, só se a pessoa editou (§10.3: validar no blur após edição). */
+  onBlur?: () => void;
   /** Mostra o botão de calendário. */
   calendar?: boolean;
   /** ISO. Limita o calendário; a mensagem de erro é do produto. */
@@ -131,16 +136,31 @@ export interface DateFieldProps {
   disabled?: boolean;
 }
 
-export function DateField({ value, onChange, calendar = false, min, max, autoComplete = "off", name, disabled }: DateFieldProps) {
+export function DateField({ value, onChange, onBlur, calendar = false, min, max, autoComplete = "off", name, disabled }: DateFieldProps) {
   const [text, setText] = useState(value ? formatBrDate(value) : "");
+  const edited = useRef(false);
 
-  // valor externo mudou (ex.: reset do formulário)
-  useEffect(() => { setText(value ? formatBrDate(value) : ""); }, [value]);
+  // Valor externo mudou (ex.: reset do formulário): só sincroniza se for DIFERENTE do que o
+  // texto atual representa. Assim "31/02/2026" (value = null) continua no campo, com o erro.
+  useEffect(() => {
+    const parsed = parseBrDate(text);
+    const current = parsed.ok ? parsed.iso : null;
+    if (value !== current && !(value === null && !parsed.ok && text !== "")) setText(value ? formatBrDate(value) : "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
 
-  const commit = (raw: string) => {
+  const change = (raw: string) => {
+    edited.current = true;
+    setText(raw);
     const parsed = parseBrDate(raw);
-    if (parsed.ok) setText(formatBrDate(parsed.iso)); // normaliza ao sair
     onChange(parsed.ok ? parsed.iso : null, parsed);
+  };
+
+  const blur = () => {
+    if (!edited.current) return; // campo só percorrido com Tab: não valida
+    const parsed = parseBrDate(text);
+    if (parsed.ok) setText(formatBrDate(parsed.iso)); // normaliza ao sair
+    onBlur?.();
   };
 
   return (
@@ -151,9 +171,8 @@ export function DateField({ value, onChange, calendar = false, min, max, autoCom
         name={name}
         disabled={disabled}
         value={text}
-        maxLength={10}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={(e) => commit(e.target.value)}
+        onChange={(e) => change(e.target.value)}
+        onBlur={blur}
         className="w-36"
       />
       {calendar && (
@@ -169,7 +188,7 @@ export function DateField({ value, onChange, calendar = false, min, max, autoCom
                   minValue={min ? parseDate(min) : undefined}
                   maxValue={max ? parseDate(max) : undefined}
                   firstDayOfWeek="sun"
-                  onChange={(d) => { const iso = d.toString(); setText(formatBrDate(iso)); onChange(iso, { ok: true, iso }); close(); }}
+                  onChange={(d) => { const iso = d.toString(); edited.current = true; setText(formatBrDate(iso)); onChange(iso, { ok: true, iso }); close(); }}
                   className="flex flex-col gap-2"
                 >
                   <header className="flex items-center justify-between gap-2 px-1 pt-1">
@@ -223,10 +242,8 @@ export function DateField({ value, onChange, calendar = false, min, max, autoCom
     value={vencimento}
     calendar
     min={hojeIso}
-    onChange={(iso, parsed) => {
-      setVencimento(iso);
-      setFieldErrors((e) => ({ ...e, vencimento: mensagemDeData(parsed, "a data de vencimento") }));
-    }}
+    onChange={(iso, parsed) => { setVencimento(iso); setVencimentoParsed(parsed); }}
+    onBlur={() => setFieldErrors((e) => ({ ...e, vencimento: mensagemDeData(vencimentoParsed, "a data de vencimento") }))}
   />
 </FormField>
 ```
@@ -246,7 +263,9 @@ export function DateField({ value, onChange, calendar = false, min, max, autoCom
 
 - [ ] Digitar `25121990` e sair do campo mostra `25/12/1990`; o valor é `1990-12-25`
 - [ ] `31/02/2026` e `29/02/2025` geram erro de data inexistente
-- [ ] Colar `25/12/1990` funciona
+- [ ] Colar `25/12/1990` (inclusive com espaços em volta) funciona
+- [ ] Percorrer o campo vazio com Tab não mostra erro; o erro aparece no blur só depois de editar
+- [ ] Com `31/02/2026` digitado, o texto continua no campo junto com o erro
 - [ ] Calendário: abre no mês da data digitada; setas, PageUp/PageDown, Enter, Esc; foco volta ao botão
 - [ ] Hoje e selecionada distinguíveis sem cor; anel de foco visível nas células
 - [ ] A 320px, o calendário cabe na tela

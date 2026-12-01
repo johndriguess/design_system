@@ -87,6 +87,7 @@ Use-os para desempatar decisões que este documento não cobre.
 - **NUNCA** use cor literal (`#3b82f6`, `rgb()`, `oklch()`) em componente.
 - **NUNCA** use valor arbitrário de design (`bg-[#fff]`, `p-[13px]`, `rounded-[10px]`, `text-[15px]`).
 - **NUNCA** referencie primitivos em componentes (`bg-(--brand-600)`).
+- **Exceção registrada:** os tokens `--chart-*` são semânticos com valores hex diretos (sem primitivo), porque foram validados como conjunto para daltonismo. Não são tematizáveis pela marca.
 - A paleta padrão do Tailwind (`bg-blue-500`, `rounded-2xl`, `shadow-lg`, `backdrop-blur`) **foi removida** em `theme.css` e não compila. Isso é intencional.
 
 ### 2.2 Troca de marca
@@ -131,11 +132,13 @@ Use-os para desempatar decisões que este documento não cobre.
 | Texto sobre destaque | `--on-accent` | `text-on-accent` | Rótulo do botão primário |
 | Status (×4) | `--status-{danger,warning,success,info}` | `bg-danger`, `text-danger-fg`, `bg-danger-subtle`, `text-on-danger` | Feedback |
 | Perigo hover | `--status-danger-hover` | `hover:bg-danger-hover` | Somente hover do `Button danger` |
+| Gráficos (×8) | `--chart-1` … `--chart-8` | `bg-chart-1`, `fill-chart-1`, `stroke-chart-1` | **Somente marcas de dados** em gráficos ([`chart.md`](docs/components/chart.md)). Nunca texto, nunca status, nunca decoração |
 | Foco | `--focus-ring` | `outline-focus` | Já aplicado globalmente em `base.css` |
 
 ### 3.2 Regras de cor
 
 - **DEVE** haver no máximo **uma** cor de destaque (`accent`) por tela. Ela marca a ação primária, o item ativo e os links. Não é decoração.
+  - As cores `chart-*` dentro de um gráfico codificam séries de dados e não contam como cor de destaque.
 - **NUNCA** comunique informação só por cor (NBR 5.11.1):
   - status leva **ícone e texto** além da cor;
   - links em texto corrido levam **sublinhado**;
