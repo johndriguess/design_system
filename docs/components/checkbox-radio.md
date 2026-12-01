@@ -39,6 +39,7 @@ Lista de opções: `flex flex-col gap-3`. Opções lado a lado só para 2 opçõ
 | Desmarcado | `border-line-control` + `bg-surface` | Borda ≥ 3:1 contra o fundo |
 | Marcado | `bg-accent` + `border-accent` + ícone/ponto `on-accent` | Preenchimento `accent` ≥ 3:1 contra o fundo (o indicador de estado); ícone ≥ 4.5:1 contra `accent` |
 | Indeterminado (checkbox "selecionar todos" parcial) | Como marcado, com `Minus` | Idem |
+| Hover (mouse) | Halo circular `bg-muted` atrás da caixa; borda passa a `line-strong` (marcado: fundo `accent-hover`); cursor de mão. Vale para o controle **e** para o rótulo | Feedback transitório, fora do 3:1 entre estados (§9) |
 | Foco | Outline global 2px ao redor da caixa | `--focus-ring` ≥ 3:1 |
 | Erro | `border-danger` em cada opção + mensagem no `Fieldset` | `aria-invalid` em cada input |
 | Desabilitado | `opacity-50` na caixa e no rótulo | Isento |
@@ -61,13 +62,27 @@ import { Check, Minus } from "lucide-react";
 import { clsx } from "clsx";
 
 const box =
-  "peer size-5 appearance-none border border-line-control bg-surface " +
+  "peer size-5 cursor-pointer appearance-none border border-line-control bg-surface " +
   "checked:border-accent checked:bg-accent " +
+  "transition-colors duration-(--duration-fast) ease-standard " +
+  // Hover na linha inteira (controle + rótulo): o pai tem "group/choice" só quando habilitado.
+  // Só existe com mouse: o Tailwind 4 gera hover dentro de @media (hover: hover).
+  "group-hover/choice:border-line-strong " +
+  "checked:group-hover/choice:border-accent-hover checked:group-hover/choice:bg-accent-hover " +
   "aria-invalid:border-danger forced-colors:appearance-auto"; // opacidade de disabled fica no layout (uma vez só)
+
+// Halo de hover atrás da caixa (36px). "isolate" + -z-10 deixa o halo sob o input, dentro do span.
+const controlSlot =
+  "relative isolate flex size-6 shrink-0 items-center justify-center " +
+  "before:absolute before:-inset-1.5 before:-z-10 before:rounded-full before:bg-muted before:opacity-0 " +
+  "before:transition-opacity before:duration-(--duration-fast) before:ease-standard " +
+  "group-hover/choice:before:opacity-100 forced-colors:before:hidden";
 
 // :indeterminate SÓ no checkbox. Em CSS, todo radio de um grupo sem opção marcada
 // também casa com :indeterminate: com esta classe no box, o grupo vazio parecia todo marcado.
-const boxIndeterminate = "indeterminate:border-accent indeterminate:bg-accent";
+const boxIndeterminate =
+  "indeterminate:border-accent indeterminate:bg-accent " +
+  "indeterminate:group-hover/choice:border-accent-hover indeterminate:group-hover/choice:bg-accent-hover";
 
 const icon = "pointer-events-none absolute hidden text-on-accent forced-colors:hidden";
 
@@ -81,10 +96,11 @@ function ChoiceLayout({ id, label, description, descId, disabled, control }: {
   id: string; label: ReactNode; description?: ReactNode; descId?: string; disabled?: boolean; control: ReactNode;
 }) {
   return (
-    <div className={clsx("flex items-start gap-3", disabled && "opacity-50")}>
-      <span className="relative flex size-6 shrink-0 items-center justify-center">{control}</span>
+    // w-fit: o hover cobre controle + rótulo, não o espaço vazio à direita da linha.
+    <div className={clsx("flex w-fit items-start gap-3", disabled ? "opacity-50" : "group/choice")}>
+      <span className={controlSlot}>{control}</span>
       <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-base pointer-fine:text-sm text-fg">{label}</label>
+        <label htmlFor={id} className={clsx("text-base pointer-fine:text-sm text-fg", !disabled && "cursor-pointer")}>{label}</label>
         {description && <p id={descId} className="text-sm text-fg-secondary">{description}</p>}
       </div>
     </div>
@@ -180,7 +196,10 @@ export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(function R
       htmlFor={inputId}
       className={clsx(
         "flex cursor-pointer items-start gap-3 rounded-container border border-line-control bg-surface p-4",
+        "transition-colors duration-(--duration-fast) ease-standard",
         "has-checked:border-line-strong has-checked:bg-accent-subtle",
+        // Hover no cartão inteiro: borda forte e a caixa reage junto (group/choice)
+        !disabled && "group/choice hover:border-line-strong",
         "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus",
         "has-aria-invalid:border-danger has-disabled:cursor-default has-disabled:opacity-50",
         className,
@@ -223,3 +242,4 @@ export const RadioCard = forwardRef<HTMLInputElement, RadioCardProps>(function R
 - [ ] Indeterminado anunciado como "parcialmente marcado" (nativo via `.indeterminate`)
 - [ ] Em alto contraste do Windows, os controles continuam visíveis e com estado
 - [ ] `RadioCard`: foco desenhado no cartão; borda `line-strong` + ponto quando marcado
+- [ ] Mouse sobre a caixa **ou** sobre o rótulo: halo, borda forte e cursor de mão. Desabilitado: nenhum efeito. Touch: nenhum hover preso
