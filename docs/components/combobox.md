@@ -84,7 +84,7 @@ export interface ComboboxProps {
   value: string | null;
   onChange: (id: string | null) => void;
   placeholder?: string;
-  /** id do input, para o ErrorSummary. */
+  /** id do input (o React Aria liga o <label for> a ele). Alvo do ErrorSummary. */
   id?: string;
   name?: string;
   className?: string;
@@ -105,6 +105,7 @@ export function Combobox({
       isInvalid={Boolean(error)}
       validationBehavior="aria"
       menuTrigger="input"
+      id={id}
       name={name}
       className={clsx("flex flex-col gap-2", className)}
     >
@@ -130,7 +131,6 @@ export function Combobox({
         )}
       >
         <Input
-          id={id}
           placeholder={placeholder}
           className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-fg outline-none placeholder:text-fg-placeholder pointer-fine:text-sm"
         />
@@ -154,7 +154,7 @@ export function Combobox({
                 "flex min-h-control-md cursor-default items-center gap-2 rounded-control px-3 text-sm text-fg outline-none",
                 "data-focused:bg-accent-subtle",
                 // destaque virtual: anel interno sempre (o foco DOM está no input)
-                "data-focused:outline-2 data-focused:-outline-offset-2 data-focused:outline-focus",
+                "data-focused:outline-2 data-focused:outline-solid data-focused:-outline-offset-2 data-focused:outline-focus",
               )}
             >
               {({ isSelected }) => (

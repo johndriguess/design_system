@@ -46,7 +46,7 @@ O sistema usa o `ModalOverlay`/`Modal` do React Aria, e não `<dialog>` com `sho
 | corpo | Rola sozinho quando passa da altura; título e rodapé ficam fixos |
 | `footer` | Ações. **Primária primeiro**, à esquerda (regra global de botões) |
 
-Visual: `bg-raised rounded-container shadow-overlay border border-line-subtle`. Scrim `bg-scrim`. `z-(--z-modal)`.
+Visual: `bg-raised rounded-container shadow-overlay border border-line-subtle`. Scrim `bg-scrim`. `z-(--z-modal)`; o Drawer usa `z-(--z-drawer)`.
 
 | Tamanho | Largura máxima |
 |---|---|
@@ -84,7 +84,7 @@ Para exclusões críticas (conta, organização), peça para digitar o nome do i
 ## Acessibilidade
 
 - `aria-modal` e o ocultamento do resto da página são feitos pelo React Aria.
-- Título em `h2` dentro do modal (NBR 5.3.1). Seções internas usam `Section`, que continua a partir dele.
+- Título em `h2` dentro do modal (NBR 5.3.1; o `Heading` do React Aria usa `h3` por padrão, por isso `level={2}` explícito). O corpo reinicia o contexto de títulos em 2 (`HeadingLevelProvider`): uma `Section` dentro do modal vira `h3`, sem herdar o nível da página que o abriu.
 - **Contraste:** tokens normais sobre `raised`. Scrim é decorativo.
 - **Movimento:** scrim e painel entram com transição de opacidade (Drawer: também deslocamento), via `starting:`. O `base.css` remove o deslocamento com `prefers-reduced-motion`. A saída é imediata.
 
@@ -94,6 +94,7 @@ Para exclusões críticas (conta, organização), peça para digitar o nome do i
 // dialog.tsx
 import type { ReactNode } from "react";
 import { Dialog as AriaDialog, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { HeadingLevelProvider } from "./heading";
 import { X } from "lucide-react";
 import { clsx } from "clsx";
 import { Button, IconButton } from "./button";
@@ -102,7 +103,7 @@ type Size = "sm" | "md" | "lg";
 const widths: Record<Size, string> = { sm: "max-w-md", md: "max-w-lg", lg: "max-w-2xl" };
 
 const overlay =
-  "fixed inset-0 z-(--z-modal) bg-scrim transition-opacity duration-(--duration-slow) ease-out starting:opacity-0";
+  "fixed inset-0 bg-scrim transition-opacity duration-(--duration-slow) ease-out starting:opacity-0";
 
 interface BaseProps {
   open: boolean;
@@ -122,12 +123,17 @@ function Frame({ title, description, children, footer, onClose, role = "dialog" 
         <>
           <div className="flex items-start gap-4 border-b border-line-subtle p-6">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <Heading slot="title" className="text-xl font-semibold text-fg text-balance">{title}</Heading>
+              <Heading slot="title" level={2} className="text-xl font-semibold text-fg text-balance">{title}</Heading>
               {description && <p className="text-sm text-fg-secondary">{description}</p>}
             </div>
             {onClose && <IconButton label="Fechar" icon={<X />} onClick={close} className="-mr-2 -mt-2" />}
           </div>
-          {children && <div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>}
+          {/* nível 2: Sections dentro do modal começam em h3, qualquer que seja a página atrás */}
+          {children && (
+            <HeadingLevelProvider level={2}>
+              <div className="min-h-0 flex-1 overflow-y-auto p-6">{children}</div>
+            </HeadingLevelProvider>
+          )}
           {footer && (
             <div className="flex flex-wrap gap-3 border-t border-line-subtle p-6">
               {typeof footer === "function" ? footer(close) : footer}
@@ -147,7 +153,7 @@ export interface DialogProps extends BaseProps {
 
 export function Dialog({ open, onOpenChange, size = "md", ...frame }: DialogProps) {
   return (
-    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "flex items-center justify-center p-4")}>
+    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "z-(--z-modal) flex items-center justify-center p-4")}>
       <Modal
         className={clsx(
           "flex max-h-full w-full flex-col rounded-container border border-line-subtle bg-raised shadow-overlay",
@@ -177,7 +183,7 @@ export function AlertDialog({
   open, onOpenChange, confirmLabel, cancelLabel = "Cancelar", onConfirm, confirming, ...frame
 }: AlertDialogProps) {
   return (
-    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} className={clsx(overlay, "flex items-center justify-center p-4")}>
+    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} className={clsx(overlay, "z-(--z-modal) flex items-center justify-center p-4")}>
       <Modal className="flex max-h-full w-full max-w-md flex-col rounded-container border border-line-subtle bg-raised shadow-overlay">
         <Frame
           {...frame}
@@ -199,7 +205,7 @@ export function AlertDialog({
 
 export function Drawer({ open, onOpenChange, ...frame }: BaseProps) {
   return (
-    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "flex justify-end")}>
+    <ModalOverlay isOpen={open} onOpenChange={onOpenChange} isDismissable className={clsx(overlay, "z-(--z-drawer) flex justify-end")}>
       <Modal
         className={clsx(
           "flex h-full w-full flex-col border-l border-line-subtle bg-raised shadow-overlay sm:max-w-md",

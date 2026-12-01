@@ -60,7 +60,7 @@ Abre **por clique**, nunca por hover (NBR 5.8.9).
 ## Acessibilidade
 
 - `role="menu"`/`menuitem`, `aria-haspopup` e `aria-expanded` no gatilho: React Aria.
-- Gatilho só com ícone: `iconLabel` vira `aria-label` e o texto do tooltip (com `redundant`).
+- Gatilho só com ícone: é o nosso `IconButton` (ligado ao menu pelo `Pressable` do React Aria). O nome com o contexto ("Mais ações, fatura 1234") é também o texto do tooltip, lido uma vez só.
 - Contexto em linhas de tabela: o nome do gatilho inclui o registro, com texto oculto **depois** do visível (NBR 5.13.7): `iconLabel="Mais ações"` + `context="fatura 1234"` → "Mais ações, fatura 1234".
 - **Contraste:** `text-fg` e `text-danger-fg` sobre `raised` e `accent-subtle`; anel ≥ 3:1.
 
@@ -69,14 +69,16 @@ Abre **por clique**, nunca por hover (NBR 5.8.9).
 ```tsx
 // dropdown-menu.tsx
 import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import {
-  Button as AriaButton, Menu, MenuItem as AriaMenuItem, MenuSection, MenuTrigger, Popover, Separator,
+  Button as AriaButton, Menu, MenuItem as AriaMenuItem, MenuSection, MenuTrigger, Popover, Pressable, Separator,
   type MenuItemProps as AriaMenuItemProps,
 } from "react-aria-components";
 import { ChevronDown, MoreHorizontal } from "lucide-react";
 import { clsx } from "clsx";
-import { buttonClasses, iconButtonClasses, type ButtonVariant, type ButtonSize } from "./button";
-import { Tooltip } from "./tooltip";
+import { buttonClasses, IconButton, type ButtonVariant, type ButtonSize } from "./button";
+
+type PressableChild = ComponentProps<typeof Pressable>["children"];
 
 export interface DropdownMenuProps {
   /** Texto do gatilho. Use isto OU `iconLabel`. */
@@ -99,10 +101,19 @@ export function DropdownMenu({
   const name = iconLabel ?? label ?? "";
   const ariaLabel = context ? `${name}, ${context}` : iconLabel;
 
+  // Gatilho só com ícone: nosso IconButton (tooltip sem nome duplicado), ligado ao menu pelo <Pressable>.
+  // O Button do React Aria recolocaria o aria-describedby do tooltip (tooltip.md).
   const trigger = iconLabel ? (
-    <AriaButton aria-label={ariaLabel} className={iconButtonClasses(variant === "primary" ? "ghost" : variant, size)}>
-      <MoreHorizontal aria-hidden="true" />
-    </AriaButton>
+    <Pressable>
+      {(
+        <IconButton
+          label={ariaLabel ?? iconLabel}
+          icon={<MoreHorizontal />}
+          variant={variant === "primary" ? "ghost" : variant}
+          size={size}
+        />
+      ) as unknown as PressableChild}
+    </Pressable>
   ) : (
     <AriaButton aria-label={context ? ariaLabel : undefined} className={buttonClasses(variant, size)}>
       {label}
@@ -112,7 +123,7 @@ export function DropdownMenu({
 
   return (
     <MenuTrigger>
-      {iconLabel ? <Tooltip content={iconLabel} redundant>{trigger}</Tooltip> : trigger}
+      {trigger}
       <Popover
         placement={placement}
         offset={4}
@@ -143,7 +154,7 @@ export function MenuItem({ icon, tone = "default", children, ...props }: MenuIte
         tone === "danger" ? "text-danger-fg" : "text-fg",
         "data-focused:bg-accent-subtle data-hovered:bg-accent-subtle",
         // anel interno: o fundo sozinho some no escuro (muted = raised)
-        "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
+        "data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
         "data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
       )}
     >

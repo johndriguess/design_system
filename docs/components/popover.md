@@ -23,7 +23,7 @@ Painel flutuante **com conteúdo interativo**, aberto por um botão: filtros rá
 | Clique / Enter / Espaço no gatilho | Abre; o foco vai para o primeiro elemento focável do painel |
 | Esc | Fecha; o foco volta ao gatilho |
 | Clique fora | Fecha; o foco volta ao gatilho |
-| Tab no último elemento | Permanece no painel (o React Aria contém o foco enquanto está aberto) |
+| Tab no último elemento | Permanece no painel enquanto ele está aberto |
 
 O gatilho tem `aria-expanded` e `aria-controls` automáticos (React Aria `DialogTrigger`).
 
@@ -35,7 +35,7 @@ Título opcional (`title`) vira o nome acessível do painel (`role="dialog"` + `
 
 ## Acessibilidade
 
-- O painel é um `role="dialog"` não modal com nome.
+- O painel é um `role="dialog"` com nome e comportamento **modal leve** (padrão do React Aria): enquanto aberto, o resto da página fica oculto para o leitor de tela e o foco fica no painel, mas um clique fora fecha sem exigir decisão.
 - O foco entra no painel ao abrir e volta ao gatilho ao fechar (NBR 5.1.4).
 - **Contraste:** conteúdo com os tokens normais sobre `raised`.
 
@@ -75,7 +75,7 @@ export function Popover({
         <Dialog aria-label={title ? undefined : aria["aria-label"]} className="flex flex-col gap-3 outline-none">
           {({ close }) => (
             <>
-              {title && <Heading slot="title" className={clsx("text-base font-semibold text-fg")}>{title}</Heading>}
+              {title && <Heading slot="title" level={2} className={clsx("text-base font-semibold text-fg")}>{title}</Heading>}
               {typeof children === "function" ? children({ close }) : children}
             </>
           )}

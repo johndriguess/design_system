@@ -56,7 +56,7 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
 
 O AppShell também envolve tudo com o `I18nProvider locale="pt-BR"` do React Aria: sem ele, os textos internos ("Nenhum resultado", anúncios do Combobox) e a comparação sem acento seguiriam o idioma do navegador.
 
-O AppShell monta o `AnnouncerProvider` (região de status, [`status-region.md`](status-region.md)) e o `ToastProvider` ([`toast.md`](toast.md)) uma única vez. Qualquer componente dentro dele usa `useAnnounce()` e `useToast()`. Telas fora do AppShell (login, páginas públicas) montam os dois providers por conta própria.
+O AppShell monta o `AnnouncerProvider` (região de status, [`status-region.md`](status-region.md)) e o `ToastProvider` ([`toast.md`](toast.md)) uma única vez. Qualquer componente dentro dele usa `useAnnounce()` e `useToast()`. Telas fora do AppShell (login, páginas públicas) montam os três por conta própria: `I18nProvider locale="pt-BR"`, `AnnouncerProvider` e `ToastProvider`.
 
 ### Título da página (NBR 5.13.1)
 

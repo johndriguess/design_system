@@ -44,6 +44,7 @@ O `TooltipTrigger` liga o tooltip ao gatilho com `aria-describedby`. Quando o te
 ## Acessibilidade
 
 - O gatilho **DEVE** ser focável e repassar `ref` e props para o elemento DOM (`button`, `a`). O React Aria avisa no console de desenvolvimento quando não é.
+- **Não** envolva um `Button` do React Aria com `redundant`: ele lê o contexto do tooltip por conta própria e recoloca o `aria-describedby`. Para gatilhos só com ícone, use o nosso `IconButton` (veja `dropdown-menu.md`).
 - **Contraste:** `text-inverse` sobre `bg-inverse` ≥ 4.5:1 (§3.3).
 - Em telas de toque não há hover. Por isso o tooltip nunca carrega informação exclusiva.
 
@@ -51,20 +52,32 @@ O `TooltipTrigger` liga o tooltip ao gatilho com `aria-describedby`. Quando o te
 
 ```tsx
 // tooltip.tsx
-import { forwardRef, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { forwardRef, cloneElement, type ComponentProps, type ReactElement, type ReactNode, type Ref } from "react";
 import { Focusable, Tooltip as AriaTooltip, TooltipTrigger } from "react-aria-components";
 
 /** Tipo de filho que o <Focusable> aceita. */
 type TriggerElement = ComponentProps<typeof Focusable>["children"];
 
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === "function") ref(value);
+  else if (ref) (ref as { current: T | null }).current = value;
+}
+
 /**
  * Repassa props e ref ao filho, sem o aria-describedby do tooltip.
  * Usado quando o texto do tooltip é igual ao nome acessível do gatilho.
+ * A ref do próprio filho é PRESERVADA (somada à do tooltip), senão o forwardRef
+ * do IconButton deixaria de funcionar.
  */
 const OmitDescription = forwardRef<HTMLElement, { children: ReactElement<Record<string, unknown>> }>(
   function OmitDescription({ children, ...props }, ref) {
     const { "aria-describedby": _omit, ...rest } = props as Record<string, unknown>;
-    return cloneElement(children, { ...rest, ref });
+    // React 19: ref nas props; React 18: ref no elemento
+    const childRef = (children.props.ref ?? (children as unknown as { ref?: Ref<HTMLElement> }).ref) as Ref<HTMLElement> | undefined;
+    return cloneElement(children, {
+      ...rest,
+      ref: (node: HTMLElement | null) => { assignRef(ref, node); assignRef(childRef, node); },
+    });
   },
 );
 

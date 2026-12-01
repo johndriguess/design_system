@@ -157,6 +157,8 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `accent-text` | `accent-subtle` (item atual de navegação, IconButton pressionado) | **4.5:1** | 5.11.3 |
 | `accent`, `line-strong` (indicadores de estado) | `accent-subtle` (barra do item atual, borda do RadioCard marcado) | **3:1** | 5.11.4 |
 | `focus-ring` (anel interno do item destacado em menu e combobox) | `accent-subtle` | **3:1** | 5.1.1 / 5.11.6 |
+| `status-danger-text` (item destrutivo destacado em menu) | `accent-subtle` | **4.5:1** | 5.11.3 |
+| `line-strong` (borda da página atual na paginação) | canvas, surface | **3:1** | 5.11.4 |
 | `status-*-text` | canvas, surface, raised, `status-*-subtle` | **4.5:1** | 5.11.3 |
 | `on-accent` | accent, accent-hover, accent-active | **4.5:1** | 5.11.3 |
 | `on-status-*` | `status-*` | **4.5:1** | 5.11.3 |
@@ -177,6 +179,7 @@ Consequências práticas:
 - **Contêiner com fundo preenchido** (`bg-inverse`, `bg-accent`, `bg-{status}` sólido) **DEVE** ter `data-surface="inverse"`. Isso troca o anel de foco para `--focus-ring-inverse`. Sem o atributo, o anel padrão fica 1:1 sobre `bg-inverse` (claro) e 2.6:1 sobre `bg-accent` (escuro). Vale para Toast/snackbar escuro, Tooltip com conteúdo focável, sidebar inversa e banners da marca.
 - **Estados com significado** (marcado/desmarcado, ligado/desligado, aba ativa, página atual) **DEVEM** ter um indicador visual (check, preenchimento, borda, sublinhado) com **≥ 3:1 contra a aparência do estado oposto**, além de não depender só de cor (5.11.1). **Peso de fonte sozinho não conta como indicador.**
 - **Item destacado em lista** (DropdownMenu, Combobox, Tabs) usa **anel `focus-ring` interno**, não só fundo. No tema escuro `bg-muted` e `bg-raised` são o mesmo tom (1:1).
+- **Tailwind 4:** `outline-none` define `--tw-outline-style: none`, e `outline-2` herda esse estilo. Num elemento com `outline-none`, o anel em variante precisa de `outline-solid` junto: `data-focus-visible:outline-2 data-focus-visible:outline-solid`.
 - *Interpretação do sistema:* hover e pressed são feedback transitório e ficam fora da exigência de 3:1 "entre seus estados" do item 5.11.4. A norma não define quais estados contam; essa leitura segue a WCAG 1.4.11.
 - Texto "grande" para a norma (NBR 3.57) é **≥ 24px normal ou ≥ 18.66px negrito**. Só nesse caso o mínimo de texto cai para 3:1. Na dúvida, aplique 4.5:1.
 
@@ -649,7 +652,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | `AlertDialog` | Confirmação destrutiva: botão destrutivo com verbo explícito ("Excluir projeto"), foco inicial em "Cancelar" |
 | `Drawer` | Como Dialog, lateral. Para formulários auxiliares e detalhes |
 | `Tooltip` | §10.5. Somente texto curto e redundante |
-| `Popover` | Conteúdo interativo não modal; Esc fecha; foco gerenciado |
+| `Popover` | Conteúdo interativo, modal leve (clique fora fecha); Esc fecha; foco volta ao gatilho |
 | `Chart` | Paleta categórica própria (a definir) com contraste ≥ 3:1; rótulos diretos; "Ver dados em tabela" |
 
 ---

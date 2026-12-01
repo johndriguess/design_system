@@ -57,6 +57,11 @@ const LevelContext = createContext<HeadingLevel>(1);
 
 const clamp = (n: number) => Math.min(Math.max(n, 1), 6) as HeadingLevel;
 
+/** Reinicia o contexto de títulos (ex.: dentro de um modal, que é um contexto novo). */
+export function HeadingLevelProvider({ level, children }: { level: HeadingLevel; children: ReactNode }) {
+  return <LevelContext.Provider value={level}>{children}</LevelContext.Provider>;
+}
+
 /** Nível que o próximo título deve usar. */
 export function useNextHeadingLevel(): HeadingLevel {
   return clamp(useContext(LevelContext) + 1);

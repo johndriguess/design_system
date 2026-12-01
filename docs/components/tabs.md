@@ -108,7 +108,8 @@ export function Tabs({
               "transition-colors duration-(--duration-fast) ease-standard",
               "data-hovered:text-fg",
               "data-selected:border-accent data-selected:font-medium data-selected:text-fg",
-              "data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus outline-none",
+              // outline-none zera o estilo do contorno; outline-solid o devolve no foco
+              "outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:-outline-offset-2 data-focus-visible:outline-focus",
               "data-disabled:opacity-50",
             )}
           >
@@ -120,7 +121,7 @@ export function Tabs({
         <TabPanel
           key={t.id}
           id={t.id}
-          className="pt-6 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-focus outline-none"
+          className="pt-6 outline-none data-focus-visible:outline-2 data-focus-visible:outline-solid data-focus-visible:outline-offset-2 data-focus-visible:outline-focus"
         >
           {t.content}
         </TabPanel>

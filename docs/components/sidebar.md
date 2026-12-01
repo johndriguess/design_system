@@ -62,6 +62,7 @@ Para telas de trabalho que precisam de largura (tabelas, editores). Só vale a p
 | Item atual | Mesma barra + fundo do modo normal |
 | Alternar | No rodapé da sidebar, só ≥ `lg`: expandida → `Button ghost sm` "Recolher"; recolhida → `IconButton label="Expandir navegação"` |
 
+- O modo só vale com `onCollapsedChange` presente e a partir de `lg` (detectado com `matchMedia`). Abaixo disso, ou sem o handler, a sidebar ignora `collapsed`.
 - O estado é **controlado pelo produto** (`collapsed` + `onCollapsedChange`), que pode guardá-lo em `localStorage` (é uma preferência pessoal).
 - O botão de alternar muda de rótulo conforme a ação ("Recolher" / "Expandir navegação"), sem `aria-pressed`: é um botão de ação, não um toggle de estado.
 - Sem animação de largura: a troca é imediata (§7, movimento só para explicar mudança).
@@ -75,7 +76,7 @@ A prop `renderLink` recebe as props prontas (`href`, `className`, `aria-current`
 
 ```tsx
 // sidebar.tsx
-import { useId, useState, type MouseEventHandler, type ReactElement, type ReactNode } from "react";
+import { useEffect, useId, useState, type MouseEventHandler, type ReactElement, type ReactNode } from "react";
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { clsx } from "clsx";
 import { useShell } from "./app-shell";
@@ -115,6 +116,19 @@ const itemCurrent =
   "bg-accent-subtle font-medium text-accent-fg " +
   "before:absolute before:inset-y-2 before:left-0 before:border-l-4 before:border-accent before:rounded-full";
 
+/** true a partir de lg (1024px). O modo recolhido só existe nessa faixa. */
+function useIsDesktop() {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 64rem)");
+    const update = () => setMatches(q.matches);
+    update();
+    q.addEventListener("change", update);
+    return () => q.removeEventListener("change", update);
+  }, []);
+  return matches;
+}
+
 const hasCurrent = (item: NavItem): boolean => Boolean(item.current || item.children?.some(hasCurrent));
 
 export interface SidebarProps {
@@ -129,8 +143,11 @@ export interface SidebarProps {
 }
 
 export function Sidebar({
-  groups, label = "Navegação principal", footer, renderLink = defaultRenderLink, collapsed = false, onCollapsedChange,
+  groups, label = "Navegação principal", footer, renderLink = defaultRenderLink, collapsed: collapsedProp = false, onCollapsedChange,
 }: SidebarProps) {
+  // Recolhida só ≥ lg e só quando o produto controla o estado (senão o item pai não teria como expandir)
+  const isDesktop = useIsDesktop();
+  const collapsed = collapsedProp && isDesktop && Boolean(onCollapsedChange);
   const shell = useShell();
   const groupId = useId();
   const close = () => shell?.setNavOpen(false);
