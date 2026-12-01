@@ -48,7 +48,13 @@
   /* --- Tipografia */
   --font-family-sans: "Nome da Fonte", ui-sans-serif, system-ui, sans-serif;
   --font-family-display: var(--font-family-sans);
-  --tracking-heading: -0.02em; /* 0 para serifadas/humanistas */
+  /* Espaçamento de letras/palavras: padrão do DS é 0.06em / 0.08em em tudo.
+     Só mude se a fonte da marca pedir (fontes largas: reduza para 0.03em).
+  --tracking-ui:      0.06em;
+  --tracking-body:    0.06em;
+  --tracking-heading: 0.06em;
+  --word-spacing:     0.08em;
+  */
 
   /* --- Raios (personalidade) — só pode DIMINUIR em relação ao teto.
          Sóbrio/institucional: 0 / 0.125rem / 0.25rem

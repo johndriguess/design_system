@@ -26,13 +26,6 @@ export function SettingsForm() {
           <option value="compact">Compacta</option>
         </Select>
       </FormField>
-      <FormField label="Espaçamento de letras" hint="Identidade da marca, em avaliação.">
-        <Select placeholder={null} value={settings.tracking} onChange={(e) => update({ tracking: e.target.value as Settings["tracking"] })}>
-          <option value="none">Nenhum (atual)</option>
-          <option value="graded">Por tamanho: pequeno +0.05em, corpo +0.015em, títulos 0</option>
-          <option value="half">50% do teste: letras +0.06em (inclui títulos), palavras +0.08em</option>
-        </Select>
-      </FormField>
       <Switch
         label="Espaçamento de texto do usuário"
         description="Entrelinha 1.5, parágrafo 2em, letras 0.12em, palavras 0.16em (NBR 5.1.7)."

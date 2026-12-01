@@ -54,7 +54,7 @@
 
   /* --- Tracking ------------------------------------------------------------ */
   --tracking-normal: 0em;
-  --tracking-caps:   0.04em; /* rótulos curtos em caixa alta (uso raro)     */
+  --tracking-caps:   0.1em;  /* rótulos curtos em caixa alta (uso raro): acima do texto (0.06em) */
 
   /* --- Curvas -------------------------------------------------------------- */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);

@@ -27,7 +27,7 @@ O nível vem da estrutura e o tamanho da hierarquia visual. O padrão de tamanho
 
 **PODE** trocar o tamanho para ajustar a densidade (ex.: `h2` em `xl` num painel lateral). **NUNCA** troque o **nível** para obter um tamanho.
 
-Estilo: `font-semibold text-fg text-balance`. `font-display` em `3xl`/`4xl`. Tracking negativo automático a partir de `2xl` (`--tracking-heading`).
+Estilo: `font-semibold text-fg text-balance`. `font-display` em `3xl`/`4xl`. Espaçamento de letras automático pela classe de tamanho (`--tracking-heading`, 0.06em a partir de `2xl`).
 
 ## Como o nível é calculado
 

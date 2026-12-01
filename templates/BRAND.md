@@ -47,7 +47,7 @@ Referências que **não** queremos parecer:
 | Fonte de texto (`--font-family-sans`) | | Proibido usar Inter/Roboto/system sem justificativa |
 | Fonte de títulos (`--font-family-display`) | | Igual à de texto ou uma segunda família, nunca mais que 2 |
 | Fonte mono | | |
-| `--tracking-heading` | | |
+| Espaçamento de letras (`--tracking-ui/body/heading`, `--word-spacing`) | `padrão` (0.06em / 0.08em) | Só mudar se a fonte pedir |
 | Raios (indicator / control / container) | | Dentro do teto 4 / 6 / 8px |
 | `--focus-ring` customizado? | `não` | Se sim: anexar prova de ≥ 3:1 contra todos os fundos |
 | Ícones (biblioteca, traço) | ex.: Lucide, stroke 1.5 | Uma biblioteca só |

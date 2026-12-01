@@ -85,18 +85,15 @@
   --font-family-display: var(--font-family-sans);
   --font-family-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", monospace;
 
-  /* Tracking de títulos ≥ 24px. Fontes geométricas/grotescas: -0.02em a -0.03em.
-     Serifadas ou humanistas: 0. Ver DESIGN_SYSTEM.md §4.4. */
-  --tracking-heading: -0.02em;
-
-  /* Espaçamento de letras e palavras do texto (identidade da marca).
-     Texto pequeno pede mais espaço, texto grande pede menos: por isso UI e
-     corpo têm tokens separados. Títulos (≥ 2xl) usam --tracking-heading.
-     Padrão 0. Em avaliação no Kitchen Sink (Ajustes → Espaçamento de letras).
-     O espaçamento do usuário (NBR 5.1.7) continua tendo que funcionar por cima. */
-  --tracking-ui:   0; /* text-xs, text-sm: rótulos, ajuda, botões, badges, tabelas */
-  --tracking-body: 0; /* text-base, text-lg, text-xl                              */
-  --word-spacing:  0; /* todo o texto                                             */
+  /* Espaçamento de letras e palavras: identidade do DS. Texto aberto, metade
+     do teste de espaçamento da NBR 5.1.7 (letras 0.12em → 0.06em, palavras
+     0.16em → 0.08em), inclusive nos títulos. Ver DESIGN_SYSTEM.md §4.4.
+     A marca pode ajustar; o espaçamento do usuário (NBR 5.1.7) continua tendo
+     que funcionar por cima. */
+  --tracking-ui:      0.06em; /* text-xs, text-sm: rótulos, ajuda, botões, badges, tabelas */
+  --tracking-body:    0.06em; /* text-base, text-lg, text-xl                              */
+  --tracking-heading: 0.06em; /* text-2xl e maiores (títulos)                             */
+  --word-spacing:     0.08em; /* todo o texto                                             */
 
   /* ---------------------------------------------------------------------------
      Raios — o produto escolhe a personalidade DENTRO DO TETO.

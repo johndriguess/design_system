@@ -17,7 +17,7 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
   - Ajustes de tema, marca de demonstração, densidade e espaçamento de texto.
   - Página Auditoria com o contraste da §3.3 calculado ao vivo.
   - `npm run audit` (Playwright + axe-core): 8 páginas × 6 combinações de tema, marca e largura, sobreposições abertas e roteiros de teclado.
-- Tokens `--tracking-ui` (`text-xs`, `text-sm`), `--tracking-body` (`text-base` a `text-xl`) e `--word-spacing`, com padrão 0 (nada muda). Em avaliação no Kitchen Sink: Ajustes → Espaçamento de letras, com duas intensidades (por tamanho, com títulos neutros; e 50% do teste da NBR 5.1.7, inclusive nos títulos).
+- Tokens `--tracking-ui` (`text-xs`, `text-sm`), `--tracking-body` (`text-base` a `text-xl`) e `--word-spacing`, aplicados pelas classes de tamanho.
 - `combobox.md`: nota sobre o `aria-hidden` que o React Aria aplica ao resto da página com a lista aberta (o axe acusa nesse estado; é esperado).
 
 ### Corrigido (encontrado no Kitchen Sink)
@@ -36,6 +36,7 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 - **Sombras duras** (padrão): `shadow-raised` e `shadow-overlay` passam a ser sem desfoque, deslocadas na diagonal (2px e 6px), na cor do novo token `--border-floating` (`border-line-floating`): quase preto no claro, cinza médio no escuro. Painéis flutuantes (menu, popover, combobox, calendário, dialog, drawer, toast, aviso de sessão, painéis móveis da Topbar e da Sidebar) usam essa borda, da mesma cor da sombra. Os valores das sombras saíram de `semantic.css` para `primitives.css`, e a marca pode trocá-los no `brand.css` (§6.3).
 - **Alert:** sem borda colorida (`border-transparent`, visível em alto contraste); o tom fica no fundo `{tom}-subtle` e no ícone. Antes, a borda `{tom}` saturada repetia o tom e no escuro ficava quase branca.
 - Fundos de status (`--{red,amber,green,blue}-50` e `-950`, usados pelo Alert): no claro um pouco mais presentes (L 0,955), no escuro bem menos saturados (croma ~0,04).
+- **Espaçamento de letras aberto como identidade:** letras +0.06em em todo o texto, inclusive títulos (antes: 0 no texto e −0.02em nos títulos), e palavras +0.08em. É metade do teste de espaçamento da NBR 5.1.7; o espaçamento do usuário continua funcionando por cima. `--tracking-caps` sobe para 0.1em. A marca B do Kitchen Sink deixa de zerar o tracking de título.
 - **Checkbox, Radio e RadioCard:** estado de hover (só com mouse, nunca desabilitado): halo `bg-muted` atrás da caixa, borda `line-strong` (marcado: `accent-hover`) e cursor de mão, tanto sobre o controle quanto sobre o rótulo. No RadioCard, o cartão inteiro.
 - **Badge:** sem ícone; status com fundo sólido do tom (`bg-{tom} text-on-{tom}`). O texto é sempre preto ou branco, nunca colorido.
 

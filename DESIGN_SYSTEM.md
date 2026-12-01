@@ -236,7 +236,7 @@ A norma aceita duas proposições para cada item: (1) o texto já tem o espaçam
 |---|---|---|
 | 5.12.1 Entrelinha ≥ 1.5× | **(1)** em todo bloco de texto | `leading-normal` (1.5) em parágrafos, listas, células, helper text. Títulos usam 1.1–1.4 pela proposição (2) |
 | 5.12.2 Parágrafos ≥ 2× | **(1)** em texto longo (`Prose`) · **(2)** no restante da interface | `Prose` (termos, artigos, ajuda, qualquer sequência de parágrafos) aplica `2em` entre parágrafos por padrão. Fora dele, o layout DEVE suportar o espaçamento aumentado sem perda |
-| 5.12.3 Letras ≥ 0.12× | **(2)** | Idem. `--tracking-heading` negativo só em títulos ≥ 24px |
+| 5.12.3 Letras ≥ 0.12× | **(2)** | Idem. O DS já parte de 0.06em em todo o texto (identidade); 0.12em do usuário DEVE funcionar por cima |
 | 5.12.4 Palavras ≥ 0.16× | **(2)** | Idem |
 
 Para a proposição (2) valer, todo componente **DEVE**:
@@ -726,7 +726,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 12. **NUNCA** Inter/Roboto/Arial/system como escolha de marca sem justificativa no `BRAND.md`.
 13. **NUNCA** texto com gradiente, sombra ou contorno.
 14. **NUNCA** "eyebrow" (rótulo pequeno em caixa alta acima de todo título). No máximo um por página, se tiver função.
-15. Títulos ≥ 24px em sans geométrica/grotesca: `--tracking-heading` entre −0.02em e −0.03em. Corpo: tracking 0.
+15. Espaçamento de letras vem dos tokens (`--tracking-ui`, `--tracking-body`, `--tracking-heading`: 0.06em; `--word-spacing`: 0.08em), aplicados pelas classes de tamanho. **NUNCA** `tracking-*` avulso em componente, nem tracking negativo.
 16. **NUNCA** mais de 4 tamanhos de fonte numa mesma tela de app.
 17. `tabular-nums` em toda tabela, preço ou métrica.
 
