@@ -5,6 +5,8 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+## [0.2.0] - 2026-11-30
+
 ### Adicionado
 
 - Specs do Lote B em `docs/components/`, com implementação de referência verificada (TypeScript strict + Tailwind 4.3):
