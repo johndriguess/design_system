@@ -89,6 +89,15 @@
      Serifadas ou humanistas: 0. Ver DESIGN_SYSTEM.md §4.4. */
   --tracking-heading: -0.02em;
 
+  /* Espaçamento de letras e palavras do texto (identidade da marca).
+     Texto pequeno pede mais espaço, texto grande pede menos: por isso UI e
+     corpo têm tokens separados. Títulos (≥ 2xl) usam --tracking-heading.
+     Padrão 0. Em avaliação no Kitchen Sink (Ajustes → Espaçamento de letras).
+     O espaçamento do usuário (NBR 5.1.7) continua tendo que funcionar por cima. */
+  --tracking-ui:   0; /* text-xs, text-sm: rótulos, ajuda, botões, badges, tabelas */
+  --tracking-body: 0; /* text-base, text-lg, text-xl                              */
+  --word-spacing:  0; /* todo o texto                                             */
+
   /* ---------------------------------------------------------------------------
      Raios — o produto escolhe a personalidade DENTRO DO TETO.
      Pode diminuir (até 0), nunca aumentar acima do teto indicado.

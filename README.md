@@ -57,7 +57,7 @@ npm run dev                       # abre em http://localhost:5173
 npm run audit                     # com o dev rodando, em outro terminal
 ```
 
-- **Ajustes** (botão na barra superior ou página Auditoria): tema, marca (padrão ou a marca B de demonstração), densidade e espaçamento de texto do usuário. Também valem pela URL: `?theme=dark&brand=b&density=compact&spacing=1`.
+- **Ajustes** (botão na barra superior ou página Auditoria): tema, marca (padrão ou a marca B de demonstração), densidade, espaçamento de letras da marca (em avaliação) e espaçamento de texto do usuário. Também valem pela URL: `?theme=dark&brand=b&density=compact&tracking=graded&spacing=1`.
 - **Auditoria:** contraste dos pares da §3.3 calculado ao vivo no tema e na marca ativos.
 - **`npm run audit`:** Playwright + axe-core em todas as páginas, nos temas claro e escuro, nas duas marcas, a 1280px e a 320px. Verifica WCAG 2.2 A/AA (axe), rolagem horizontal, ordem dos títulos, contraste, texto cortado com espaçamento do usuário, opções desmarcadas com cara de marcadas e erros e avisos de console. Também abre cada sobreposição (menu, popover, tooltip, combobox, calendário, dialogs, drawer, aviso de sessão) e roda o axe com ela aberta. Também roda roteiros de teclado: skip link, foco na troca de rota, gatilhos de menu e popover, foco preso e devolvido nos dialogs, aviso de sessão sobre dialog, resumo de erros, menu a 320px, calendário a 320px e pilha de toasts. As capturas ficam em `kitchen-sink/audit-out/`.
 - **Testar a marca de um produto:** cole os primitivos do `brand.css` do produto em `kitchen-sink/src/brand-b.css`, escolha "Marca B" e rode a auditoria.

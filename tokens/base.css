@@ -26,6 +26,8 @@
     min-height: 100dvh;
     background-color: var(--bg-canvas);
     font-variant-numeric: normal;
+    letter-spacing: var(--tracking-body); /* texto sem classe de tamanho */
+    word-spacing: var(--word-spacing);
   }
 
   /* --- Foco visível (NBR 5.1.1, 5.10.5, 5.11.6) ------------------------------

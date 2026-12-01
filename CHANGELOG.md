@@ -17,6 +17,7 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
   - Ajustes de tema, marca de demonstração, densidade e espaçamento de texto.
   - Página Auditoria com o contraste da §3.3 calculado ao vivo.
   - `npm run audit` (Playwright + axe-core): 8 páginas × 6 combinações de tema, marca e largura, sobreposições abertas e roteiros de teclado.
+- Tokens `--tracking-ui` (`text-xs`, `text-sm`), `--tracking-body` (`text-base` a `text-xl`) e `--word-spacing`, com padrão 0 (nada muda). Em avaliação no Kitchen Sink: Ajustes → Espaçamento de letras, com duas intensidades (por tamanho e 50% do teste da NBR 5.1.7).
 - `combobox.md`: nota sobre o `aria-hidden` que o React Aria aplica ao resto da página com a lista aberta (o axe acusa nesse estado; é esperado).
 
 ### Corrigido (encontrado no Kitchen Sink)

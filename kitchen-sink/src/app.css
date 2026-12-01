@@ -6,6 +6,19 @@
    o Tailwind não a varre sozinho). */
 @source "./ds";
 
+/* Intensidades de espaçamento de letras em avaliação (Ajustes). Num produto,
+   os valores escolhidos vão no brand.css. Títulos (≥ 2xl) não mudam. */
+[data-tracking="graded"] {
+  --tracking-ui:   0.05em;  /* texto pequeno: mais espaço */
+  --tracking-body: 0.015em; /* corpo: quase nada          */
+  --word-spacing:  0.04em;
+}
+[data-tracking="half"] {
+  --tracking-ui:   0.06em;  /* 50% do teste da NBR 5.1.7 (0.12em / 0.16em) */
+  --tracking-body: 0.06em;
+  --word-spacing:  0.08em;
+}
+
 /* Simulação da folha de estilo do usuário da NBR 5.1.7 (mesmos valores do
    bookmarklet de espaçamento de texto). !important porque o estilo do usuário
    vence o do autor. */

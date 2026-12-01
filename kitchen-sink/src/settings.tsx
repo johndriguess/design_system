@@ -7,6 +7,8 @@ export interface Settings {
   theme: "light" | "dark";
   brand: "padrao" | "b";
   density: "comfortable" | "compact";
+  /** Intensidade de espaçamento de letras da marca em avaliação. */
+  tracking: "none" | "graded" | "half";
   /** Simula a folha de estilo do usuário da NBR 5.1.7 (entrelinha, parágrafo, letras, palavras). */
   textSpacing: boolean;
 }
@@ -20,6 +22,7 @@ function initial(): Settings {
     theme: theme === "dark" ? "dark" : "light",
     brand: params.get("brand") === "b" ? "b" : "padrao",
     density: params.get("density") === "compact" ? "compact" : "comfortable",
+    tracking: (["graded", "half"] as const).find((v) => v === params.get("tracking")) ?? "none",
     textSpacing: params.get("spacing") === "1",
   };
 }
@@ -34,6 +37,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     html.dataset.theme = settings.theme;
     html.dataset.brand = settings.brand;
     html.dataset.density = settings.density;
+    html.dataset.tracking = settings.tracking;
     if (settings.textSpacing) html.dataset.textSpacing = "on";
     else delete html.dataset.textSpacing;
     try { localStorage.setItem("theme", settings.theme); } catch { /* armazenamento indisponível */ }
@@ -44,6 +48,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     set("theme", settings.theme, "light");
     set("brand", settings.brand, "padrao");
     set("density", settings.density, "comfortable");
+    set("tracking", settings.tracking, "none");
     set("spacing", settings.textSpacing ? "1" : "0", "0");
     history.replaceState(null, "", url);
   }, [settings]);
