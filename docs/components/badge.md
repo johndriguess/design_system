@@ -17,26 +17,28 @@ Rótulo curto e **não interativo** que classifica um item: status de uma fatura
 ## Anatomia
 
 ```
-[✓ Paga]   [⚠ Vence hoje]   [Recorrente]   [3]
- status      status           neutro        contagem
+[Paga]   [Vence hoje]   [Recorrente]   [3]
+ status   status         neutro        contagem
 ```
 
 | Slot | Regra |
 |---|---|
-| ícone | **Só em badge de status.** `size-3.5`, `aria-hidden`, na cor do tom. Neutro e contagem: sem ícone (§8.1) |
-| texto | `text-xs font-medium`, caixa de frase. **NUNCA** caixa alta com espaçamento largo |
+| ícone | **Nenhum**, em nenhum tom. O texto já diz o status |
+| texto | `text-xs font-medium`, caixa de frase, **sempre preto ou branco** (`text-on-{tom}` ou `text-fg`), nunca colorido. **NUNCA** caixa alta com espaçamento largo |
 
-Visual: `inline-flex min-h-6 items-center gap-1 rounded-indicator px-2`. Borda transparente (o alto contraste do Windows a pinta e o badge mantém o contorno).
+Visual: `inline-flex min-h-6 items-center rounded-indicator px-2`, **fundo sólido**. Borda transparente (o alto contraste do Windows a pinta e o badge mantém o contorno).
 
 ## Tons
 
 | Tom | Classes | Uso |
 |---|---|---|
-| `neutral` (padrão) | `bg-muted text-fg` | Categoria, atributo |
-| `info` | `bg-info-subtle text-info-fg` + `Info` | Em análise, rascunho |
-| `success` | `bg-success-subtle text-success-fg` + `CircleCheck` | Paga, ativa, concluída |
-| `warning` | `bg-warning-subtle text-warning-fg` + `TriangleAlert` | Vence hoje, pendente |
-| `danger` | `bg-danger-subtle text-danger-fg` + `CircleAlert` | Vencida, falhou, bloqueada |
+| `neutral` (padrão) | `bg-muted text-fg` | Categoria, atributo, contagem |
+| `info` | `bg-info text-on-info` | Em análise, rascunho |
+| `success` | `bg-success text-on-success` | Paga, ativa, concluída |
+| `warning` | `bg-warning text-on-warning` | Vence hoje, pendente |
+| `danger` | `bg-danger text-on-danger` | Vencida, falhou, bloqueada |
+
+O texto `on-*` é branco ou quase preto conforme o fundo e o tema (no claro, branco sobre azul, verde e vermelho e quase preto sobre âmbar; no escuro, quase preto em todos). **NUNCA** `text-{tom}-fg` sobre fundo sólido nem fundo `-subtle` em badge.
 
 Não há tom `accent`: a cor de destaque é da ação primária e do item ativo (§3.2).
 
@@ -48,30 +50,30 @@ Não há tom `accent`: a cor de destaque é da ação primária e do item ativo 
 
 ## Acessibilidade
 
-- O texto é o conteúdo: badges não precisam de `aria-label`. O ícone é `aria-hidden` porque o texto já diz o status.
-- O status nunca depende só da cor (NBR 5.11.1): há sempre texto, e nos de status também ícone.
-- **Contraste:** `status-*-text` sobre `status-*-subtle` ≥ 4.5:1; `text-fg` sobre `muted` ≥ 7:1; ícone `status-*` sobre `status-*-subtle` ≥ 3:1 (§3.3).
+- O texto é o conteúdo: badges não precisam de `aria-label`.
+- O status nunca depende só da cor (NBR 5.11.1): o texto diz o status sozinho ("Paga", "Vencida"). Por isso o texto do badge de status tem que ser autoexplicativo; "OK", "!" ou um ponto colorido não servem.
+- **Contraste:** `on-status-*` sobre `status-*` ≥ 4.5:1; `text-fg` sobre `muted` ≥ 7:1 (§3.3).
 
 ## Implementação de referência
 
 ```tsx
 // badge.tsx
 import type { ReactNode } from "react";
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { clsx } from "clsx";
 
 export type BadgeTone = "neutral" | "info" | "success" | "warning" | "danger";
 
+// Fundo sólido; texto sempre preto/branco (on-*), nunca colorido.
 const tones = {
-  neutral: { box: "bg-muted text-fg",                     icon: null,          Icon: null },
-  info:    { box: "bg-info-subtle text-info-fg",          icon: "text-info",    Icon: Info },
-  success: { box: "bg-success-subtle text-success-fg",    icon: "text-success", Icon: CircleCheck },
-  warning: { box: "bg-warning-subtle text-warning-fg",    icon: "text-warning", Icon: TriangleAlert },
-  danger:  { box: "bg-danger-subtle text-danger-fg",      icon: "text-danger",  Icon: CircleAlert },
+  neutral: "bg-muted text-fg",
+  info:    "bg-info text-on-info",
+  success: "bg-success text-on-success",
+  warning: "bg-warning text-on-warning",
+  danger:  "bg-danger text-on-danger",
 } as const;
 
 const base =
-  "inline-flex min-h-6 items-center gap-1 rounded-indicator border border-transparent px-2 " +
+  "inline-flex min-h-6 items-center rounded-indicator border border-transparent px-2 " +
   "text-xs font-medium whitespace-nowrap";
 
 type BadgeProps =
@@ -82,16 +84,14 @@ export function Badge(props: BadgeProps) {
   if (props.count !== undefined) {
     const shown = props.count > 99 ? "99+" : String(props.count);
     return (
-      <span className={clsx(base, tones.neutral.box, "tabular-nums", props.className)}>
+      <span className={clsx(base, tones.neutral, "tabular-nums", props.className)}>
         {shown}
         <span className="sr-only"> {props.countLabel}</span>
       </span>
     );
   }
-  const t = tones[props.tone ?? "neutral"];
   return (
-    <span className={clsx(base, t.box, props.className)}>
-      {t.Icon && <t.Icon aria-hidden="true" className={clsx("size-3.5 shrink-0", t.icon)} />}
+    <span className={clsx(base, tones[props.tone ?? "neutral"], props.className)}>
       {props.children}
     </span>
   );
@@ -112,14 +112,14 @@ export function Badge(props: BadgeProps) {
 | ✅ Faça | ❌ Não faça |
 |---|---|
 | "Paga", "Vencida", "Em análise" | "PAGA" em caixa alta espaçada |
-| Ícone + texto em status | Bolinha colorida sem texto |
-| Neutro sem ícone | Ícone decorativo em badge de categoria |
+| Fundo sólido + texto preto/branco | Texto colorido, fundo pastel (`-subtle`) |
+| Texto que diz o status sozinho | Ícone no badge; bolinha colorida sem texto |
 | `count` com `countLabel` | Número solto que o leitor de tela lê sem contexto |
 | `rounded-indicator` | Pílula `rounded-full` com sombra ou gradiente |
 
 ## Critérios de aceite
 
-- [ ] Status legível sem cor (texto + ícone) e em alto contraste (contorno)
+- [ ] Status legível sem cor (o texto basta) e em alto contraste (contorno)
 - [ ] `count` sem `countLabel` não compila (TypeScript)
 - [ ] Contagem acima de 99 mostra "99+"
 - [ ] Badge não recebe foco nem tem handlers de clique

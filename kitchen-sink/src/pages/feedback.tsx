@@ -57,7 +57,7 @@ export function FeedbackPage() {
       </Section>
 
       <Section heading="Badge">
-        <Demo title="Tons e contagem" note="Tons com ícone e texto, nunca só cor. A contagem tem rótulo para o leitor.">
+        <Demo title="Tons e contagem" note="Fundo sólido com texto preto ou branco, sem ícone: o texto diz o status sozinho. A contagem tem rótulo para o leitor.">
           <Row>
             <Badge>Rascunho</Badge>
             <Badge tone="info">Em análise</Badge>

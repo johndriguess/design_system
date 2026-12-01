@@ -50,7 +50,7 @@
      Status — compartilhados por todos os produtos (convenção universal).
      Um produto só altera estes valores se a cor de marca colidir com eles.
      --------------------------------------------------------------------------- */
-  --red-50:  oklch(0.955 0.022 27);  /* 50 e 950: só fundos (Alert, Badge) */
+  --red-50:  oklch(0.955 0.022 27);  /* 50 e 950: só fundo do Alert */
   --red-300: oklch(0.800 0.110 25);
   --red-400: oklch(0.700 0.170 25);
   --red-600: oklch(0.530 0.200 27);

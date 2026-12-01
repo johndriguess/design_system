@@ -171,7 +171,7 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `border-control` | canvas, surface, raised | **3:1** | 5.11.4 |
 | `accent`, `status-*` (ícones, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
 | `chart-1` a `chart-8` (marcas de gráfico) | `bg-surface` (única superfície permitida para gráficos) | **3:1** | 5.11.5 |
-| `status-*` (ícone de Alert e Badge) | `status-*-subtle` | **3:1** | 5.11.5 |
+| `status-*` (ícone de Alert) | `status-*-subtle` | **3:1** | 5.11.5 |
 | `accent` (preenchimento do ProgressBar) | `bg-muted` (trilha) | **3:1** | 5.11.5 |
 | `focus-ring` | canvas, surface, raised, muted | **3:1** | 5.11.6 |
 | `focus-ring-inverse` | `bg-inverse`, `bg-accent`, `bg-{status}` sólidos | **3:1** | 5.11.6 |
@@ -636,7 +636,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 |---|---|
 | `Alert` | Variantes de status. Ícone + título + texto. Na página, não flutua. `role="alert"` só se surgir dinamicamente e for urgente |
 | `Toast` | §10.4. Canto inferior, `z-(--z-toast)`, nunca cobre foco. Se usar `bg-inverse`: `data-surface="inverse"` obrigatório |
-| `Badge` | Texto curto, não interativo. Status = ícone + texto. Neutro = sem ícone |
+| `Badge` | Texto curto, não interativo, sem ícone. Status = fundo sólido do tom + texto preto/branco (`text-on-*`). Neutro = `bg-muted` |
 | `TagList` | Filtros aplicados / valores escolhidos, removíveis. Botão remover com nome completo; foco vai à tag vizinha |
 | `Skeleton` | **Estático** (sem shimmer). Só após 300ms de espera. Contêiner com `aria-busy` |
 | `Spinner` | Só para ações bloqueantes. Acompanha texto ("Carregando relatório…") |
