@@ -32,6 +32,7 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 - §11.2: DateField sem máscara durante a digitação (normaliza no `blur`).
 - §10.7 e `dialog.md`: o aviso de sessão é a única interrupção espontânea e o único dialog sobre dialog permitidos.
 - README: `@internationalized/date` nas dependências do código de referência.
+- **Sombras duras** (padrão): `shadow-raised` e `shadow-overlay` passam a ser sem desfoque, deslocadas na diagonal (2px e 6px), na cor de `--border-strong`. Os valores saíram de `semantic.css` para `primitives.css`, e a marca pode trocá-los no `brand.css` (§6.3).
 
 ## [0.3.0] - 2026-11-30
 

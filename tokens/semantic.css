@@ -104,9 +104,9 @@
 
   /* --- Elevação ---------------------------------------------------------------
      Só para elementos que flutuam de verdade. Cards NÃO usam sombra.
+     Os valores (--shadow-raised-value, --shadow-overlay-value) ficam em
+     primitives.css, ao lado dos raios, porque a marca pode trocá-los.
      ------------------------------------------------------------------------ */
-  --shadow-raised-value:  0 1px 2px oklch(0.155 0.006 255 / 0.06), 0 4px 12px oklch(0.155 0.006 255 / 0.08);
-  --shadow-overlay-value: 0 2px 4px oklch(0.155 0.006 255 / 0.06), 0 16px 40px oklch(0.155 0.006 255 / 0.16);
 
   /* --- Movimento ------------------------------------------------------------ */
   --duration-instant: 0ms;
@@ -226,8 +226,5 @@
   --focus-ring:         var(--neutral-50);
   --focus-ring-inverse: var(--neutral-900);
 
-  /* No escuro a sombra quase não aparece: elementos flutuantes usam
-     --bg-raised (mais claro) + borda --border-default. */
-  --shadow-raised-value:  0 4px 12px oklch(0 0 0 / 0.4);
-  --shadow-overlay-value: 0 16px 40px oklch(0 0 0 / 0.6);
+  /* Sombras: seguem --border-strong (claro no escuro), sem redefinição aqui. */
 }

@@ -341,7 +341,11 @@ A marca pode **diminuir** os raios (até 0), **nunca** aumentar. **NUNCA** use `
 |---|---|---|
 | **Flat** | `bg-surface border border-line-subtle` | Cards, painéis, tabelas (99% dos casos) |
 | **Raised** | `bg-raised shadow-raised border border-line-subtle` | Dropdown, popover, combobox, tooltip rico |
-| **Overlay** | `bg-raised shadow-overlay` + scrim | Dialog, drawer |
+| **Overlay** | `bg-raised shadow-overlay border border-line-subtle` + scrim | Dialog, drawer, toast |
+
+- **Sombra dura** (padrão): sem desfoque, deslocada na diagonal (2px no Raised, 6px no Overlay), na cor de `--border-strong`. Por isso todo elemento com sombra tem borda: sem ela, o bloco de sombra fica solto do painel.
+- A marca pode trocar o estilo sobrescrevendo `--shadow-raised-value` e `--shadow-overlay-value` no `brand.css`. Continua proibido sombra colorida, glow e blur (§14).
+- A sombra é só reforço visual. Em alto contraste (`forced-colors`) o navegador a remove; o que separa o painel é a borda.
 
 **NUNCA** use sombra em card estático, botão ou input.
 

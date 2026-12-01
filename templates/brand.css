@@ -56,4 +56,11 @@
   --radius-indicator-value: 0.25rem;
   --radius-control-value:   0.375rem;
   --radius-container-value: 0.5rem;
+
+  /* --- Sombras (opcional). Padrão do DS: dura, sem desfoque, na diagonal.
+         Para outro estilo, sobrescreva os dois. Use var(--border-strong) ou
+         outro token semântico para a cor seguir o tema. Nunca colorida/glow.
+  --shadow-raised-value:  2px 2px 0 var(--border-strong);
+  --shadow-overlay-value: 6px 6px 0 var(--border-strong);
+  */
 }

@@ -139,8 +139,8 @@ export function TokensPage() {
             <li className="rounded-indicator border border-line-control bg-surface p-4 text-sm text-fg">rounded-indicator</li>
             <li className="rounded-control border border-line-control bg-surface p-4 text-sm text-fg">rounded-control</li>
             <li className="rounded-container border border-line-control bg-surface p-4 text-sm text-fg">rounded-container</li>
-            <li className="rounded-container bg-raised p-4 text-sm text-fg shadow-raised">shadow-raised</li>
-            <li className="rounded-container bg-raised p-4 text-sm text-fg shadow-overlay">shadow-overlay</li>
+            <li className="rounded-container border border-line-subtle bg-raised p-4 text-sm text-fg shadow-raised">shadow-raised</li>
+            <li className="rounded-container border border-line-subtle bg-raised p-4 text-sm text-fg shadow-overlay">shadow-overlay</li>
           </ul>
         </Demo>
       </Section>
