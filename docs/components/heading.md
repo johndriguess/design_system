@@ -151,7 +151,7 @@ export function Section({ heading, headingSize, hideHeading, description, action
 
 ## Critérios de aceite
 
-- [ ] A árvore de títulos (ex.: extensão HeadingsMap) não pula níveis em nenhuma página do Kitchen Sink
+- [x] A árvore de títulos (ex.: extensão HeadingsMap) não pula níveis em nenhuma página do Kitchen Sink (`npm run audit`)
 - [ ] Um único `h1` por página
 - [ ] `size` e `level` independentes
 - [ ] `Section` não cria região (landmark)

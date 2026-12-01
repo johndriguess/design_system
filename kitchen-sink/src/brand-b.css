@@ -1,0 +1,40 @@
+/* =============================================================================
+   MARCA B (demonstração): uma segunda marca para provar que o DS é tematizável.
+   Segue o templates/brand.css: só primitivos, mesma luminosidade (L) da escala
+   padrão, matiz e croma próprios, raios menores e fonte de título serifada.
+   Escopo em [data-brand="b"] apenas para o Kitchen Sink alternar ao vivo.
+   Num produto, isto fica em :root.
+   ============================================================================= */
+[data-brand="b"] {
+  --brand-50:  oklch(0.970 0.020 160);
+  --brand-100: oklch(0.930 0.040 160);
+  --brand-200: oklch(0.870 0.070 160);
+  --brand-300: oklch(0.800 0.090 160);
+  --brand-400: oklch(0.700 0.120 160);
+  --brand-500: oklch(0.600 0.130 160);
+  --brand-600: oklch(0.520 0.120 160);
+  --brand-700: oklch(0.450 0.105 160);
+  --brand-800: oklch(0.380 0.090 160);
+  --brand-900: oklch(0.300 0.070 160);
+  --brand-950: oklch(0.220 0.050 160);
+
+  --neutral-0:   oklch(0.995 0.008 160);
+  --neutral-50:  oklch(0.985 0.008 160);
+  --neutral-100: oklch(0.967 0.008 160);
+  --neutral-200: oklch(0.925 0.008 160);
+  --neutral-300: oklch(0.870 0.008 160);
+  --neutral-400: oklch(0.710 0.008 160);
+  --neutral-500: oklch(0.560 0.008 160);
+  --neutral-600: oklch(0.450 0.008 160);
+  --neutral-700: oklch(0.370 0.008 160);
+  --neutral-800: oklch(0.280 0.008 160);
+  --neutral-900: oklch(0.210 0.008 160);
+  --neutral-950: oklch(0.155 0.008 160);
+
+  --font-family-display: Georgia, "Times New Roman", serif;
+  --tracking-heading: 0;
+
+  --radius-indicator-value: 0.125rem;
+  --radius-control-value:   0.125rem;
+  --radius-container-value: 0.25rem;
+}

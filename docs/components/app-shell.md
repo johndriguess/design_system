@@ -269,8 +269,8 @@ export function AppFooter({ children }: { children: ReactNode }) {
 
 ## Critérios de aceite
 
-- [ ] O primeiro Tab da página mostra "Pular para o conteúdo"; Enter move o foco para o `main`
+- [x] O primeiro Tab da página mostra "Pular para o conteúdo"; Enter move o foco para o `main`
 - [ ] Exatamente um `banner`, um `main` e no máximo um `contentinfo`; `nav` com nomes únicos
 - [ ] Tab em toda a página: nenhum elemento focado fica escondido sob a Topbar
-- [ ] A 320px: botão "Menu" abre e fecha a navegação; nenhuma rolagem horizontal
-- [ ] Troca de rota em SPA atualiza `document.title` e move o foco para o `h1`
+- [x] A 320px: botão "Menu" abre e fecha a navegação; nenhuma rolagem horizontal
+- [x] Troca de rota em SPA atualiza `document.title` e move o foco para o `h1`

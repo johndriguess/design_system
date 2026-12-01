@@ -62,8 +62,12 @@ import { clsx } from "clsx";
 
 const box =
   "peer size-5 appearance-none border border-line-control bg-surface " +
-  "checked:border-accent checked:bg-accent indeterminate:border-accent indeterminate:bg-accent " +
+  "checked:border-accent checked:bg-accent " +
   "aria-invalid:border-danger forced-colors:appearance-auto"; // opacidade de disabled fica no layout (uma vez só)
+
+// :indeterminate SÓ no checkbox. Em CSS, todo radio de um grupo sem opção marcada
+// também casa com :indeterminate: com esta classe no box, o grupo vazio parecia todo marcado.
+const boxIndeterminate = "indeterminate:border-accent indeterminate:bg-accent";
 
 const icon = "pointer-events-none absolute hidden text-on-accent forced-colors:hidden";
 
@@ -113,7 +117,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
             <input
               ref={inner} id={inputId} type="checkbox" disabled={disabled}
               aria-describedby={descId} aria-invalid={invalid || undefined}
-              className={clsx(box, "rounded-indicator")}
+              className={clsx(box, boxIndeterminate, "rounded-indicator")}
               {...props}
             />
             <Check aria-hidden="true" strokeWidth={3} className={clsx(icon, "size-4 peer-checked:block peer-indeterminate:hidden")} />

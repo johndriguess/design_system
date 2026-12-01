@@ -45,6 +45,24 @@ npm install react-aria-components @internationalized/date lucide-react clsx
 
 `react-aria-components` é a única biblioteca headless do sistema (menus, combobox, tabs, tooltip, popover, modais).
 
+## Kitchen Sink
+
+Página de teste com todos os componentes, montada **a partir das specs**: `npm run extract` copia o primeiro bloco `tsx` de cada `docs/components/*.md` para `kitchen-sink/src/ds/` (pasta gerada). Um defeito encontrado ali é corrigido na spec, nunca na cópia. A pasta `kitchen-sink/` não entra no pacote npm.
+
+```bash
+cd kitchen-sink
+npm install
+npx playwright install chromium   # só para a auditoria
+npm run dev                       # abre em http://localhost:5173
+npm run audit                     # com o dev rodando, em outro terminal
+```
+
+- **Ajustes** (botão na barra superior ou página Auditoria): tema, marca (padrão ou a marca B de demonstração), densidade e espaçamento de texto do usuário. Também valem pela URL: `?theme=dark&brand=b&density=compact&spacing=1`.
+- **Auditoria:** contraste dos pares da §3.3 calculado ao vivo no tema e na marca ativos.
+- **`npm run audit`:** Playwright + axe-core em todas as páginas, nos temas claro e escuro, nas duas marcas, a 1280px e a 320px. Verifica WCAG 2.2 A/AA (axe), rolagem horizontal, ordem dos títulos, contraste, texto cortado com espaçamento do usuário, opções desmarcadas com cara de marcadas e erros de console. Também roda roteiros de teclado: skip link, foco na troca de rota, gatilhos de menu e popover, foco preso e devolvido nos dialogs, aviso de sessão sobre dialog, resumo de erros, menu a 320px, calendário a 320px e pilha de toasts. As capturas ficam em `kitchen-sink/audit-out/`.
+- **Testar a marca de um produto:** cole os primitivos do `brand.css` do produto em `kitchen-sink/src/brand-b.css`, escolha "Marca B" e rode a auditoria.
+- **Fora do alcance do script:** leitor de tela, alto contraste real do Windows (a emulação do Chromium só liga a media query) e zoom do navegador. Esses ficam para teste manual.
+
 ## Roadmap
 
 - [x] Estrutura, arquitetura de tokens, contratos de contraste
@@ -58,4 +76,4 @@ npm install react-aria-components @internationalized/date lucide-react clsx
 - [ ] Padrões (§12) detalhados
 - [x] Paleta categórica para gráficos (≥ 3:1, validada para daltonismo)
 - [ ] Script de verificação de contraste dos tokens (CI)
-- [ ] **Kitchen Sink**: página de teste com todos os componentes, estados, temas, densidades, verificação de contraste ao vivo e teste de espaçamento de texto/zoom
+- [x] **Kitchen Sink**: página de teste com todos os componentes, estados, temas, densidades, verificação de contraste ao vivo e teste de espaçamento de texto/reflow (`kitchen-sink/`)

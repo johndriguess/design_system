@@ -1,0 +1,32 @@
+{
+  "name": "design-system-kitchen-sink",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "extract": "node scripts/extract.mjs",
+    "dev": "npm run extract && vite",
+    "build": "npm run extract && tsc -p . && vite build",
+    "preview": "vite preview",
+    "audit": "node scripts/audit.mjs"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.85.0",
+    "react": "^19.3.1",
+    "react-aria-components": "^1.22.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.65.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9",
+    "vite": "^8.4.0"
+  }
+}

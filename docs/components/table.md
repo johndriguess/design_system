@@ -150,7 +150,9 @@ export function Table<T>({
       aria-labelledby={captionId}
       aria-busy={busy || undefined}
       tabIndex={0}
-      className={clsx("overflow-x-auto rounded-container border border-line-subtle bg-surface", className)}
+      // relative: os textos sr-only (posição absoluta) ficam presos à região que rola.
+      // Sem isso eles escapam do overflow e criam rolagem horizontal na página a 320px.
+      className={clsx("relative overflow-x-auto rounded-container border border-line-subtle bg-surface", className)}
     >
       {description && <p id={descId} className="px-4 pt-3 text-sm text-fg-secondary">{description}</p>}
       <table aria-describedby={description ? descId : undefined} className="w-full border-collapse text-sm">

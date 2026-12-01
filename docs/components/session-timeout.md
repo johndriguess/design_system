@@ -30,7 +30,7 @@ Ao expirar, o produto **DEVE** guardar o rascunho do que estava sendo feito (for
 
 Este é o único componente que pode:
 1. **abrir sem ação da pessoa** (§10.7 e NBR 5.16.4 proíbem interrupções espontâneas). A interrupção existe justamente para evitar perda de dados, e o aviso é o mecanismo que a 5.16.2 exige;
-2. **abrir sobre outro dialog** (`dialog.md` proíbe dialog sobre dialog). O React Aria empilha os modais: o de cima prende o foco e, ao fechar, devolve o foco ao elemento que estava focado antes (no dialog de baixo). Menus, popovers, tooltips e a lista do Combobox fecham quando perdem o foco (comportamento do React Aria, conferido na fonte), então não ficam por cima do aviso. Esse empilhamento ainda precisa ser conferido no navegador (Kitchen Sink).
+2. **abrir sobre outro dialog** (`dialog.md` proíbe dialog sobre dialog). O React Aria empilha os modais: o de cima prende o foco e, ao fechar, devolve o foco ao elemento que estava focado antes (no dialog de baixo). Menus, popovers, tooltips e a lista do Combobox fecham quando perdem o foco (comportamento do React Aria, conferido na fonte), então não ficam por cima do aviso. Empilhamento conferido no Kitchen Sink: o aviso fica por cima, prende o foco e, com Esc, devolve o foco ao dialog de baixo.
 
 ## Acessibilidade
 
@@ -168,9 +168,9 @@ function SessionGuard() {
 
 ## Critérios de aceite
 
-- [ ] Abre `warnBefore` antes da expiração, com foco em "Continuar conectado"
+- [x] Abre `warnBefore` antes da expiração, com foco em "Continuar conectado"
 - [ ] Com a aba em segundo plano por 5 min, ao voltar o tempo exibido está correto
 - [ ] Leitor anuncia título e descrição ao abrir, e os marcos de 60s e 15s (só quando cruzados)
 - [ ] "Continuar conectado" e Esc renovam; clique fora não fecha
 - [ ] Ao expirar, o rascunho é preservado e restaurado após o login
-- [ ] Abre corretamente sobre um Dialog aberto; ao fechar, o foco volta ao Dialog de baixo
+- [x] Abre corretamente sobre um Dialog aberto; ao fechar, o foco volta ao Dialog de baixo

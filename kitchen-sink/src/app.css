@@ -1,0 +1,19 @@
+/* O Kitchen Sink consome o DS como um produto: index.css e depois a marca. */
+@import "../../index.css";
+@import "./brand-b.css";
+
+/* Componentes extraídos das specs (pasta gerada e ignorada pelo git:
+   o Tailwind não a varre sozinho). */
+@source "./ds";
+
+/* Simulação da folha de estilo do usuário da NBR 5.1.7 (mesmos valores do
+   bookmarklet de espaçamento de texto). !important porque o estilo do usuário
+   vence o do autor. */
+[data-text-spacing="on"] * {
+  line-height: 1.5 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+[data-text-spacing="on"] p {
+  margin-bottom: 2em !important;
+}

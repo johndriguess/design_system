@@ -68,14 +68,25 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
  * Usado quando o texto do tooltip é igual ao nome acessível do gatilho.
  * A ref do próprio filho é PRESERVADA (somada à do tooltip), senão o forwardRef
  * do IconButton deixaria de funcionar.
+ * Os handlers do filho também são preservados: cloneElement substituiria o
+ * onPointerDown/onKeyDown que um <Pressable> (DialogTrigger, MenuTrigger) passou
+ * ao IconButton, e o botão deixaria de abrir o popover (visto no Kitchen Sink).
  */
 const OmitDescription = forwardRef<HTMLElement, { children: ReactElement<Record<string, unknown>> }>(
   function OmitDescription({ children, ...props }, ref) {
     const { "aria-describedby": _omit, ...rest } = props as Record<string, unknown>;
+    const own = children.props;
+    const merged: Record<string, unknown> = { ...rest };
+    for (const [key, handler] of Object.entries(rest)) {
+      const ownHandler = own[key];
+      if (/^on[A-Z]/.test(key) && typeof handler === "function" && typeof ownHandler === "function") {
+        merged[key] = (...args: unknown[]) => { ownHandler(...args); handler(...args); };
+      }
+    }
     // React 19: ref nas props; React 18: ref no elemento
-    const childRef = (children.props.ref ?? (children as unknown as { ref?: Ref<HTMLElement> }).ref) as Ref<HTMLElement> | undefined;
+    const childRef = (own.ref ?? (children as unknown as { ref?: Ref<HTMLElement> }).ref) as Ref<HTMLElement> | undefined;
     return cloneElement(children, {
-      ...rest,
+      ...merged,
       ref: (node: HTMLElement | null) => { assignRef(ref, node); assignRef(childRef, node); },
     });
   },

@@ -6,7 +6,9 @@
    Nunca redefina tokens semânticos aqui sem registrar o motivo no BRAND.md.
 
    Após editar: revalide os contratos de contraste (DESIGN_SYSTEM.md §3.3)
-   nos dois temas. Verificação automática (script + Kitchen Sink): planejada.
+   nos dois temas: cole estes primitivos em kitchen-sink/src/brand-b.css,
+   escolha "Marca B" e abra a página Auditoria (ou rode npm run audit).
+   Script de CI: planejado.
 
    --focus-ring: se a marca o sobrescrever, declare-o DUAS vezes, em :root e
    em [data-theme="dark"]. Declarado só em :root, este arquivo (carregado

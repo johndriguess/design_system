@@ -13,6 +13,18 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
   - Chart: ChartFrame (descrição + tabela de dados), ChartLegend, BarList em HTML;
   - SessionTimeoutDialog e `useSessionTimeout` (tempo derivado do horário de expiração).
 - Tokens `--chart-1` a `--chart-8` (claro e escuro) e utilitários `bg-/fill-/stroke-chart-N`, validados: ≥ 3:1 sobre `bg-surface`, separação para protanopia/deuteranopia.
+- **Kitchen Sink** (`kitchen-sink/`, fora do pacote npm): todos os componentes extraídos das specs, com o AppShell do próprio DS.
+  - Ajustes de tema, marca de demonstração, densidade e espaçamento de texto.
+  - Página Auditoria com o contraste da §3.3 calculado ao vivo.
+  - `npm run audit` (Playwright + axe-core): 8 páginas × 6 combinações de tema, marca e largura, mais roteiros de teclado.
+
+### Corrigido (encontrado no Kitchen Sink)
+
+- **Radio:** num grupo sem opção marcada, todas as opções pareciam marcadas. Em CSS, esses radios casam com `:indeterminate`, e o estilo de indeterminado era compartilhado com o Checkbox.
+- **Tooltip / IconButton:** `IconButton` dentro de `<Pressable>` (botão do calendário do DateField) não abria o popover. O `OmitDescription` substituía os handlers do filho; agora os encadeia.
+- **Table:** a 320px, os textos `sr-only` escapavam da região com rolagem e criavam rolagem horizontal na página. A região agora é `relative`.
+- **BarList e FileUpload:** rótulos e nomes de arquivo longos eram cortados com `truncate` (perda de conteúdo com espaçamento do usuário, NBR 5.1.7). Agora quebram linha.
+- **DateField:** o título do calendário saía "Dezembro De 2026" (`capitalize`). Agora só a primeira letra é maiúscula.
 
 ### Alterado
 

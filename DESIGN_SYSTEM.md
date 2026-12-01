@@ -150,7 +150,7 @@ Use-os para desempatar decisões que este documento não cobre.
 
 ### 3.3 Contratos de contraste (NBR 5.11.3 a 5.11.6)
 
-Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado por cálculo OKLCH → sRGB → luminância relativa). **Toda alteração de primitivos no `brand.css` DEVE ser revalidada nos dois temas.** Um contrato quebrado é defeito de acessibilidade. A verificação automática (script no CI + aba no Kitchen Sink) está **planejada**.
+Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado por cálculo OKLCH → sRGB → luminância relativa). **Toda alteração de primitivos no `brand.css` DEVE ser revalidada nos dois temas.** Um contrato quebrado é defeito de acessibilidade. A página Auditoria do Kitchen Sink calcula estes pares ao vivo no tema e na marca ativos (`kitchen-sink/src/contrast.ts`, que espelha esta tabela). `npm run audit` confere as quatro combinações de tema e marca. O script de CI continua **planejado**.
 
 | Primeiro plano | Sobre | Mínimo | Item NBR |
 |---|---|---|---|
@@ -242,7 +242,7 @@ Para a proposição (2) valer, todo componente **DEVE**:
 
 - **NUNCA** ter altura fixa em contêiner de texto (`h-*` em elementos com texto). Use `min-h-*` e padding.
 - **NUNCA** truncar texto essencial com `truncate`/`line-clamp` sem oferecer o texto completo (expandir, título visível ou página de detalhe).
-- Continuar legível, sem sobreposição nem corte, com entrelinha 1.5, parágrafo 2em, letras 0.12em e palavras 0.16em aplicados por estilo do usuário. O teste automatizado no Kitchen Sink está planejado.
+- Continuar legível, sem sobreposição nem corte, com entrelinha 1.5, parágrafo 2em, letras 0.12em e palavras 0.16em aplicados por estilo do usuário. O `npm run audit` do Kitchen Sink aplica esse estilo em todas as páginas e procura texto cortado e rolagem horizontal.
 
 > *Interpretação do sistema:* a norma não define "bloco de texto". Títulos, rótulos de botão e badges são tratados como não-blocos e atendem pela proposição (2). A proposição (2) é permitida pela norma, já que "mecanismo" pode ser do navegador ou de tecnologia assistiva (NBR 3.36), mas a norma indica preferência pela (1). Por isso a (1) é usada onde o texto é de fato um bloco de leitura (`Prose`), e a (2) nos textos curtos de interface.
 

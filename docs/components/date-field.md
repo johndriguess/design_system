@@ -195,7 +195,7 @@ export function DateField({ value, onChange, onBlur, calendar = false, min, max,
                     <AriaButton slot="previous" aria-label="Mês anterior" className="inline-flex size-10 items-center justify-center rounded-control text-fg hover:bg-muted [&_svg]:size-4">
                       <ChevronLeft aria-hidden="true" />
                     </AriaButton>
-                    <Heading className="text-sm font-semibold text-fg capitalize" />
+                    <Heading className="text-sm font-semibold text-fg first-letter:uppercase" />
                     <AriaButton slot="next" aria-label="Próximo mês" className="inline-flex size-10 items-center justify-center rounded-control text-fg hover:bg-muted [&_svg]:size-4">
                       <ChevronRight aria-hidden="true" />
                     </AriaButton>
