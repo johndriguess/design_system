@@ -33,7 +33,10 @@ Mensagem **dentro da página**, no fluxo do conteúdo, sobre o estado de algo: "
 | `actions` | `Button`/`ButtonLink` `size="sm"` | não | No máximo duas. A primeira é `secondary`, nunca `primary` (o primário é da página) |
 | `onDismiss` | `IconButton label="Fechar aviso"` | não | Só para avisos que podem ser ignorados. Erros que impedem a tarefa não fecham |
 
-Visual: `rounded-container border p-4`, fundo `bg-{tom}-subtle`, borda `border-{tom}`. Texto em `text-fg` (não colorido): o tom já está no ícone, no fundo e na borda.
+Visual: `rounded-container border border-line bg-surface p-4`, igual para todos os tons. **A cor do tom fica só no ícone.** Texto em `text-fg`.
+
+- **Não** pinte o fundo nem a borda com o tom. Fundo tingido + borda saturada + ícone colorido repete a mesma informação três vezes e é o visual genérico de kit de UI. No escuro, a borda `status-*` (tom 400) fica quase branca.
+- O status não depende da cor: o ícone tem forma própria por tom e o prefixo oculto ("Erro:") é lido antes do texto (NBR 5.11.1).
 
 ## Tons
 
@@ -53,9 +56,9 @@ Não há tom `neutral` nem `accent`: aviso sem status é texto comum ou `Card`.
 
 ## Acessibilidade
 
-- O `title` e o texto ficam em `text-fg` sobre `{tom}-subtle`: ≥ 7:1 (§3.3).
-- Ícone `status-*` sobre `status-*-subtle`: ≥ 3:1 nos dois temas (§3.3).
-- Alto contraste: o fundo some, mas a borda e o ícone permanecem.
+- O `title` e o texto ficam em `text-fg` sobre `bg-surface`: ≥ 7:1 (§3.3).
+- Ícone `status-*` sobre `bg-surface`: ≥ 3:1 nos dois temas (§3.3).
+- Alto contraste: a borda e o ícone permanecem.
 - Ao fechar, o foco vai para o próximo elemento lógico. O produto passa `onDismiss` e decide onde (normalmente o `h1` ou o contêiner seguinte). Foco nunca cai no `body`.
 
 ## Implementação de referência
@@ -70,10 +73,10 @@ import { IconButton } from "./button";
 export type AlertTone = "info" | "success" | "warning" | "danger";
 
 const tones = {
-  info:    { box: "bg-info-subtle border-info",       icon: "text-info",    Icon: Info,          prefix: "Informação" },
-  success: { box: "bg-success-subtle border-success", icon: "text-success", Icon: CircleCheck,   prefix: "Sucesso" },
-  warning: { box: "bg-warning-subtle border-warning", icon: "text-warning", Icon: TriangleAlert, prefix: "Atenção" },
-  danger:  { box: "bg-danger-subtle border-danger",   icon: "text-danger",  Icon: CircleAlert,   prefix: "Erro" },
+  info:    { icon: "text-info",    Icon: Info,          prefix: "Informação" },
+  success: { icon: "text-success", Icon: CircleCheck,   prefix: "Sucesso" },
+  warning: { icon: "text-warning", Icon: TriangleAlert, prefix: "Atenção" },
+  danger:  { icon: "text-danger",  Icon: CircleAlert,   prefix: "Erro" },
 } as const;
 
 export interface AlertProps {
@@ -89,7 +92,7 @@ export interface AlertProps {
 export function Alert({ tone = "info", title, children, actions, onDismiss, className }: AlertProps) {
   const t = tones[tone];
   return (
-    <div className={clsx("flex items-start gap-3 rounded-container border p-4", t.box, className)}>
+    <div className={clsx("flex items-start gap-3 rounded-container border border-line bg-surface p-4", className)}>
       <t.Icon aria-hidden="true" className={clsx("size-5 shrink-0", t.icon)} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         {title && (

@@ -169,9 +169,9 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `on-status-danger` | `status-danger-hover` | **4.5:1** | 5.11.3 |
 | `text-inverse` | `bg-inverse` | **4.5:1** | 5.11.3 |
 | `border-control` | canvas, surface, raised | **3:1** | 5.11.4 |
-| `accent`, `status-*` (ícones, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
+| `accent`, `status-*` (ícones, incluindo o do Alert, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
 | `chart-1` a `chart-8` (marcas de gráfico) | `bg-surface` (única superfície permitida para gráficos) | **3:1** | 5.11.5 |
-| `status-*` (ícone de Alert e Badge) | `status-*-subtle` | **3:1** | 5.11.5 |
+| `status-*` (ícone de Badge) | `status-*-subtle` | **3:1** | 5.11.5 |
 | `accent` (preenchimento do ProgressBar) | `bg-muted` (trilha) | **3:1** | 5.11.5 |
 | `focus-ring` | canvas, surface, raised, muted | **3:1** | 5.11.6 |
 | `focus-ring-inverse` | `bg-inverse`, `bg-accent`, `bg-{status}` sólidos | **3:1** | 5.11.6 |
