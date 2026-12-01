@@ -166,6 +166,7 @@ Os valores padrão passam em todos os pares abaixo, nos dois temas (verificado p
 | `text-inverse` | `bg-inverse` | **4.5:1** | 5.11.3 |
 | `border-control` | canvas, surface, raised | **3:1** | 5.11.4 |
 | `accent`, `status-*` (ícones, indicadores, preenchimentos) | canvas, surface, raised | **3:1** | 5.11.4 / 5.11.5 |
+| `chart-1` a `chart-8` (marcas de gráfico) | `bg-surface` (única superfície permitida para gráficos) | **3:1** | 5.11.5 |
 | `status-*` (ícone de Alert e Badge) | `status-*-subtle` | **3:1** | 5.11.5 |
 | `accent` (preenchimento do ProgressBar) | `bg-muted` (trilha) | **3:1** | 5.11.5 |
 | `focus-ring` | canvas, surface, raised, muted | **3:1** | 5.11.6 |
@@ -532,6 +533,7 @@ Texto de ajuda                ← id ligado via aria-describedby
 - Sessão com expiração: aviso **antes** de expirar, com opção "Continuar conectado" (NBR 5.16.2). Após reautenticar, os dados preenchidos são preservados (NBR 5.16.5 adotada).
 - Conteúdo que se atualiza sozinho em paralelo (dashboards ao vivo, feeds) tem **pausar** ou controle de frequência (NBR 5.16.3). Feeds: "12 novos itens: mostrar", nunca inserir e empurrar o conteúdo.
 - **NUNCA** abra modal ou interrupção espontânea (promoção, pesquisa, novidades) durante uma tarefa (NBR 5.16.4 adotada).
+  - **Única exceção:** o `SessionTimeoutDialog` ([`session-timeout.md`](docs/components/session-timeout.md)), que é o mecanismo exigido pela 5.16.2 para evitar perda de dados. Ele também é o único que pode abrir sobre outro dialog.
 
 ### 10.8 Links
 
@@ -593,7 +595,10 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | [`breadcrumb.md`](docs/components/breadcrumb.md) | Breadcrumb | ✅ Lote D |
 | [`pagination.md`](docs/components/pagination.md) | Pagination | ✅ Lote D |
 | [`tag.md`](docs/components/tag.md) | TagList (filtros removíveis) | ✅ Lote D |
-| — | Demais (DateField, FileUpload, Chart, SessionTimeoutDialog) | Contrato resumido (Lote E) |
+| [`date-field.md`](docs/components/date-field.md) | DateField, `parseBrDate`, `formatBrDate` | ✅ Lote E |
+| [`file-upload.md`](docs/components/file-upload.md) | FileUpload, `toUploadItems` | ✅ Lote E |
+| [`chart.md`](docs/components/chart.md) | ChartFrame, ChartLegend, BarList; paleta `--chart-1..8` | ✅ Lote E |
+| [`session-timeout.md`](docs/components/session-timeout.md) | SessionTimeoutDialog, `useSessionTimeout` | ✅ Lote E |
 
 ### 11.1 Ações
 
@@ -613,7 +618,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | `Select` | `<select>` nativo por padrão. Combobox (com busca) só acima de ~15 opções |
 | `Checkbox` / `Radio` | Nativos estilizados (`appearance-none` + estado visual próprio). Rótulo clicável à direita. Grupo em `fieldset` |
 | `Switch` | `<input type="checkbox" role="switch">` nativo. Efeito **imediato** (sem botão salvar). Rótulo descreve a configuração, não o estado |
-| `DateField` | Campo de texto com máscara `dd/mm/aaaa` + calendário **opcional**. Nunca só calendário |
+| `DateField` | Campo de texto `dd/mm/aaaa` (formato no hint), normalizado **ao sair do campo**, sem máscara durante a digitação. Calendário **opcional**. Nunca só calendário; nunca `new Date("aaaa-mm-dd")` |
 | `FileUpload` | Botão "Selecionar arquivo" sempre presente; arrastar é alternativa, não o único meio |
 | `ErrorSummary` | Lista de erros com links para campos; recebe foco no envio com erro |
 
@@ -653,7 +658,7 @@ Legendas, audiodescrição e janela de Libras são exigidas conforme a matriz.
 | `Drawer` | Como Dialog, lateral. Para formulários auxiliares e detalhes |
 | `Tooltip` | §10.5. Somente texto curto e redundante |
 | `Popover` | Conteúdo interativo, modal leve (clique fora fecha); Esc fecha; foco volta ao gatilho |
-| `Chart` | Paleta categórica própria (a definir) com contraste ≥ 3:1; rótulos diretos; "Ver dados em tabela" |
+| `Chart` | Paleta `--chart-1..8` (ordem fixa, ≥ 3:1, validada para daltonismo), sempre sobre `bg-surface`; legenda com 2+ séries; descrição com a conclusão; "Ver dados em tabela" |
 
 ---
 

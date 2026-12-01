@@ -50,7 +50,7 @@
 | 5.2.1 Texto alternativo para imagens de conteúdo | R | 1.1.1 | COMP, PROD | `Image` exige `alt`; o produto escreve o texto (§8.2) |
 | 5.2.2 Texto alternativo para imagens funcionais | R | 1.1.1, 2.4.4, 2.4.9 | COMP | `IconButton` exige `label`; imagem dentro de link descreve o destino |
 | 5.2.3 Texto alternativo para imagens decorativas | R | 1.1.1 | COMP | Ícones com texto ao lado: `aria-hidden`; `alt=""` explícito |
-| 5.2.4 Descrição para imagens complexas | R | 1.1.1 | COMP, PROD | `Chart` oferece "Ver dados em tabela"; diagramas com descrição adjacente |
+| 5.2.4 Descrição para imagens complexas | R | 1.1.1 | COMP, PROD | `ChartFrame`: descrição com a conclusão + "Ver dados em tabela" obrigatório (`chart.md`); diagramas com descrição adjacente |
 | 5.2.5 Imagens de texto | R | 1.1.1, 1.4.5, 1.4.9 | REG | Proibidas (exceto logotipo) |
 | 5.2.6 Texto alternativo para mapas de imagens | R | 1.1.1 | PROD | Evitar mapas de imagem; se usados, `alt` por área |
 
@@ -174,7 +174,7 @@
 | 5.11.2 Contraste para texto (aprimorado) | Rec ◐ | 1.4.3, 1.4.6 | TOK | `text-primary` ≥ 7:1. **Justificativa:** `text-secondary` e textos de status ficam em ≥ 4.5:1 para manter hierarquia visual |
 | 5.11.3 Contraste para texto (mínimo) | R | 1.4.3 | TOK | Contratos da §3.3; placeholder incluso |
 | 5.11.4 Contraste para componentes | R | 1.4.11 | TOK | `border-control` ≥ 3:1; indicador de estado com significado ≥ 3:1 contra o estado oposto. *Interpretação:* hover/pressed fora da exigência |
-| 5.11.5 Contraste para objetos gráficos | R | 1.4.11 | TOK | `accent`/`status` ≥ 3:1; paleta de gráficos (a definir) ≥ 3:1 |
+| 5.11.5 Contraste para objetos gráficos | R | 1.4.11 | TOK | `accent`/`status` ≥ 3:1; paleta `--chart-1..8` ≥ 3:1 sobre `bg-surface` nos dois temas, validada para daltonismo (`chart.md`) |
 | 5.11.6 Contraste para indicador de foco visível | R | 1.4.11, 2.4.13 | TOK | `--focus-ring` ≥ 3:1 sobre fundos neutros; `data-surface="inverse"` obrigatório em contêineres preenchidos (troca para `--focus-ring-inverse`) |
 
 ## 5.12 Conteúdo textual
@@ -242,7 +242,7 @@
 | Item | Tipo | C.S. WCAG 2.2 (citados na norma) | Onde | Como é atendido |
 |---|---|---|---|---|
 | 5.16.1 Limite de tempo | Rec ○ | 2.2.1, 2.2.3 | PROD | Evitar limites; quando existirem, ver 5.16.2 |
-| 5.16.2 Limite de tempo ajustável | R | 2.2.1 | COMP | `SessionTimeoutDialog` com "Continuar conectado" antes de expirar |
+| 5.16.2 Limite de tempo ajustável | R | 2.2.1 | COMP | `SessionTimeoutDialog`: aviso 2 min antes, "Continuar conectado" (e Esc) renovam; tempo derivado do horário de expiração (`session-timeout.md`) |
 | 5.16.3 Controle de atualização | R | 2.2.2 | REG | Pausar/frequência em conteúdo ao vivo; "N novos itens: mostrar" |
 | 5.16.4 Interrupções | Rec ✓ | 2.2.4 | REG | Sem modais espontâneos; avisos não críticos não interrompem |
 | 5.16.5 Reautenticação | Rec ✓ | 2.2.1, 2.2.5 | REG, PROD | Dados preservados após reautenticar |

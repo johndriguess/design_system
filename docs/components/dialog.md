@@ -17,7 +17,7 @@ Janelas **modais**: enquanto abertas, o resto da página fica inerte e o foco fi
   - avisos, novidades, promoções que surgem sozinhos (NBR 5.16.4);
   - ação reversível: execute e ofereça "Desfazer" num `Toast` (§12);
   - fluxos longos (assistentes de várias etapas): use uma página.
-- **NUNCA** dialog sobre dialog. Se um `Dialog` precisa de confirmação ("Descartar alterações?"), mostre a pergunta **dentro** dele, no rodapé, no lugar dos botões.
+- **NUNCA** dialog sobre dialog. Se um `Dialog` precisa de confirmação ("Descartar alterações?"), mostre a pergunta **dentro** dele, no rodapé, no lugar dos botões. Única exceção: o aviso de sessão expirando (`session-timeout.md`).
 
 ## Mecanismo: React Aria `Modal`, não `<dialog>` nativo
 

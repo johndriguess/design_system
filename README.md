@@ -40,7 +40,7 @@ Para atualizar: troque a tag (ex.: `#v0.4.0`) e leia o `CHANGELOG.md`.
 As specs em `docs/components/` trazem implementações de referência que o produto copia e adapta. Elas usam:
 
 ```bash
-npm install react-aria-components lucide-react clsx
+npm install react-aria-components @internationalized/date lucide-react clsx
 ```
 
 `react-aria-components` é a única biblioteca headless do sistema (menus, combobox, tabs, tooltip, popover, modais).
@@ -54,8 +54,8 @@ npm install react-aria-components lucide-react clsx
 - [x] Lote B: AppShell, SkipLink, PageContainer, Sidebar, Topbar, PageHeader, Heading, Section, Card, Prose
 - [x] Lote C: Alert, Toast, Badge, Skeleton, Spinner, EmptyState, ErrorSummary, ProgressBar, região de status
 - [x] Lote D: Table, Dialog, AlertDialog, Drawer, Tooltip, Popover, DropdownMenu, Tabs, Breadcrumb, Pagination, Combobox, TagList, Sidebar recolhida
-- [ ] Lote E: DateField, FileUpload, Chart, SessionTimeoutDialog
+- [x] Lote E: DateField, FileUpload, Chart, SessionTimeoutDialog
 - [ ] Padrões (§12) detalhados
-- [ ] Paleta categórica para gráficos (≥ 3:1)
+- [x] Paleta categórica para gráficos (≥ 3:1, validada para daltonismo)
 - [ ] Script de verificação de contraste dos tokens (CI)
 - [ ] **Kitchen Sink**: página de teste com todos os componentes, estados, temas, densidades, verificação de contraste ao vivo e teste de espaçamento de texto/zoom

@@ -71,6 +71,23 @@
   --status-info-text:      var(--blue-700);
   --on-status-info:        var(--neutral-0);
 
+  /* --- Gráficos: paleta categórica (docs/components/chart.md) --------------------------
+     Ordem FIXA (é o mecanismo de segurança para daltonismo). Validada com o
+     validador da skill dataviz sobre --bg-surface: banda de luminosidade, croma,
+     separação para protanopia/deuteranopia (ΔE ≥ 8 entre vizinhos), ΔE ≥ 15 em
+     visão normal e contraste ≥ 3:1 em todos os slots (NBR 5.11.5).
+     Gráficos ficam sempre sobre --bg-surface (o ChartFrame garante).
+     Dispersão/mapa/small multiples (todos os pares lado a lado): no máximo 3 slots.
+     NÃO é tematizável pela marca: alterar exige revalidar nos dois temas. */
+  --chart-1: #2569c9; /* azul    */
+  --chart-2: #c2560f; /* laranja */
+  --chart-3: #00806a; /* verde-água */
+  --chart-4: #9c6b00; /* ocre    */
+  --chart-5: #c2407a; /* magenta */
+  --chart-6: #2f8a1f; /* verde   */
+  --chart-7: #6a4ce2; /* violeta */
+  --chart-8: #d13438; /* vermelho */
+
   /* --- Foco (NBR 5.1.1, 5.10.5, 5.11.6) ---------------------------------------
      O outline fica 2px FORA do elemento, ou seja, sobre o fundo do contêiner.
      --focus-ring: neutro de alto contraste, ≥ 3:1 sobre canvas, surface,
@@ -195,6 +212,16 @@
   --status-info-subtle:    var(--blue-950);
   --status-info-text:      var(--blue-300);
   --on-status-info:        var(--neutral-950);
+
+  /* Gráficos: mesmas oito famílias, passos para a superfície escura (validados) */
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
 
   --focus-ring:         var(--neutral-50);
   --focus-ring-inverse: var(--neutral-900);

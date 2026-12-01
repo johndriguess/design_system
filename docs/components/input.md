@@ -11,7 +11,7 @@ Sempre dentro de um `FormField` (veja `form-field.md`).
 | `Input` | Texto de uma linha: nome, e-mail, CPF, valor, busca |
 | `Textarea` | Texto livre de várias linhas: descrição, observação, mensagem |
 | ❌ `Select` / `Radio` | Escolha entre opções conhecidas (use esses componentes) |
-| ❌ `DateField` | Datas (Lote E) |
+| ❌ `DateField` | Datas ([`date-field.md`](date-field.md)) |
 
 ## Anatomia
 
@@ -64,7 +64,7 @@ Sem estilo de hover: o cursor de texto já comunica a interação, e trocar a bo
 | CPF / CNPJ | `text` | `numeric` | `off` | Não existe token padrão |
 | Valor monetário | `text` | `decimal` | `off` (ou `transaction-amount`) | Prefixo "R$"; aceitar vírgula |
 | Quantidade inteira | `text` | `numeric` | `off` | |
-| Data de nascimento | `text` | `numeric` | `bday` | Use `DateField` (Lote E) |
+| Data de nascimento | `text` | `numeric` | `bday` | Use `DateField` sem calendário ([`date-field.md`](date-field.md)) |
 | Senha atual | `password` | — | `current-password` | Botão "Mostrar senha"; permitir colar |
 | Nova senha | `password` | — | `new-password` | Regras visíveis antes de digitar |
 | Código por SMS/e-mail | `text` | `numeric` | `one-time-code` | Um campo só, nunca 6 caixas separadas |

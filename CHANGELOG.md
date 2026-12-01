@@ -5,6 +5,21 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+### Adicionado
+
+- Specs do Lote E, com implementação de referência verificada:
+  - DateField (texto `dd/mm/aaaa` normalizado ao sair, calendário opcional, sem `new Date` com ISO);
+  - FileUpload (botão sempre presente, arraste como atalho, lista como fonte da verdade, validação igual para seleção e arraste);
+  - Chart: ChartFrame (descrição + tabela de dados), ChartLegend, BarList em HTML;
+  - SessionTimeoutDialog e `useSessionTimeout` (tempo derivado do horário de expiração).
+- Tokens `--chart-1` a `--chart-8` (claro e escuro) e utilitários `bg-/fill-/stroke-chart-N`, validados: ≥ 3:1 sobre `bg-surface`, separação para protanopia/deuteranopia.
+
+### Alterado
+
+- §11.2: DateField sem máscara durante a digitação (normaliza no `blur`).
+- §10.7 e `dialog.md`: o aviso de sessão é a única interrupção espontânea e o único dialog sobre dialog permitidos.
+- README: `@internationalized/date` nas dependências do código de referência.
+
 ## [0.3.0] - 2026-11-30
 
 ### Adicionado
