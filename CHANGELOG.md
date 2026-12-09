@@ -8,6 +8,7 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 ### Adicionado
 
 - Kitchen Sink: Ajustes → Fundos, em avaliação. **Camadas:** `--bg-canvas` no claro passa de L 0.985 para 0.960 e `--bg-muted` para 0.945; a diferença entre página e card sobe de ΔL 0.01 para 0.035. **Camadas + tom de marca:** além disso, neutros com croma 0.012 no matiz da marca e canvas com 0.016 (claro e escuro). Nada muda nos tokens do DS. A auditoria cobre as duas variantes.
+- Kitchen Sink: tela de produto **Faturas** (Telas de produto → Faturas), para avaliar o DS com conteúdo real: listagem com resumo (a receber, atrasado, recebido, prazo médio), filtros, seleção em lote, tabela com 48 faturas e paginação; detalhe com itens, multa e juros, histórico, cliente e pagamento. Entra na auditoria (`/faturas` e `/faturas/1237`).
 
 ## [0.4.0] - 2026-12-01
 

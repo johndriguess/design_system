@@ -16,8 +16,8 @@ mkdirSync(OUT, { recursive: true });
 const shot = (name) => fileURLToPath(new URL(name, OUT));
 
 // Mantenha em sincronia com `routes` em src/app.tsx.
-const ROUTES = ["/", "/acoes", "/formularios", "/feedback", "/sobreposicoes", "/navegacao", "/dados", "/auditoria"];
-const slug = (r) => (r === "/" ? "tokens" : r.slice(1));
+const ROUTES = ["/", "/acoes", "/formularios", "/feedback", "/sobreposicoes", "/navegacao", "/dados", "/auditoria", "/faturas", "/faturas/1237"];
+const slug = (r) => (r === "/" ? "tokens" : r.slice(1).replaceAll("/", "-"));
 
 const problems = [];
 const fail = (where, msg) => { problems.push(`${where}: ${msg}`); console.log(`  ✗ [${where}] ${msg}`); };

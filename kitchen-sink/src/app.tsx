@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import {
   BarChart3, Bell, CircleHelp, ClipboardCheck, FormInput, Layers, MousePointerClick, Navigation, Palette, Search, SlidersHorizontal,
-  Table2,
+  ReceiptText, Table2,
 } from "lucide-react";
 import { AppFooter, AppShell, PageContainer } from "./ds/app-shell";
 import { Topbar } from "./ds/topbar";
@@ -22,6 +22,7 @@ import { OverlaysPage } from "./pages/overlays";
 import { NavigationPage } from "./pages/navigation";
 import { DataPage } from "./pages/data";
 import { AuditPage } from "./pages/audit";
+import { InvoicesPage } from "./pages/invoices";
 
 export const routes: { path: string; label: string; icon: ReactNode; page: () => ReactNode }[] = [
   { path: "/", label: "Tokens", icon: <Palette />, page: TokensPage },
@@ -32,7 +33,16 @@ export const routes: { path: string; label: string; icon: ReactNode; page: () =>
   { path: "/navegacao", label: "Navegação", icon: <Navigation />, page: NavigationPage },
   { path: "/dados", label: "Dados", icon: <BarChart3 />, page: DataPage },
   { path: "/auditoria", label: "Auditoria", icon: <ClipboardCheck />, page: AuditPage },
+  { path: "/faturas", label: "Faturas", icon: <ReceiptText />, page: InvoicesPage },
 ];
+
+/** "/faturas?pagina=2" e "/faturas/1235" pertencem à rota "/faturas". */
+function matchRoute(path: string) {
+  const base = path.split("?")[0];
+  return routes.find((r) => r.path === base)
+    ?? routes.find((r) => r.path !== "/" && base.startsWith(`${r.path}/`))
+    ?? routes[0];
+}
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
@@ -88,7 +98,7 @@ function SearchForm() {
 export function App() {
   const path = useHashPath();
   const [collapsed, setCollapsed] = useState(false);
-  const route = routes.find((r) => r.path === path) ?? routes[0];
+  const route = matchRoute(path);
   const Page = route.page;
 
   const item = (path: string) => {
@@ -98,6 +108,7 @@ export function App() {
   // "Navegação e dados" tem subitens: exercita o submenu e o modo recolhido da Sidebar
   const groups: NavGroup[] = [
     { label: "Fundamentos", items: [item("/"), item("/auditoria")] },
+    { label: "Telas de produto", items: [item("/faturas")] },
     {
       label: "Componentes",
       items: [
@@ -110,7 +121,7 @@ export function App() {
   return (
     <AppShell
       productName="Kitchen Sink"
-      routeKey={route.path}
+      routeKey={path.split("?")[0]}
       topbar={
         <Topbar
           brand={<Brand />}
