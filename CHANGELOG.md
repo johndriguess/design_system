@@ -5,6 +5,8 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+## [0.5.0] - 2026-12-09
+
 ### Mudado
 
 - **Fundo em camadas** (avaliado no Kitchen Sink): `--bg-canvas` no claro passa de `neutral-50` (L 0.985) para `neutral-100` (L 0.960), e a diferença entre página e card sobe de ΔL 0.01 para 0.035. `--neutral-100` passa de 0.967 para 0.960 e entra `--neutral-150` (0.945), agora usado por `--bg-muted`. O escuro não muda. **Marcas:** atualize `--neutral-100` e acrescente `--neutral-150` no `brand.css` (veja `templates/brand.css`).
