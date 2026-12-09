@@ -3,7 +3,7 @@ import { Select } from "./ds/select";
 import { Switch } from "./ds/switch";
 import { useSettings, type Settings } from "./settings";
 
-/** Controles de tema, marca, densidade, fundos e espaçamento. Também aparecem na página Auditoria. */
+/** Controles de tema, marca, densidade e espaçamento. Também aparecem na página Auditoria. */
 export function SettingsForm() {
   const { settings, update } = useSettings();
   return (
@@ -24,13 +24,6 @@ export function SettingsForm() {
         <Select placeholder={null} value={settings.density} onChange={(e) => update({ density: e.target.value as Settings["density"] })}>
           <option value="comfortable">Confortável</option>
           <option value="compact">Compacta</option>
-        </Select>
-      </FormField>
-      <FormField label="Fundos" hint="Em avaliação. Camadas: página mais escura que os cards. Tom: neutros com a cor da marca.">
-        <Select placeholder={null} value={settings.surfaces} onChange={(e) => update({ surfaces: e.target.value as Settings["surfaces"] })}>
-          <option value="current">Atual (canvas L 0.985)</option>
-          <option value="layers">Camadas (canvas L 0.960)</option>
-          <option value="tinted">Camadas + tom de marca</option>
         </Select>
       </FormField>
       <Switch

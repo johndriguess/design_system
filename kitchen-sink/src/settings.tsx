@@ -1,4 +1,4 @@
-// Ajustes de teste: tema, marca, densidade, fundos (em avaliação) e espaçamento de texto.
+// Ajustes de teste: tema, marca, densidade e espaçamento de texto.
 // Ficam como atributos no <html> (como num produto) e na URL (?theme=dark&brand=b…),
 // para que a auditoria automática abra cada combinação direto.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -9,8 +9,6 @@ export interface Settings {
   density: "comfortable" | "compact";
   /** Simula a folha de estilo do usuário da NBR 5.1.7 (entrelinha, parágrafo, letras, palavras). */
   textSpacing: boolean;
-  /** Fundos em avaliação: camadas (canvas mais escuro) e camadas + tom de marca. */
-  surfaces: "current" | "layers" | "tinted";
 }
 
 const params = new URLSearchParams(location.search);
@@ -23,7 +21,6 @@ function initial(): Settings {
     brand: params.get("brand") === "b" ? "b" : "padrao",
     density: params.get("density") === "compact" ? "compact" : "comfortable",
     textSpacing: params.get("spacing") === "1",
-    surfaces: (["layers", "tinted"] as const).find((v) => v === params.get("surfaces")) ?? "current",
   };
 }
 
@@ -39,8 +36,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     html.dataset.density = settings.density;
     if (settings.textSpacing) html.dataset.textSpacing = "on";
     else delete html.dataset.textSpacing;
-    if (settings.surfaces !== "current") html.dataset.surfaces = settings.surfaces;
-    else delete html.dataset.surfaces;
     try { localStorage.setItem("theme", settings.theme); } catch { /* armazenamento indisponível */ }
 
     const url = new URL(location.href);
@@ -50,7 +45,6 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     set("brand", settings.brand, "padrao");
     set("density", settings.density, "comfortable");
     set("spacing", settings.textSpacing ? "1" : "0", "0");
-    set("surfaces", settings.surfaces, "current");
     history.replaceState(null, "", url);
   }, [settings]);
 

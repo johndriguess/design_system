@@ -15,10 +15,10 @@
   color-scheme: light;
 
   /* --- Fundos ------------------------------------------------------------- */
-  --bg-canvas:  var(--neutral-50);   /* fundo da página                         */
+  --bg-canvas:  var(--neutral-100);  /* fundo da página: um degrau abaixo do card */
   --bg-surface: var(--neutral-0);    /* cards, painéis, tabelas                 */
   --bg-raised:  var(--neutral-0);    /* popovers, menus, dialogs (com sombra)   */
-  --bg-muted:   var(--neutral-100);  /* hover de linha, áreas de apoio, código  */
+  --bg-muted:   var(--neutral-150);  /* hover de linha, áreas de apoio, código  */
   --bg-inverse: var(--neutral-900);  /* tooltips, snackbars                     */
   --bg-scrim:   oklch(0.155 0.006 255 / 0.5); /* fundo atrás de modais         */
 

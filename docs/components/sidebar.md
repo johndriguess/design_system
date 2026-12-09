@@ -28,7 +28,7 @@ Navegação principal da aplicação: `<nav aria-label="Navegação principal">`
 | item com subitens | `<button aria-expanded aria-controls>` + `<ul>` | Abre por clique/Enter/Espaço, **nunca por hover** (NBR 5.8.9). Abre sozinho se contém a página atual |
 | ícone | SVG `aria-hidden` | Opcional. **Exceção à regra de ícones (§8.1):** a navegação principal pode usar ícones, mas em **todos** os itens de primeiro nível ou em **nenhum** |
 
-Itens: `min-h-control-md px-3 rounded-control text-sm`, ícone `size-4`, `gap-3`. Grupos separados por `gap-6`. Largura `lg:w-64`. Fundo `bg-surface` com `border-r border-line-subtle`.
+Itens: `min-h-control-md px-3 rounded-control text-sm`, ícone `size-4`, `gap-3`. Grupos separados por `gap-6`. Largura `lg:w-64`. Fundo `bg-surface`. A borda direita e o fundo até o rodapé vêm da coluna do AppShell (`app-shell.md`).
 
 ## Estados do item
 
@@ -174,7 +174,7 @@ export function Sidebar({
         "fixed inset-x-0 top-(--sticky-top) z-(--z-drawer) max-h-(--viewport-below-header) overflow-y-auto",
         "border-b border-line-floating shadow-overlay",
         // ≥ lg: coluna lateral fixa
-        "lg:sticky lg:z-auto lg:flex lg:shrink-0 lg:self-start lg:border-b-0 lg:border-r lg:border-line-subtle lg:shadow-none",
+        "lg:sticky lg:z-auto lg:flex lg:shrink-0 lg:self-start lg:border-b-0 lg:shadow-none",
         collapsed ? "lg:w-16" : "lg:w-64",
       )}
     >

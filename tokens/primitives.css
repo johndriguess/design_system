@@ -18,7 +18,8 @@
      --------------------------------------------------------------------------- */
   --neutral-0:   oklch(0.995 0.006 255);
   --neutral-50:  oklch(0.985 0.006 255);
-  --neutral-100: oklch(0.967 0.006 255);
+  --neutral-100: oklch(0.960 0.006 255); /* canvas: ΔL 0.035 abaixo do surface (camadas) */
+  --neutral-150: oklch(0.945 0.006 255); /* muted: visível sobre o canvas            */
   --neutral-200: oklch(0.925 0.006 255);
   --neutral-300: oklch(0.870 0.006 255);
   --neutral-400: oklch(0.710 0.006 255);

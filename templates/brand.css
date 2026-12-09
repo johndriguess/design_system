@@ -41,6 +41,9 @@
 
   /* --- Neutros: mesmo L da escala padrão, croma 0.004–0.012, matiz da marca.
   --neutral-0:   oklch(0.995 0.006 <H>);
+  --neutral-50:  oklch(0.985 0.006 <H>);
+  --neutral-100: oklch(0.960 0.006 <H>);
+  --neutral-150: oklch(0.945 0.006 <H>);
   ...
   --neutral-950: oklch(0.155 0.006 <H>);
   */

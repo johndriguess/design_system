@@ -6,43 +6,6 @@
    o Tailwind não a varre sozinho). */
 @source "./ds";
 
-/* Fundos em avaliação (Ajustes → Fundos). Num produto, o escolhido vai para
-   semantic.css (camadas) e primitives.css/brand.css (tom).
-   - layers: canvas desce de L 0.985 para 0.960 (ΔL para o surface: 0.01 → 0.035,
-     perto do agrupado da Apple). muted desce para 0.945 para não sumir no canvas.
-     O escuro já tem degraus de ~0.06 e não muda.
-   - tinted: layers + neutros com croma 0.012 no matiz da marca e canvas 0.016.
-   --eval-hue repete o matiz dos neutros de cada marca (255 padrão, 160 marca B). */
-[data-surfaces] { --eval-hue: 255; }
-[data-surfaces][data-brand="b"] { --eval-hue: 160; }
-
-[data-surfaces="layers"]:not([data-theme="dark"]) {
-  --bg-canvas: oklch(from var(--neutral-100) 0.960 c h);
-  --bg-muted:  oklch(from var(--neutral-100) 0.945 c h);
-}
-
-[data-surfaces="tinted"] {
-  --neutral-0:   oklch(0.995 0.012 var(--eval-hue));
-  --neutral-50:  oklch(0.985 0.012 var(--eval-hue));
-  --neutral-100: oklch(0.967 0.012 var(--eval-hue));
-  --neutral-200: oklch(0.925 0.012 var(--eval-hue));
-  --neutral-300: oklch(0.870 0.012 var(--eval-hue));
-  --neutral-400: oklch(0.710 0.012 var(--eval-hue));
-  --neutral-500: oklch(0.560 0.012 var(--eval-hue));
-  --neutral-600: oklch(0.450 0.012 var(--eval-hue));
-  --neutral-700: oklch(0.370 0.012 var(--eval-hue));
-  --neutral-800: oklch(0.280 0.012 var(--eval-hue));
-  --neutral-900: oklch(0.210 0.012 var(--eval-hue));
-  --neutral-950: oklch(0.155 0.012 var(--eval-hue));
-}
-[data-surfaces="tinted"]:not([data-theme="dark"]) {
-  --bg-canvas: oklch(0.960 0.016 var(--eval-hue));
-  --bg-muted:  oklch(0.945 0.012 var(--eval-hue));
-}
-[data-surfaces="tinted"][data-theme="dark"] {
-  --bg-canvas: oklch(0.155 0.016 var(--eval-hue));
-}
-
 /* Simulação da folha de estilo do usuário da NBR 5.1.7 (mesmos valores do
    bookmarklet de espaçamento de texto). !important porque o estilo do usuário
    vence o do autor. */

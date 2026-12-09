@@ -20,7 +20,8 @@
 
   --neutral-0:   oklch(0.995 0.008 160);
   --neutral-50:  oklch(0.985 0.008 160);
-  --neutral-100: oklch(0.967 0.008 160);
+  --neutral-100: oklch(0.960 0.008 160);
+  --neutral-150: oklch(0.945 0.008 160);
   --neutral-200: oklch(0.925 0.008 160);
   --neutral-300: oklch(0.870 0.008 160);
   --neutral-400: oklch(0.710 0.008 160);

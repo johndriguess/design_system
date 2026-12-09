@@ -5,9 +5,14 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 
 ## [Não lançado]
 
+### Mudado
+
+- **Fundo em camadas** (avaliado no Kitchen Sink): `--bg-canvas` no claro passa de `neutral-50` (L 0.985) para `neutral-100` (L 0.960), e a diferença entre página e card sobe de ΔL 0.01 para 0.035. `--neutral-100` passa de 0.967 para 0.960 e entra `--neutral-150` (0.945), agora usado por `--bg-muted`. O escuro não muda. **Marcas:** atualize `--neutral-100` e acrescente `--neutral-150` no `brand.css` (veja `templates/brand.css`).
+- **AppShell / Sidebar:** em telas ≥ `lg`, a coluna da Sidebar (fundo e borda) vai até o rodapé, em qualquer altura de página. A borda direita saiu da Sidebar e foi para a coluna do AppShell.
+- §3.1 e §6.2: página um degrau abaixo do card, card com borda sutil, nunca sombra nesse par.
+
 ### Adicionado
 
-- Kitchen Sink: Ajustes → Fundos, em avaliação. **Camadas:** `--bg-canvas` no claro passa de L 0.985 para 0.960 e `--bg-muted` para 0.945; a diferença entre página e card sobe de ΔL 0.01 para 0.035. **Camadas + tom de marca:** além disso, neutros com croma 0.012 no matiz da marca e canvas com 0.016 (claro e escuro). Nada muda nos tokens do DS. A auditoria cobre as duas variantes.
 - Kitchen Sink: tela de produto **Faturas** (Telas de produto → Faturas), para avaliar o DS com conteúdo real: listagem com resumo (a receber, atrasado, recebido, prazo médio), filtros, seleção em lote, tabela com 48 faturas e paginação; detalhe com itens, multa e juros, histórico, cliente e pagamento. Entra na auditoria (`/faturas` e `/faturas/1237`).
 
 ## [0.4.0] - 2026-12-01

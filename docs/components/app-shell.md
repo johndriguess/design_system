@@ -41,7 +41,7 @@ O AppShell mede a Topbar com `ResizeObserver` e grava a altura em `--sticky-top`
 
 ### Navegação responsiva (NBR 5.10.4)
 
-- **≥ `lg` (1024px):** a Sidebar fica sempre visível, sticky, com rolagem própria (`max-h-(--viewport-below-header)`).
+- **≥ `lg` (1024px):** a Sidebar fica sempre visível, sticky, com rolagem própria (`max-h-(--viewport-below-header)`). O AppShell a envolve numa **coluna** com `bg-surface` e `border-r` que vai até o rodapé, em qualquer altura de página: a navegação curta não deixa um degrau de canvas embaixo dela. Abaixo de `lg` a coluna é `display: contents` e não interfere no painel.
 - **< `lg`:** a Sidebar fica oculta e o botão **"Menu"** da Topbar a abre como painel **fixo logo abaixo do cabeçalho** (`top-(--sticky-top)`), com altura máxima e rolagem própria. Assim ela aparece em qualquer posição de rolagem da página. É um padrão de divulgação (`aria-expanded` + `aria-controls`), não um modal.
 - O painel fecha:
   - ao clicar num link;
@@ -203,7 +203,12 @@ export function AppShell({ productName, routeKey, topbar, sidebar, footer, child
           <div className="flex min-h-dvh flex-col bg-canvas pb-(--sticky-bottom)">
             <div ref={headerRef} className="sticky top-0 z-(--z-sticky)">{topbar}</div>
             <div className="flex flex-1 flex-col lg:flex-row">
-              {sidebar}
+              {/* ≥ lg: coluna da altura toda (fundo e borda); a Sidebar fica sticky dentro dela */}
+              {sidebar && (
+                <div className="contents lg:flex lg:shrink-0 lg:flex-col lg:border-r lg:border-line-subtle lg:bg-surface">
+                  {sidebar}
+                </div>
+              )}
               <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1">{children}</main>
             </div>
             {footer}

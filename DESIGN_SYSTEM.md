@@ -109,7 +109,7 @@ Use-os para desempatar decisões que este documento não cobre.
 
 | Papel | Token CSS | Utilitário | Uso |
 |---|---|---|---|
-| Fundo da página | `--bg-canvas` | `bg-canvas` | `<body>`, área atrás de cards |
+| Fundo da página | `--bg-canvas` | `bg-canvas` | `<body>`, área atrás de cards. Um degrau abaixo do surface (ΔL 0.035 no claro), para o card se destacar da página |
 | Superfície | `--bg-surface` | `bg-surface` | Cards, painéis, tabelas, inputs |
 | Elevado | `--bg-raised` | `bg-raised` | Menus, popovers, dialogs |
 | Apoio | `--bg-muted` | `bg-muted` | Hover de linha, blocos de código, trilhas |
@@ -333,7 +333,7 @@ A marca pode **diminuir** os raios (até 0), **nunca** aumentar. **NUNCA** use `
 
 ### 6.2 Bordas e separação
 
-- **Superfícies são planas.** Separe por borda `1px` (`border-line-subtle`) **ou** por diferença de fundo (`bg-canvas` vs `bg-surface`). Escolha um dos dois, nunca os dois junto com sombra.
+- **Superfícies são planas.** A página (`bg-canvas`) fica um degrau abaixo do card (`bg-surface`), e o card leva borda `1px` (`border-line-subtle`). **Nunca** acrescente sombra a esse par: sombra é só do que flutua (§6.3).
 - Agrupe informação dentro de um card com **espaçamento e divisórias** (`divide-y divide-line-subtle`), nunca com outro card.
 
 ### 6.3 Elevação (3 níveis)
