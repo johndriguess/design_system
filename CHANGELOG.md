@@ -3,9 +3,50 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · Versionamento: [SemVer](https://semver.org/lang/pt-BR/).
 Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatíveis. Elas sempre ficam listadas aqui.
 
+**Como migrar:** toda versão que pede ação no produto abre com essa seção, na ordem em que se faz:
+1. **Automático:** o que muda só ao trocar a tag (tokens e CSS do pacote).
+2. **`brand.css`:** o que ajustar nos primitivos da marca.
+3. **Componentes copiados:** as specs alteradas, com o que reaplicar na cópia do produto. Os componentes são copiados das specs, então nada aqui chega sozinho ao produto.
+4. **Conferir:** o que olhar na tela depois.
+
+Versões sem essa seção não pedem nada além de trocar a tag. Para ver a mudança exata nas specs: `git diff vA vB -- docs/components tokens templates` no repositório do DS.
+
 ## [Não lançado]
 
+## [0.5.1] - 2026-12-09
+
+### Adicionado
+
+- Seção **Como migrar** no topo das versões que pedem ação no produto, começando pela 0.5.0, e o formato descrito no início deste arquivo. Nada muda em tokens ou specs.
+
 ## [0.5.0] - 2026-12-09
+
+### Como migrar (de 0.4.x)
+
+1. **Automático:** troque a tag para `#v0.5.0` (ou posterior). `--bg-canvas` e `--bg-muted` novos chegam pelo `index.css`.
+2. **`brand.css`** (só se ele redefine a escala `--neutral-*`): troque `--neutral-100` e acrescente `--neutral-150`, com o croma e o matiz da sua marca:
+   ```css
+   --neutral-100: oklch(0.960 <croma> <matiz>);
+   --neutral-150: oklch(0.945 <croma> <matiz>);
+   ```
+   Sem isso nada quebra, mas o canvas fica em 0.967 em vez de 0.960 e o `bg-muted` usa o `--neutral-150` padrão do DS (matiz 255), não o da marca.
+3. **Componentes copiados** (`app-shell.md`, `sidebar.md`, `page-header.md`). Atualize **AppShell e Sidebar juntos**: só um dos dois dá borda dupla ou borda nenhuma.
+   - **AppShell:** envolva `{sidebar}` na coluna da altura toda:
+     ```tsx
+     {sidebar && (
+       <div className="contents lg:flex lg:shrink-0 lg:flex-col lg:border-r lg:border-line-subtle lg:bg-surface">
+         {sidebar}
+       </div>
+     )}
+     ```
+   - **Sidebar:** na raiz, remova `lg:border-r lg:border-line-subtle` (fica `lg:border-b-0 lg:shadow-none`).
+   - **PageHeader (opcional):** `data-page-header=""` na `div` raiz.
+4. **Conferir:**
+   - modo claro: página um pouco mais escura que os cards; cards com borda sutil e sem sombra;
+   - ≥ 1024px: coluna lateral com fundo e borda até o rodapé, também em páginas curtas, e uma borda só;
+   - < 1024px: o botão "Menu" abre a navegação como antes;
+   - modo escuro igual ao da 0.4;
+   - telas com fundo próprio que imitavam o canvas antigo (`neutral-50` direto no código) passam a destoar: troque por `bg-canvas`.
 
 ### Mudado
 
