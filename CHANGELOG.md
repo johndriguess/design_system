@@ -14,6 +14,9 @@ Enquanto a versão for `0.x`, versões menores podem conter mudanças incompatí
 ### Adicionado
 
 - Kitchen Sink: tela de produto **Faturas** (Telas de produto → Faturas), para avaliar o DS com conteúdo real: listagem com resumo (a receber, atrasado, recebido, prazo médio), filtros, seleção em lote, tabela com 48 faturas e paginação; detalhe com itens, multa e juros, histórico, cliente e pagamento. Entra na auditoria (`/faturas` e `/faturas/1237`).
+- Kitchen Sink: telas **Visão geral** (o que exige ação no topo, números com contexto, receita por mês, vencimentos da semana) e **Nova fatura** (formulário em seções, itens repetíveis, validação no envio com resumo de erros, resumo ao lado). Também na auditoria.
+- Kitchen Sink, em avaliação: **Fonte** (Sistema, Public Sans, IBM Plex Sans, Atkinson Hyperlegible Next; todas OFL e locais), **Espaçamento nos títulos** (0.06em ou 0) e **Cabeçalho em faixa** (PageHeader sobre `bg-surface` com borda inferior). A auditoria cobre três combinações.
+- `PageHeader`: atributo `data-page-header` na raiz, para estilos de produto (como a faixa) sem alterar o componente.
 
 ## [0.4.0] - 2026-12-01
 

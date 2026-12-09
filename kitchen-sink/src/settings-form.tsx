@@ -26,6 +26,26 @@ export function SettingsForm() {
           <option value="compact">Compacta</option>
         </Select>
       </FormField>
+      <FormField label="Fonte" hint="Em avaliação. Todas abertas (OFL) e servidas localmente.">
+        <Select placeholder={null} value={settings.font} onChange={(e) => update({ font: e.target.value as Settings["font"] })}>
+          <option value="system">Sistema (atual)</option>
+          <option value="public">Public Sans</option>
+          <option value="plex">IBM Plex Sans</option>
+          <option value="atkinson">Atkinson Hyperlegible Next</option>
+        </Select>
+      </FormField>
+      <FormField label="Espaçamento nos títulos" hint="Em avaliação. Títulos são text-2xl e maiores.">
+        <Select placeholder={null} value={settings.headingTracking} onChange={(e) => update({ headingTracking: e.target.value as Settings["headingTracking"] })}>
+          <option value="open">Aberto, 0.06em (atual)</option>
+          <option value="0">Zero</option>
+        </Select>
+      </FormField>
+      <Switch
+        label="Cabeçalho em faixa"
+        description="Em avaliação. Título da página sobre bg-surface, com borda inferior."
+        checked={settings.headerBand}
+        onChange={(e) => update({ headerBand: e.target.checked })}
+      />
       <Switch
         label="Espaçamento de texto do usuário"
         description="Entrelinha 1.5, parágrafo 2em, letras 0.12em, palavras 0.16em (NBR 5.1.7)."

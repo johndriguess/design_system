@@ -50,7 +50,7 @@ export function PageHeader({
   useDocumentTitle(title);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div data-page-header="" className="flex flex-col gap-4">
       {breadcrumb}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 flex-col gap-2">

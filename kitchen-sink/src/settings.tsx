@@ -1,4 +1,4 @@
-// Ajustes de teste: tema, marca, densidade e espaçamento de texto.
+// Ajustes de teste: tema, marca, densidade, tipografia (em avaliação) e espaçamento de texto.
 // Ficam como atributos no <html> (como num produto) e na URL (?theme=dark&brand=b…),
 // para que a auditoria automática abra cada combinação direto.
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
@@ -9,6 +9,11 @@ export interface Settings {
   density: "comfortable" | "compact";
   /** Simula a folha de estilo do usuário da NBR 5.1.7 (entrelinha, parágrafo, letras, palavras). */
   textSpacing: boolean;
+  /** Em avaliação: fonte do corpo e espaçamento de letras nos títulos. */
+  font: "system" | "public" | "plex" | "atkinson";
+  headingTracking: "open" | "0";
+  /** Em avaliação: cabeçalho da página numa faixa bg-surface. */
+  headerBand: boolean;
 }
 
 const params = new URLSearchParams(location.search);
@@ -21,6 +26,9 @@ function initial(): Settings {
     brand: params.get("brand") === "b" ? "b" : "padrao",
     density: params.get("density") === "compact" ? "compact" : "comfortable",
     textSpacing: params.get("spacing") === "1",
+    font: (["public", "plex", "atkinson"] as const).find((v) => v === params.get("font")) ?? "system",
+    headingTracking: params.get("htrack") === "0" ? "0" : "open",
+    headerBand: params.get("band") === "1",
   };
 }
 
@@ -36,6 +44,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     html.dataset.density = settings.density;
     if (settings.textSpacing) html.dataset.textSpacing = "on";
     else delete html.dataset.textSpacing;
+    if (settings.font !== "system") html.dataset.font = settings.font;
+    else delete html.dataset.font;
+    if (settings.headingTracking === "0") html.dataset.headingTracking = "0";
+    else delete html.dataset.headingTracking;
+    if (settings.headerBand) html.dataset.headerBand = "on";
+    else delete html.dataset.headerBand;
     try { localStorage.setItem("theme", settings.theme); } catch { /* armazenamento indisponível */ }
 
     const url = new URL(location.href);
@@ -45,6 +59,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     set("brand", settings.brand, "padrao");
     set("density", settings.density, "comfortable");
     set("spacing", settings.textSpacing ? "1" : "0", "0");
+    set("font", settings.font, "system");
+    set("htrack", settings.headingTracking, "open");
+    set("band", settings.headerBand ? "1" : "0", "0");
     history.replaceState(null, "", url);
   }, [settings]);
 

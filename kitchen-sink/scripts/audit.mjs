@@ -16,7 +16,7 @@ mkdirSync(OUT, { recursive: true });
 const shot = (name) => fileURLToPath(new URL(name, OUT));
 
 // Mantenha em sincronia com `routes` em src/app.tsx.
-const ROUTES = ["/", "/acoes", "/formularios", "/feedback", "/sobreposicoes", "/navegacao", "/dados", "/auditoria", "/faturas", "/faturas/1237"];
+const ROUTES = ["/", "/acoes", "/formularios", "/feedback", "/sobreposicoes", "/navegacao", "/dados", "/auditoria", "/inicio", "/faturas", "/faturas/1237", "/faturas/nova"];
 const slug = (r) => (r === "/" ? "tokens" : r.slice(1).replaceAll("/", "-"));
 
 const problems = [];
@@ -116,13 +116,18 @@ const combos = [
   { width: 1280, theme: "dark", brand: "b" },
   { width: 320, theme: "light", brand: "padrao" },
   { width: 320, theme: "dark", brand: "b" },
+  // tipografia em avaliação
+  { width: 1280, theme: "light", brand: "padrao", extra: { font: "public", htrack: "0", band: "1" } },
+  { width: 1280, theme: "dark", brand: "padrao", extra: { font: "plex" } },
+  { width: 320, theme: "light", brand: "b", extra: { font: "atkinson", htrack: "0", band: "1" } },
 ];
 for (const c of combos) {
-  console.log(`\n▶ ${c.width}px, tema ${c.theme}, marca ${c.brand}`);
+  const tag = c.extra ? "-" + Object.entries(c.extra).map(([k, v]) => `${k}-${v}`).join("-") : "";
+  console.log(`\n▶ ${c.width}px, tema ${c.theme}, marca ${c.brand}${tag}`);
   const page = await newPage({ viewport: { width: c.width, height: 900 } });
   for (const route of ROUTES) {
-    const where = `${slug(route)} ${c.width} ${c.theme} ${c.brand}`;
-    await open(page, route, { theme: c.theme, brand: c.brand });
+    const where = `${slug(route)} ${c.width} ${c.theme} ${c.brand}${tag}`;
+    await open(page, route, { theme: c.theme, brand: c.brand, ...c.extra });
     await checkPage(page, where);
     if (route === "/auditoria") {
       await page.waitForFunction(() => window.__contrast?.length > 0);
@@ -131,7 +136,7 @@ for (const c of combos) {
       if (bad.length) bad.forEach((r) => fail(where, `contraste ${r.fg} sobre ${r.bg}: ${r.ratio}:1 < ${r.min}:1`));
       else ok(`contraste: ${contrast.length} pares passam`);
     }
-    await page.screenshot({ path: shot(`${slug(route)}-${c.width}-${c.theme}-${c.brand}.png`), fullPage: true });
+    await page.screenshot({ path: shot(`${slug(route)}-${c.width}-${c.theme}-${c.brand}${tag}.png`), fullPage: true });
   }
   await page.context().close();
 }

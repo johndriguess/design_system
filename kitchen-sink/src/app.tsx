@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import {
   BarChart3, Bell, CircleHelp, ClipboardCheck, FormInput, Layers, MousePointerClick, Navigation, Palette, Search, SlidersHorizontal,
-  ReceiptText, Table2,
+  LayoutDashboard, ReceiptText, Table2,
 } from "lucide-react";
 import { AppFooter, AppShell, PageContainer } from "./ds/app-shell";
 import { Topbar } from "./ds/topbar";
@@ -23,6 +23,7 @@ import { NavigationPage } from "./pages/navigation";
 import { DataPage } from "./pages/data";
 import { AuditPage } from "./pages/audit";
 import { InvoicesPage } from "./pages/invoices";
+import { OverviewPage } from "./pages/overview";
 
 export const routes: { path: string; label: string; icon: ReactNode; page: () => ReactNode }[] = [
   { path: "/", label: "Tokens", icon: <Palette />, page: TokensPage },
@@ -33,6 +34,7 @@ export const routes: { path: string; label: string; icon: ReactNode; page: () =>
   { path: "/navegacao", label: "Navegação", icon: <Navigation />, page: NavigationPage },
   { path: "/dados", label: "Dados", icon: <BarChart3 />, page: DataPage },
   { path: "/auditoria", label: "Auditoria", icon: <ClipboardCheck />, page: AuditPage },
+  { path: "/inicio", label: "Visão geral", icon: <LayoutDashboard />, page: OverviewPage },
   { path: "/faturas", label: "Faturas", icon: <ReceiptText />, page: InvoicesPage },
 ];
 
@@ -108,7 +110,7 @@ export function App() {
   // "Navegação e dados" tem subitens: exercita o submenu e o modo recolhido da Sidebar
   const groups: NavGroup[] = [
     { label: "Fundamentos", items: [item("/"), item("/auditoria")] },
-    { label: "Telas de produto", items: [item("/faturas")] },
+    { label: "Telas de produto", items: [item("/inicio"), item("/faturas")] },
     {
       label: "Componentes",
       items: [

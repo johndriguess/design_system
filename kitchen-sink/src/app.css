@@ -6,6 +6,37 @@
    o Tailwind não a varre sozinho). */
 @source "./ds";
 
+/* Tipografia em avaliação (Ajustes → Fonte e Espaçamento nos títulos). Num
+   produto, a escolhida vai para o brand.css (--font-family-sans/-display). A
+   marca B mantém a serifada nos títulos: só a fonte do corpo muda. */
+[data-font="public"]   { --font-family-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif; }
+[data-font="plex"]     { --font-family-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif; }
+[data-font="atkinson"] { --font-family-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif; }
+[data-heading-tracking="0"] { --tracking-heading: 0em; }
+
+/* Cabeçalho da página em faixa, em avaliação (Ajustes → Cabeçalho). Faixa
+   bg-surface + borda inferior de ponta a ponta da área de conteúdo, sem mexer
+   no PageContainer: o fundo é um ::before largo, cortado pelo <main>. */
+[data-header-band="on"] #conteudo { overflow-x: clip; }
+[data-header-band="on"] [data-page-header] {
+  position: relative;
+  isolation: isolate;
+  margin-top: -1.5rem;
+  padding-block: 1.5rem;
+}
+[data-header-band="on"] [data-page-header]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: -100vmax;
+  z-index: -1;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+@media (width >= 64rem) {
+  [data-header-band="on"] [data-page-header] { margin-top: -2rem; padding-block: 2rem; }
+}
+
 /* Simulação da folha de estilo do usuário da NBR 5.1.7 (mesmos valores do
    bookmarklet de espaçamento de texto). !important porque o estilo do usuário
    vence o do autor. */
