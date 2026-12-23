@@ -1,0 +1,21 @@
+name: design_system
+description: Design system para apps Flutter, com marca por produto e acessibilidade conforme a ABNT NBR 17060:2022.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+# Só o SDK. O pacote não impõe rota, estado, ícones nem versão de intl ao app.
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

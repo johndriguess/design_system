@@ -1,0 +1,7 @@
+.dart_tool/
+build/
+.flutter-plugins-dependencies
+*.iml
+.idea/
+# Pacote: quem fixa versões é o app.
+/pubspec.lock

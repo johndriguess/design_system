@@ -8,6 +8,7 @@ Design system genérico para os produtos web (TypeScript + React + Tailwind CSS 
 | [`docs/NBR17225_CONFORMIDADE.md`](docs/NBR17225_CONFORMIDADE.md) | Os 146 itens da norma e onde cada um é atendido |
 | [`tokens/`](tokens) | Primitivos, semânticos, ponte Tailwind 4 e base global |
 | [`templates/`](templates) | `BRAND.md` + `brand.css` que cada produto copia e preenche |
+| [`flutter/`](flutter) | O pacote para apps Flutter, com regras próprias da **ABNT NBR 17060:2022**. Versões e tags separadas (`flutter-vX.Y.Z`) |
 
 ## Uso num produto
 
