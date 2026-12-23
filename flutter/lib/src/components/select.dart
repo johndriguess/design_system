@@ -54,7 +54,12 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
     final ds = DsTheme.of(context);
     final duration = DsMotion.of(context, DsMotion.slow);
     // O registro separa "escolheu nenhuma" de "fechou sem escolher".
+    final navigator = Navigator.of(context);
     final route = ModalBottomSheetRoute<({T? value})>(
+      capturedThemes: InheritedTheme.capture(
+        from: context,
+        to: navigator.context,
+      ),
       isScrollControlled: true,
       useSafeArea: true,
       elevation: 0,
@@ -83,7 +88,7 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
         selected: value,
       ),
     );
-    final result = await Navigator.of(context).push(route);
+    final result = await navigator.push(route);
     if (!mounted) return;
     if (result != null && result.value != value) {
       didChange(result.value);
@@ -118,7 +123,6 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
           enabled: widget.enabled,
           label: accessibleName,
           value: selected ?? 'Nada selecionado',
-          hint: widget.help,
           child: DsPressable(
             onPressed: widget.enabled ? _open : null,
             focusNode: errorFocusNode,
@@ -219,7 +223,11 @@ class _SelectSheet<T> extends StatelessWidget {
         Divider(color: ds.colors.borderSubtle),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(DsSpace.s2),
+            // O sheet só protege o topo: sem isto a última opção fica sob a
+            // barra do sistema.
+            padding:
+                const EdgeInsets.all(DsSpace.s2) +
+                EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -260,7 +268,7 @@ class _SheetOption extends StatelessWidget {
       container: true,
       button: true,
       selected: selected,
-      label: [label, ?description].join('. '),
+      label: dsSentences([label, description]),
       child: DsPressable(
         onPressed: onPressed,
         builder: (context, state) => ExcludeSemantics(

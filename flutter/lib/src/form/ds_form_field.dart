@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -79,14 +80,17 @@ abstract class DsFormFieldState<T> extends FormFieldState<T> {
   @override
   bool get hasError => errorText != null;
 
-  /// Nome lido: rótulo, obrigatório e erro. Android e iOS não recebem os
-  /// estados "obrigatório" e "inválido" do Flutter, por isso vão no texto.
-  String get accessibleName => [
+  /// Texto lido pelo leitor de tela, num nó só: rótulo, obrigatório, erro e
+  /// ajuda. Android e iOS não recebem do Flutter os estados "obrigatório" e
+  /// "inválido", por isso vão no texto. A ajuda não vai em `hint` porque a
+  /// pessoa pode desligar as dicas no VoiceOver.
+  String get accessibleName => dsSentences([
     widget.requiredMessage == null
         ? widget.label
         : '${widget.label} (obrigatório)',
     if (hasError) 'Erro: $errorText',
-  ].join('. ');
+    widget.help,
+  ]);
 
   /// Nó de teclado que recebe o foco quando há erro.
   FocusNode get errorFocusNode;
@@ -155,39 +159,43 @@ abstract class DsChoiceFieldState<T> extends DsFormFieldState<T> {
   @override
   void didUpdateWidget(DsFormField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialValue != oldWidget.initialValue) {
+    // Compara por conteúdo: um literal novo com os mesmos itens não pode apagar
+    // o que a pessoa marcou.
+    final (now, before) = (widget.initialValue, oldWidget.initialValue);
+    final same = now is Set<Object?> && before is Set<Object?>
+        ? setEquals(now, before)
+        : now == before;
+    if (!same) {
       setValue(widget.initialValue);
     }
   }
 }
 
+/// Junta frases com ponto, sem repetir o que já existe no fim de cada uma.
+String dsSentences(List<String?> parts) => [
+  for (final p in parts)
+    if (p != null) p.endsWith('.') ? p.substring(0, p.length - 1) : p,
+].join('. ');
+
 /// Rótulo, ajuda e erro acima do controle, nesta ordem (5.1.1.11).
 ///
-/// Rótulo e erro ficam fora da leitura: já estão no nome do controle.
+/// Fica fora da leitura: tudo já está no nome do controle ou da legenda.
 class DsFieldHeader extends StatelessWidget {
-  const DsFieldHeader({
-    super.key,
-    required this.field,
-    this.onTapLabel,
-    this.excludeHelp = false,
-  });
+  const DsFieldHeader({super.key, required this.field, this.onTapLabel});
 
   final DsFormFieldState<Object?> field;
   final VoidCallback? onTapLabel;
-
-  /// Nos grupos, a ajuda é lida junto com a legenda.
-  final bool excludeHelp;
 
   @override
   Widget build(BuildContext context) {
     final ds = DsTheme.of(context);
     final w = field.widget;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: DsSpace.s1,
-      children: [
-        ExcludeSemantics(
-          child: GestureDetector(
+    return ExcludeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: DsSpace.s1,
+        children: [
+          GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTapLabel,
             child: DsLabelText(
@@ -196,21 +204,14 @@ class DsFieldHeader extends StatelessWidget {
               style: ds.text.base.medium,
             ),
           ),
-        ),
-        if (w.help != null)
-          Semantics(
-            container: true,
-            child: ExcludeSemantics(
-              excluding: excludeHelp,
-              child: Text(
-                w.help!,
-                style: ds.text.sm.copyWith(color: ds.colors.textSecondary),
-              ),
+          if (w.help != null)
+            Text(
+              w.help!,
+              style: ds.text.sm.copyWith(color: ds.colors.textSecondary),
             ),
-          ),
-        if (field.hasError)
-          ExcludeSemantics(child: DsErrorText(field.errorText!)),
-      ],
+          if (field.hasError) DsErrorText(field.errorText!),
+        ],
+      ),
     );
   }
 }

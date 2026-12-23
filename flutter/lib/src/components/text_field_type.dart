@@ -7,7 +7,8 @@ class DsTextFieldType {
     required this.keyboardType,
     this.autofillHints = const [],
     this.capitalization = TextCapitalization.none,
-    this.suggestions = false,
+    this.autocorrect = false,
+    this.suggestions = true,
     this.obscure = false,
     this.multiline = false,
     this.action = TextInputAction.next,
@@ -18,7 +19,11 @@ class DsTextFieldType {
   final List<String> autofillHints;
   final TextCapitalization capitalization;
 
-  /// Correção e sugestões do teclado. Só em texto corrido.
+  /// Correção automática. Só em texto corrido.
+  final bool autocorrect;
+
+  /// Sugestões do teclado. Desligar troca, no Android, o teclado do tipo pelo
+  /// de senha visível: só em senha e códigos com letras.
   final bool suggestions;
 
   /// Esconde o valor e oferece "Mostrar senha".
@@ -33,12 +38,12 @@ class DsTextFieldType {
   static const text = DsTextFieldType(
     keyboardType: TextInputType.text,
     capitalization: TextCapitalization.sentences,
-    suggestions: true,
+    autocorrect: true,
   );
   static const multilineText = DsTextFieldType(
     keyboardType: TextInputType.multiline,
     capitalization: TextCapitalization.sentences,
-    suggestions: true,
+    autocorrect: true,
     multiline: true,
     action: TextInputAction.newline,
   );
@@ -74,6 +79,7 @@ class DsTextFieldType {
   static const cnpj = DsTextFieldType(
     keyboardType: TextInputType.text,
     capitalization: TextCapitalization.characters,
+    suggestions: false,
     format: formatCnpj,
   );
 
@@ -82,13 +88,18 @@ class DsTextFieldType {
     keyboardType: TextInputType.numberWithOptions(decimal: true),
   );
   static const integer = DsTextFieldType(keyboardType: TextInputType.number);
+
+  /// `TextInputType.visiblePassword` não serve: no Android, vira senha visível
+  /// mesmo com o texto oculto.
   static const password = DsTextFieldType(
-    keyboardType: TextInputType.visiblePassword,
+    keyboardType: TextInputType.text,
+    suggestions: false,
     autofillHints: [AutofillHints.password],
     obscure: true,
   );
   static const newPassword = DsTextFieldType(
-    keyboardType: TextInputType.visiblePassword,
+    keyboardType: TextInputType.text,
+    suggestions: false,
     autofillHints: [AutofillHints.newPassword],
     obscure: true,
   );

@@ -86,7 +86,7 @@ _form.currentState!.showErrors({
 
 ## Acessibilidade
 
-- Android e iOS não recebem do Flutter os estados "obrigatório" e "inválido". Por isso os dois entram no nome lido: "CPF (obrigatório). Erro: Informe o CPF".
+- Android e iOS não recebem do Flutter os estados "obrigatório" e "inválido". Por isso os dois entram no nome lido, com a ajuda no fim: "CPF (obrigatório). Erro: Informe o CPF. Com ou sem pontuação". É um nó só, sem repetição.
 - O erro não é anunciado além do foco. **NUNCA** chame `Form.validate()` do Flutter junto: ele anuncia por conta própria e o leitor fala duas vezes.
 - O envio é sempre por botão. Nada envia nem navega ao preencher (5.1.2.10).
 

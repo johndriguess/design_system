@@ -20,13 +20,13 @@ Regras comuns a todo campo em [`form.md`](form.md).
 | `cnpj` | texto, maiúsculas (pode ter letras) | — | `12.ABC.345/01DE-35` |
 | `money` | decimal | — | — |
 | `integer` | numérico | — | — |
-| `password` / `newPassword` | senha | senha atual / nova | — |
+| `password` / `newPassword` | texto, oculto | senha atual / nova | — |
 | `oneTimeCode` | numérico | código por SMS | — |
 | `search` | texto, tecla buscar | — | — |
 
 Outro dado: crie um `DsTextFieldType(...)` no app.
 
-- A formatação acontece **ao sair**, nunca durante a digitação. Valor incompleto fica como está.
+- A formatação acontece **ao sair** ou no envio, nunca durante a digitação. Valor incompleto fica como está.
 - Aceite com e sem pontuação. **NUNCA** bloqueie colar.
 - `DsTextFieldType` formata, **não valida**: dígito do CPF é regra do app.
 - Código por SMS: um campo só, **NUNCA** seis caixas.
@@ -47,7 +47,7 @@ Não existe texto de exemplo dentro do campo: ele some ao digitar. Use `help`.
 
 | Estado | Visual | Leitor de tela |
 |---|---|---|
-| Padrão | Borda `borderControl` | Nome, valor, "campo de texto", ajuda |
+| Padrão | Borda `borderControl` | Nome, ajuda, valor e "campo de texto" |
 | Foco | Anel de 2px | — |
 | Erro | Borda de 2px `statusDanger`, ícone e mensagem | "Erro: …" no nome |
 | Só leitura | Fundo `bgMuted` | Lido e copiável |
@@ -59,4 +59,5 @@ Senha tem o botão "Mostrar senha" ao lado, com rótulo fixo e estado ligado ou 
 - [x] Um nó só, com nome, ajuda e valor
 - [x] Digitar não muda o erro; sair do campo, sim; nada digitado se perde
 - [x] Colar funciona
+- [x] Teclado e preenchimento automático de cada tipo
 - [ ] Gerenciador de senhas e código por SMS em aparelho real (manual)

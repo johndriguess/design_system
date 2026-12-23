@@ -49,7 +49,7 @@ class DsSwitch extends StatelessWidget {
           container: true,
           toggled: value,
           enabled: onChanged != null && !saving,
-          label: [label, ?description, if (saving) 'Salvando'].join('. '),
+          label: dsSentences([label, description, if (saving) 'Salvando']),
           child: DsPressable(
             onPressed: onChanged == null ? null : () => onChanged!(!value),
             busy: saving,

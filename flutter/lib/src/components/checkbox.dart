@@ -141,8 +141,8 @@ class DsGroupLegend extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     key: field.semanticsKey,
     container: true,
-    label: [field.accessibleName, ?field.widget.help].join('. '),
-    child: DsFieldHeader(field: field, excludeHelp: true),
+    label: field.accessibleName,
+    child: DsFieldHeader(field: field),
   );
 }
 
@@ -175,7 +175,7 @@ class _CheckRow extends StatelessWidget {
     container: true,
     checked: checked,
     enabled: onPressed != null,
-    label: [name, ?description].join('. '),
+    label: dsSentences([name, description]),
     child: DsPressable(
       onPressed: onPressed,
       focusNode: focusNode,

@@ -94,6 +94,10 @@ class _DsTextFieldState extends DsFormFieldState<String> {
   bool _obscured = true;
   Timer? _counterTimer;
   String? _spokenCounter;
+  bool _spokenNearLimit = false;
+
+  /// `widget.initialValue` acompanha o controller a cada rebuild.
+  late String _initialText;
 
   @override
   DsTextField get widget => super.widget as DsTextField;
@@ -109,7 +113,8 @@ class _DsTextFieldState extends DsFormFieldState<String> {
   @override
   void initState() {
     super.initState();
-    if (widget.controller == null) _controller.text = widget.initialValue ?? '';
+    _initialText = widget.initialValue ?? '';
+    if (widget.controller == null) _controller.text = _initialText;
     _controller.addListener(_onControllerChange);
     _focus.addListener(_onFocusChange);
     _spokenCounter = _counterText;
@@ -130,6 +135,7 @@ class _DsTextFieldState extends DsFormFieldState<String> {
         _ownController = TextEditingController(text: value);
       }
       _controller.addListener(_onControllerChange);
+      _initialText = _controller.text;
       setValue(_controller.text);
     }
     if (widget.focusNode != oldWidget.focusNode) {
@@ -163,23 +169,33 @@ class _DsTextFieldState extends DsFormFieldState<String> {
   void _onFocusChange() {
     final has = _focus.hasFocus;
     if (_hadFocus && !has && _edited) {
-      final format = widget.type.format;
-      if (format != null) {
-        final formatted = format(_controller.text);
-        if (formatted != _controller.text) _controller.text = formatted;
-      }
-      _edited = false;
       validate();
     }
     _hadFocus = has;
     setState(() {});
   }
 
+  /// Formata antes de validar. Vale também no envio com o campo ainda focado,
+  /// para o app receber sempre o mesmo formato.
+  @override
+  bool validate() {
+    final format = widget.type.format;
+    if (format != null) {
+      final formatted = format(_controller.text);
+      if (formatted != _controller.text) _controller.text = formatted;
+    }
+    _edited = false;
+    return super.validate();
+  }
+
   @override
   void reset() {
     super.reset();
-    _controller.text = widget.initialValue ?? '';
+    setValue(_initialText);
+    _controller.text = _initialText;
     _edited = false;
+    _counterTimer?.cancel();
+    _updateSpokenCounter();
   }
 
   String? get _counterText {
@@ -196,8 +212,16 @@ class _DsTextFieldState extends DsFormFieldState<String> {
   void _scheduleCounter() {
     _counterTimer?.cancel();
     _counterTimer = Timer(const Duration(seconds: 1), () {
-      if (mounted) setState(() => _spokenCounter = _counterText);
+      if (mounted) setState(_updateSpokenCounter);
     });
+  }
+
+  /// Texto e região viva mudam juntos: o iOS anuncia quando a região surge.
+  void _updateSpokenCounter() {
+    final limit = widget.characterLimit;
+    _spokenCounter = _counterText;
+    _spokenNearLimit =
+        limit != null && (value ?? '').characters.length >= limit - 20;
   }
 
   /// Altura do rótulo e do erro, reservada ao rolar com o teclado aberto.
@@ -217,8 +241,6 @@ class _DsTextFieldState extends DsFormFieldState<String> {
     final c = ds.colors;
     final limit = widget.characterLimit;
     final over = limit != null && (value ?? '').characters.length > limit;
-    final nearLimit =
-        limit != null && (value ?? '').characters.length >= limit - 20;
 
     final border = OutlineInputBorder(
       borderRadius: ds.radiusControl,
@@ -250,12 +272,11 @@ class _DsTextFieldState extends DsFormFieldState<String> {
     final input = DsFocusRing(
       visible: _focus.hasFocus,
       radius: ds.brand.radiusControl,
-      // Um nó só: nome, ajuda, valor e estado.
+      // Um nó só: nome, erro, ajuda, valor e estado.
       child: MergeSemantics(
         key: semanticsKey,
         child: Semantics(
           label: accessibleName,
-          hint: widget.help,
           child: TextField(
             controller: _controller,
             focusNode: _focus,
@@ -264,7 +285,7 @@ class _DsTextFieldState extends DsFormFieldState<String> {
             obscureText: type.obscure && _obscured,
             keyboardType: type.keyboardType,
             textCapitalization: type.capitalization,
-            autocorrect: type.suggestions,
+            autocorrect: type.autocorrect,
             enableSuggestions: type.suggestions,
             textInputAction: widget.textInputAction ?? type.action,
             // Sem dica, o sistema não tenta adivinhar o dado.
@@ -336,7 +357,7 @@ class _DsTextFieldState extends DsFormFieldState<String> {
             Semantics(
               container: true,
               // Só é anunciado perto do fim, e com a digitação parada.
-              liveRegion: nearLimit,
+              liveRegion: _spokenNearLimit,
               label: _spokenCounter,
               child: ExcludeSemantics(
                 child: Text(

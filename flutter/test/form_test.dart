@@ -279,16 +279,15 @@ void main() {
       expect(
         data(t, find.byType(TextField).at(1)),
         isSemantics(
-          label: 'CPF (obrigatório)',
-          hint: 'Com ou sem pontuação',
+          label: 'CPF (obrigatório). Com ou sem pontuação',
           value: '123.456.789-09',
           isTextField: true,
           hasTapAction: true,
         ),
       );
-      // Rótulo visível não é lido de novo; a ajuda continua alcançável.
-      expect(find.bySemanticsLabel('CPF (obrigatório)'), findsOne);
-      expect(find.bySemanticsLabel('Com ou sem pontuação'), findsOne);
+      // Rótulo e ajuda visíveis não são lidos de novo.
+      expect(find.bySemanticsLabel(RegExp('CPF')), findsOne);
+      expect(find.bySemanticsLabel(RegExp('sem pontuação')), findsOne);
       handle.dispose();
     });
 
@@ -462,6 +461,145 @@ void main() {
       handle.dispose();
     });
 
+    test('teclado e preenchimento automático por tipo', () {
+      const t = DsTextFieldType.text;
+      expect(t.autocorrect, isTrue);
+      for (final (type, keyboard, hints) in [
+        (DsTextFieldType.personName, TextInputType.name, [AutofillHints.name]),
+        (
+          DsTextFieldType.email,
+          TextInputType.emailAddress,
+          [AutofillHints.email],
+        ),
+        (
+          DsTextFieldType.phone,
+          TextInputType.phone,
+          [AutofillHints.telephoneNumber],
+        ),
+        (DsTextFieldType.cep, TextInputType.number, [AutofillHints.postalCode]),
+        (DsTextFieldType.cpf, TextInputType.number, <String>[]),
+        (DsTextFieldType.cnpj, TextInputType.text, <String>[]),
+        (DsTextFieldType.integer, TextInputType.number, <String>[]),
+        (
+          DsTextFieldType.password,
+          TextInputType.text,
+          [AutofillHints.password],
+        ),
+        (
+          DsTextFieldType.newPassword,
+          TextInputType.text,
+          [AutofillHints.newPassword],
+        ),
+        (
+          DsTextFieldType.oneTimeCode,
+          TextInputType.number,
+          [AutofillHints.oneTimeCode],
+        ),
+      ]) {
+        expect(type.keyboardType, keyboard);
+        expect(type.autofillHints, hints);
+        expect(type.autocorrect, isFalse);
+      }
+      // Sem sugestões, o Android trocaria estes teclados pelo de senha.
+      expect(DsTextFieldType.email.suggestions, isTrue);
+      expect(DsTextFieldType.personName.suggestions, isTrue);
+      expect(DsTextFieldType.password.suggestions, isFalse);
+    });
+
+    testWidgets('o teclado pedido ao sistema é o do tipo', (t) async {
+      await t.pumpWidget(
+        app(DsTextField(label: 'E-mail', type: DsTextFieldType.email)),
+      );
+      await t.showKeyboard(find.byType(TextField));
+      final args = t.testTextInput.setClientArgs!;
+      expect((args['inputType'] as Map)['name'], 'TextInputType.emailAddress');
+      expect(args['enableSuggestions'], isTrue);
+      expect(args['autocorrect'], isFalse);
+      expect((args['autofill'] as Map)['hints'], [AutofillHints.email]);
+    });
+
+    testWidgets('enviar com o campo focado: formata e guarda formatado', (
+      t,
+    ) async {
+      final key = GlobalKey<DsFormState>();
+      String? saved;
+      await t.pumpWidget(
+        app(
+          DsForm(
+            key: key,
+            children: [
+              DsTextField(
+                label: 'CPF',
+                type: DsTextFieldType.cpf,
+                onSaved: (v) => saved = v,
+              ),
+            ],
+          ),
+        ),
+      );
+      await t.enterText(find.byType(TextField), '12345678909');
+      expect(key.currentState!.submit(), isTrue);
+      expect(saved, '123.456.789-09');
+    });
+
+    testWidgets('erro do servidor em dois campos não some ao mudar o foco', (
+      t,
+    ) async {
+      final key = GlobalKey<DsFormState>();
+      await t.pumpWidget(
+        app(
+          DsForm(
+            key: key,
+            children: [
+              DsTextField(
+                label: 'E-mail',
+                name: 'email',
+                type: DsTextFieldType.email,
+              ),
+              DsTextField(label: 'CPF', name: 'cpf', type: DsTextFieldType.cpf),
+            ],
+          ),
+        ),
+      );
+      await t.enterText(find.byType(TextField).last, '12345678909');
+      expect(key.currentState!.submit(), isTrue);
+      key.currentState!.showErrors({
+        'email': 'Este e-mail já tem cadastro',
+        'cpf': 'Este CPF já tem cadastro',
+      });
+      await t.pumpAndSettle();
+      final first = t.widget<TextField>(find.byType(TextField).first);
+      expect(first.focusNode!.hasFocus, isTrue);
+      expect(find.text('Este e-mail já tem cadastro'), findsOne);
+      expect(find.text('Este CPF já tem cadastro'), findsOne);
+    });
+
+    testWidgets('reset volta ao texto inicial mesmo após rebuild', (t) async {
+      final c = TextEditingController(text: 'Ana');
+      addTearDown(c.dispose);
+      final key = GlobalKey<DsFormState>();
+      Widget build() => app(
+        DsForm(
+          key: key,
+          children: [
+            DsTextField(
+              label: 'Nome',
+              type: DsTextFieldType.personName,
+              controller: c,
+              characterLimit: 40,
+            ),
+          ],
+        ),
+      );
+      await t.pumpWidget(build());
+      await t.enterText(find.byType(TextField), 'Ana Beatriz');
+      await t.pumpWidget(build());
+      key.currentState!.reset();
+      await t.pump();
+      expect(c.text, 'Ana');
+      expect(find.bySemanticsLabel('3 de 40 caracteres'), findsOne);
+    });
+
     testWidgets('controller externo, troca de controller e reset', (t) async {
       final a = TextEditingController(text: 'Ana');
       final b = TextEditingController(text: 'Bruno');
@@ -577,6 +715,35 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('rebuild com o mesmo valor inicial não apaga escolhas', (
+      t,
+    ) async {
+      final key = GlobalKey<DsFormState>();
+      Set<String>? saved;
+      Widget build() => app(
+        DsForm(
+          key: key,
+          children: [
+            DsCheckboxGroup(
+              label: 'Avisos',
+              // ignore: prefer_const_literals_to_create_immutables
+              initialValue: {'antes'},
+              options: const [
+                DsOption('antes', 'Antes'),
+                DsOption('dia', 'No dia'),
+              ],
+              onSaved: (v) => saved = v,
+            ),
+          ],
+        ),
+      );
+      await t.pumpWidget(build());
+      await t.tap(find.text('No dia', findRichText: true));
+      await t.pumpWidget(build());
+      key.currentState!.submit();
+      expect(saved, {'antes', 'dia'});
+    });
+
     testWidgets('grupo de checkbox acumula escolhas', (t) async {
       Set<int>? chosen;
       await t.pumpWidget(
@@ -643,6 +810,28 @@ void main() {
       final focus = events.where((e) => e['type'] == 'focus').single;
       expect(focus['nodeId'], t.getSemantics(button).id);
       handle.dispose();
+    });
+
+    testWidgets('última opção fica acima da barra do sistema', (t) async {
+      setScreen(t, size: const Size(320, 400));
+      t.view.padding = const FakeViewPadding(bottom: 48);
+      t.view.viewPadding = const FakeViewPadding(bottom: 48);
+      await t.pumpWidget(
+        app(
+          DsSelect(
+            label: 'Parcelas',
+            options: [for (var i = 1; i <= 12; i++) DsOption(i, '$i vezes')],
+          ),
+        ),
+      );
+      await t.tap(find.text('Selecione'));
+      await t.pumpAndSettle();
+      await t.drag(find.text('3 vezes'), const Offset(0, -2000));
+      await t.pumpAndSettle();
+      expect(
+        t.getRect(find.text('12 vezes')).bottom,
+        lessThanOrEqualTo(400 - 48),
+      );
     });
 
     testWidgets('opcional permite limpar; fechar não muda nada', (t) async {
