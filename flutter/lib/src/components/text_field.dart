@@ -37,6 +37,7 @@ class DsTextField extends DsFormField<String> {
     this.focusNode,
     this.prefix,
     this.suffix,
+    this.action,
     this.characterLimit,
     this.readOnly = false,
     this.textInputAction,
@@ -45,6 +46,7 @@ class DsTextField extends DsFormField<String> {
     super.onSaved,
     super.enabled,
   }) : assert(controller == null || initialValue == null),
+       assert(action == null || !type.obscure, 'Senha já tem "Mostrar".'),
        super(
          initialValue: controller?.text ?? initialValue ?? '',
          validator: (value) {
@@ -66,6 +68,9 @@ class DsTextField extends DsFormField<String> {
   /// Unidade ao lado do valor ("R$", "kg"). Não é lida: ponha também no rótulo.
   final String? prefix;
   final String? suffix;
+
+  /// Botão ao lado do campo: abrir calendário, limpar busca.
+  final DsIconButton? action;
 
   /// Mostra o contador. Passar do limite é erro no envio; nada é cortado.
   final int? characterLimit;
@@ -349,6 +354,14 @@ class _DsTextFieldState extends DsFormFieldState<String> {
                       ? () => setState(() => _obscured = !_obscured)
                       : null,
                 ),
+              ],
+            )
+          else if (widget.action != null)
+            Row(
+              spacing: DsSpace.s2,
+              children: [
+                Expanded(child: input),
+                widget.action!,
               ],
             )
           else

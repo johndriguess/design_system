@@ -1,6 +1,6 @@
 # DESIGN_SYSTEM.md (Flutter)
 
-> Versão `0.4.0` · Stack: Flutter · Idioma das interfaces: pt-BR
+> Versão `0.5.0` · Stack: Flutter · Idioma das interfaces: pt-BR
 > Conformidade obrigatória: **ABNT NBR 17060:2022**, todos os 37 requisitos, com as recomendações marcadas ✓ em [`docs/NBR17060_CONFORMIDADE.md`](docs/NBR17060_CONFORMIDADE.md).
 
 Este arquivo é escrito para **agentes de IA** que geram telas de app. Princípios, cores, tipografia e microcopy são os mesmos do design system web (`../DESIGN_SYSTEM.md`, no repositório); aqui estão completos para uso no app.
@@ -98,7 +98,8 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 
 ## 5. Layout
 
-- Toda tela é um `DsScreen`. **NUNCA** `Scaffold` + `AppBar` à mão.
+- Toda tela é um `DsScreen` ou, se for uma lista longa, um `DsListScreen`. **NUNCA** `Scaffold` + `AppBar` à mão.
+- Lista longa: busca, ordenação e "Carregar mais". **NUNCA** rolagem infinita.
 - Espaços: `DsSpace` (4, 8, 12, 16, 24, 32, 48, 64, 96). Margem lateral da tela: `s4`. Entre campos: `s6`. Entre seções: `s8` ou `s12`.
 - Projete para **320 de largura**. Em tablet, limite formulário e texto a `DsSize.formMaxWidth`.
 - Todo conteúdo respeita `SafeArea` e continua alcançável com o teclado aberto: tela com campo rola.
@@ -151,9 +152,13 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 | `DsEmptyState` | [`empty-state.md`](docs/components/empty-state.md) | ✅ Lote 4 |
 | `DsLoadable`, `DsSpinner`, `DsSkeleton` | [`loading.md`](docs/components/loading.md) | ✅ Lote 4 |
 | `DsSessionTimeout` | [`session-timeout.md`](docs/components/session-timeout.md) | ✅ Lote 4 |
-| ListItem, lista paginada, lista com busca, DateField, FileUpload, barra de progresso, Chart | — | Lote 5 |
+| `DsListScreen`, `DsListItem`, `DsSearchField` | [`list.md`](docs/components/list.md) | ✅ Lote 5 |
+| `DsDateField` | [`date-field.md`](docs/components/date-field.md) | ✅ Lote 5 |
+| `DsFileField` | [`file-field.md`](docs/components/file-field.md) | ✅ Lote 5 |
+| `DsProgressBar` | [`progress-bar.md`](docs/components/progress-bar.md) | ✅ Lote 5 |
+| `DsChart` | [`chart.md`](docs/components/chart.md) | ✅ Lote 5 |
 
-Enquanto o componente não existe, use o widget do Flutter com os tokens e as regras da §10. O `DsThemes` já colore os widgets do Material, mas só `AppBar`, `Card`, `Divider` e `Tooltip` seguem a forma do DS.
+Se faltar um componente, use o widget do Flutter com os tokens e as regras da §10. O `DsThemes` já colore os widgets do Material, mas só `AppBar`, `Card`, `Divider` e `Tooltip` seguem a forma do DS.
 
 **Sem equivalente no app:** skip link, breadcrumb e estados que dependem de hover.
 
@@ -169,14 +174,14 @@ Enquanto o componente não existe, use o widget do Flutter com os tokens e as re
 
 ### 10.2 Toque e foco
 
-- Área de toque **≥ 48x48** em tudo que é acionável (5.1.2.13).
+- Área de toque **≥ 48x48** em tudo que é acionável (5.1.2.13). Única exceção: os dias do calendário em tela com menos de 336 de largura.
 - A ação ocorre ao **soltar**; arrastar para fora cancela.
 - Receber foco nunca aciona nem navega (5.1.2.11).
 - Foco visível com `DsFocusRing` (5.1.1.15). Sem armadilha: modal sempre tem "Fechar" (5.1.2.14).
 
 ### 10.3 Formulários
 
-Todo formulário com envio usa `DsForm` e os campos do pacote, que já cumprem as regras abaixo. **NUNCA** `TextField`, `TextFormField`, `Form.validate()`, `Checkbox`, `Radio`, `Switch` ou `DropdownButton` do Flutter numa tela.
+Todo formulário com envio usa `DsForm` e os campos do pacote, que já cumprem as regras abaixo. **NUNCA** `TextField`, `TextFormField`, `Form.validate()`, `Checkbox`, `Radio`, `Switch`, `DropdownButton` ou `showDatePicker` do Flutter numa tela.
 
 Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.11, 5.1.1.12).
 
@@ -229,7 +234,7 @@ Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.
 
 - [ ] Só tokens; nenhum valor solto de cor, texto, raio ou espaço
 - [ ] Toda imagem e todo ícone acionável com nome; decorativos ignorados pelo leitor
-- [ ] Tela em `DsScreen`; partes em `DsSection`
+- [ ] Tela em `DsScreen` ou `DsListScreen`; partes em `DsSection`
 - [ ] Área de toque ≥ 48x48
 - [ ] Funciona em 320 de largura com texto a 200%, sem corte
 - [ ] Temas claro, escuro e alto contraste

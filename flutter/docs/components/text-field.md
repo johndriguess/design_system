@@ -37,6 +37,7 @@ Outro dado: crie um `DsTextFieldType(...)` no app.
 | Parâmetro | Regra |
 |---|---|
 | `prefix`, `suffix` | Unidade ("R$"). Não é lida: repita no rótulo, "Valor (R$)" |
+| `action` | Um `DsIconButton` ao lado do campo. Data e busca já têm os seus: `DsDateField`, `DsSearchField` |
 | `characterLimit` | Mostra "120 de 500 caracteres". Passar é erro no envio; nada é cortado. O leitor só ouve a contagem perto do fim e com a digitação parada |
 | `readOnly` | Valor que se lê e copia. Prefira a desabilitar |
 | `controller`, `focusNode` | Opcionais |

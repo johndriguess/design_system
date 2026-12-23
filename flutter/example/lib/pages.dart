@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'data_page.dart';
 import 'feedback_page.dart';
 import 'form_page.dart';
 import 'invoices.dart';
@@ -86,6 +87,7 @@ class StartPage extends StatelessWidget {
             ('Botões', ButtonsPage()),
             ('Formulário', FormPage()),
             ('Retorno e mensagens', FeedbackPage()),
+            ('Gráficos e progresso', DataPage()),
             ('Cores', ColorsPage()),
             ('Tipografia', TypographyPage()),
             ('Auditoria de contraste', AuditPage()),

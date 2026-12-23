@@ -2,6 +2,27 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · [SemVer](https://semver.org/lang/pt-BR/). Versões e tags (`flutter-vX.Y.Z`) independentes do pacote web. Versão que pede ação no app abre com **Como migrar**.
 
+## [0.5.0] - 2026-12-23
+
+Lote 5: listas, busca, datas, anexos, progresso e gráficos.
+
+### Como migrar
+
+Nada para de compilar. Troque a tag, rode `dart run design_system:docs` e, tela a tela:
+
+1. Lista que pode crescer: `DsScreen` com `for` → `DsListScreen` com `DsListItem`. Rolagem infinita → `onLoadMore`.
+2. `showDatePicker` ou `DsTextField` de data → `DsDateField`.
+3. `DsSelect` com mais de 15 opções → `searchable: true`.
+4. `LinearProgressIndicator` → `DsProgressBar`; anexos → `DsFileField`.
+
+### Adicionado
+
+- `DsListScreen`, `DsListItem`, `DsItemAction`, `DsSearchField`, `DsDateField`, `DsFileField`, `DsProgressBar`, `DsChart`, com specs.
+- `DsSelect`: `searchable`, `searchHelp` e `emptyLabel: null`.
+- `DsTextField.action`: botão ao lado do campo.
+- `DsDate`, `dsFold` e `dsMatches`.
+- `example/`: Faturas com busca, ordenação, páginas e ações; vencimento, cidade e anexos no formulário; tela "Gráficos e progresso".
+
 ## [0.4.0] - 2026-12-23
 
 Lote 4: retorno, modais, carregamento e sessão.

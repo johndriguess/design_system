@@ -3,10 +3,46 @@ import 'package:flutter/material.dart';
 
 import 'pages.dart';
 
-const _invoices = [
-  ('1048', 'Padaria Dois Irmãos', 1250.0, 'Vence em 05/01/2027', null),
-  ('1047', 'Mercado São Jorge', 389.9, 'Venceu em 10/12/2026', DsTone.danger),
-  ('1046', 'Oficina do Carlos', 2340.5, 'Paga em 02/12/2026', DsTone.success),
+typedef _Invoice = ({
+  int number,
+  String client,
+  double value,
+  DateTime due,
+  DsTone? tone,
+});
+
+const _clients = [
+  'Padaria Dois Irmãos',
+  'Mercado São Jorge',
+  'Oficina do Carlos',
+  'Farmácia Conceição',
+  'Papelaria Horizonte',
+];
+
+/// 46 faturas: uma em aberto, uma vencida e o resto pago.
+final List<_Invoice> _invoices = [
+  (
+    number: 1048,
+    client: _clients[0],
+    value: 1250,
+    due: DateTime(2027, 1, 5),
+    tone: null,
+  ),
+  (
+    number: 1047,
+    client: _clients[1],
+    value: 389.9,
+    due: DateTime(2026, 12, 10),
+    tone: DsTone.danger,
+  ),
+  for (var i = 0; i < 44; i++)
+    (
+      number: 1046 - i,
+      client: _clients[(i + 2) % _clients.length],
+      value: 180 + (i * 137.5) % 2400,
+      due: DateTime(2026, 12, 2 - i * 3),
+      tone: DsTone.success,
+    ),
 ];
 
 String _status(DsTone? tone) => switch (tone) {
@@ -15,7 +51,8 @@ String _status(DsTone? tone) => switch (tone) {
   _ => 'Em aberto',
 };
 
-String _money(double v) {
+/// O exemplo não depende do `intl`; num app, use `NumberFormat`.
+String money(double v) {
   final cents = v.toStringAsFixed(2).split('.');
   final whole = cents[0].replaceAllMapped(
     RegExp(r'(\d)(?=(\d{3})+$)'),
@@ -23,6 +60,8 @@ String _money(double v) {
   );
   return 'R\$ $whole,${cents[1]}';
 }
+
+enum _Sort { recent, due, value }
 
 class InvoicesPage extends StatefulWidget {
   const InvoicesPage({super.key});
@@ -32,8 +71,13 @@ class InvoicesPage extends StatefulWidget {
 }
 
 class _InvoicesPageState extends State<InvoicesPage> {
-  final _items = [..._invoices];
+  static const _page = 20;
+
+  final _all = [..._invoices];
   bool _loading = false;
+  int _shown = _page;
+  String _query = '';
+  _Sort _sort = _Sort.recent;
 
   Future<void> _refresh() async {
     setState(() => _loading = true);
@@ -41,19 +85,51 @@ class _InvoicesPageState extends State<InvoicesPage> {
     if (!mounted) return;
     setState(() {
       _loading = false;
-      _items
-        ..clear()
-        ..addAll(_invoices);
+      _shown = _page;
     });
+  }
+
+  Future<void> _loadMore() async {
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (mounted) setState(() => _shown += _page);
   }
 
   void _create() => openPage(context, const NewInvoicePage(), closes: true);
 
+  void _remove(_Invoice i) => setState(() => _all.remove(i));
+
+  Future<void> _open(_Invoice i) async {
+    final deleted = await Navigator.push(
+      context,
+      MaterialPageRoute<bool>(
+        builder: (_) => InvoicePage(
+          number: '${i.number}',
+          client: i.client,
+          value: money(i.value),
+          date: 'Vencimento: ${DsDate.format(i.due)}',
+        ),
+      ),
+    );
+    if (deleted ?? false) _remove(i);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final ds = DsTheme.of(context);
-    final open = _items.where((i) => i.$5 != DsTone.success);
-    return DsScreen(
+    final found = [
+      for (final i in _all)
+        if (dsMatches('${i.number} ${i.client}', _query)) i,
+    ];
+    switch (_sort) {
+      case _Sort.recent:
+        found.sort((a, b) => b.number.compareTo(a.number));
+      case _Sort.due:
+        found.sort((a, b) => a.due.compareTo(b.due));
+      case _Sort.value:
+        found.sort((a, b) => b.value.compareTo(a.value));
+    }
+    final count = found.length < _shown ? found.length : _shown;
+
+    return DsListScreen(
       title: 'Faturas',
       actions: [
         DsIconButton(
@@ -67,93 +143,91 @@ class _InvoicesPageState extends State<InvoicesPage> {
           onPressed: _create,
         ),
       ],
-      children: [
-        if (open.isNotEmpty)
-          DsCard(
-            title: 'A receber em dezembro',
-            child: Text(
-              _money(open.fold(0, (sum, i) => sum + i.$3)),
-              style: ds.text.xl2.semibold.tabular,
-            ),
-          ),
-        DsSection(
-          title: 'Últimas faturas',
-          children: [
-            DsLoadable(
-              loading: _loading,
-              loadingLabel: 'Atualizando faturas',
-              summary: switch (_items.length) {
-                0 => null,
-                1 => '1 fatura',
-                final n => '$n faturas',
-              },
-              child: _items.isEmpty
-                  ? DsEmptyState(
-                      title: 'Nenhuma fatura',
-                      description:
-                          'As faturas que você criar aparecem aqui, com o '
-                          'vencimento e a situação.',
-                      level: 3,
-                      action: DsButton(
-                        label: 'Criar primeira fatura',
-                        variant: DsButtonVariant.primary,
-                        onPressed: _create,
-                      ),
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: DsSpace.s3,
-                      children: [
-                        for (final (number, client, value, date, tone)
-                            in _items)
-                          DsCard.tappable(
-                            title: 'Fatura $number',
-                            description: client,
-                            onPressed: () async {
-                              final deleted = await Navigator.push(
-                                context,
-                                MaterialPageRoute<bool>(
-                                  builder: (_) => InvoicePage(
-                                    number: number,
-                                    client: client,
-                                    value: _money(value),
-                                    date: date,
-                                  ),
-                                ),
-                              );
-                              if (deleted ?? false) {
-                                setState(
-                                  () =>
-                                      _items.removeWhere((i) => i.$1 == number),
-                                );
-                              }
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              spacing: DsSpace.s1,
-                              children: [
-                                Text(
-                                  _money(value),
-                                  style: ds.text.base.medium.tabular,
-                                ),
-                                Text(
-                                  date,
-                                  style: ds.text.sm.copyWith(
-                                    color: ds.colors.textSecondary,
-                                  ),
-                                ),
-                                DsBadge(_status(tone), tone: tone),
-                              ],
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
+      header: [
+        DsSearchField(
+          label: 'Buscar fatura',
+          help: 'Número ou nome do cliente',
+          onSearch: (q) => setState(() {
+            _query = q;
+            _shown = _page;
+          }),
+        ),
+        DsSelect(
+          label: 'Ordenar por',
+          emptyLabel: null,
+          initialValue: _sort,
+          options: const [
+            DsOption(_Sort.recent, 'Mais recentes'),
+            DsOption(_Sort.due, 'Vencimento mais antigo'),
+            DsOption(_Sort.value, 'Maior valor'),
           ],
+          onChanged: (s) => setState(() => _sort = s ?? _sort),
         ),
       ],
+      unit: (one: 'fatura', many: 'faturas'),
+      itemCount: count,
+      total: found.length,
+      loading: _loading,
+      onLoadMore: count < found.length ? _loadMore : null,
+      itemBuilder: (context, index) {
+        final i = found[index];
+        return DsListItem(
+          title: 'Fatura ${i.number}',
+          description: '${i.client}. Vencimento: ${DsDate.format(i.due)}',
+          value: money(i.value),
+          badge: DsBadge(_status(i.tone), tone: i.tone),
+          onPressed: () => _open(i),
+          actions: [
+            DsItemAction(
+              label: 'Reenviar cobrança',
+              onPressed: () =>
+                  showDsToast(context, 'Fatura ${i.number} reenviada'),
+            ),
+            DsItemAction(
+              label: 'Excluir fatura',
+              destructive: true,
+              onPressed: () async {
+                if (await _confirmDelete(context, '${i.number}')) _remove(i);
+              },
+            ),
+          ],
+        );
+      },
+      empty: _query.isEmpty
+          ? DsEmptyState(
+              title: 'Nenhuma fatura',
+              description:
+                  'As faturas que você criar aparecem aqui, com o vencimento '
+                  'e a situação.',
+              action: DsButton(
+                label: 'Criar primeira fatura',
+                variant: DsButtonVariant.primary,
+                onPressed: _create,
+              ),
+            )
+          : DsEmptyState(
+              title: 'Nenhuma fatura encontrada',
+              description:
+                  'Não há fatura com "$_query". Confira o número ou busque '
+                  'por parte do nome do cliente.',
+            ),
     );
   }
+}
+
+/// Confirma e avisa. Devolve se a fatura deve sair da lista.
+Future<bool> _confirmDelete(BuildContext context, String number) async {
+  final confirmed = await showDsConfirm(
+    context,
+    title: 'Excluir a fatura $number?',
+    message: 'A cobrança será cancelada. Não é possível desfazer.',
+    confirmLabel: 'Excluir fatura',
+    destructive: true,
+  );
+  if (confirmed && context.mounted) {
+    showDsToast(context, 'Fatura $number excluída');
+  }
+  return confirmed;
 }
 
 class InvoicePage extends StatelessWidget {
@@ -171,16 +245,8 @@ class InvoicePage extends StatelessWidget {
   final String date;
 
   Future<void> _delete(BuildContext context) async {
-    final confirmed = await showDsConfirm(
-      context,
-      title: 'Excluir a fatura $number?',
-      message: 'A cobrança será cancelada. Não é possível desfazer.',
-      confirmLabel: 'Excluir fatura',
-      destructive: true,
-    );
-    if (!confirmed || !context.mounted) return;
-    showDsToast(context, 'Fatura $number excluída');
-    Navigator.pop(context, true);
+    final deleted = await _confirmDelete(context, number);
+    if (deleted && context.mounted) Navigator.pop(context, true);
   }
 
   @override

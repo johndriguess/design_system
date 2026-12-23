@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../form/ds_form_field.dart';
+import '../layout/list_screen.dart';
 import '../theme/ds_surface.dart';
 import '../theme/ds_theme.dart';
 import '../tokens/ds_metrics.dart';
-import '../tokens/ds_typography.dart';
+import 'empty_state.dart';
 import 'modal.dart';
+import 'option_tile.dart';
 import 'pressable.dart';
+import 'search_field.dart';
 
-/// Uma entre 6 e umas 15 opções, numa lista que abre por cima da tela. Spec:
-/// `docs/components/select.md`.
+/// Uma entre 6 ou mais opções, numa lista que abre por cima da tela. Com muitas,
+/// use [searchable]. Spec: `docs/components/select.md`.
 class DsSelect<T extends Object> extends DsFormField<T> {
   DsSelect({
     super.key,
@@ -21,6 +24,8 @@ class DsSelect<T extends Object> extends DsFormField<T> {
     super.validator,
     super.initialValue,
     this.emptyLabel = 'Nenhuma',
+    this.searchable = false,
+    this.searchHelp,
     this.onChanged,
     super.onSaved,
     super.enabled,
@@ -28,8 +33,15 @@ class DsSelect<T extends Object> extends DsFormField<T> {
 
   final List<DsOption<T>> options;
 
-  /// Opção que limpa a escolha. Só aparece em campo opcional.
-  final String emptyLabel;
+  /// Opção que limpa a escolha. Só aparece em campo opcional. `null` quando
+  /// sempre há um valor, como em "Ordenar por".
+  final String? emptyLabel;
+
+  /// Mais de 15 opções: abre uma tela cheia com busca.
+  final bool searchable;
+
+  /// O que dá para buscar: "Nome ou código do banco".
+  final String? searchHelp;
   final ValueChanged<T?>? onChanged;
 
   @override
@@ -54,17 +66,31 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
     // inferior, que continuaria tocável.
     final navigator = Navigator.of(context, rootNavigator: true);
     // O registro separa "escolheu nenhuma" de "fechou sem escolher".
-    final route = dsSheetRoute<({T? value})>(
-      context,
-      title: widget.label,
-      builder: (_) => _SelectOptions<T>(
-        options: [
-          if (widget.requiredMessage == null) (null, widget.emptyLabel, null),
-          for (final o in widget.options) (o.value, o.label, o.description),
-        ],
-        selected: value,
-      ),
-    );
+    final options = <_Option<T>>[
+      if (widget.requiredMessage == null && widget.emptyLabel != null)
+        (null, widget.emptyLabel!, null),
+      for (final o in widget.options) (o.value, o.label, o.description),
+    ];
+    final themes = InheritedTheme.capture(from: context, to: navigator.context);
+    final selected = value;
+    final Route<({T? value})> route = widget.searchable
+        ? MaterialPageRoute(
+            fullscreenDialog: true,
+            builder: (_) => themes.wrap(
+              _SearchOptions<T>(
+                title: widget.label,
+                searchHelp: widget.searchHelp,
+                options: options,
+                selected: selected,
+              ),
+            ),
+          )
+        : dsSheetRoute(
+            context,
+            title: widget.label,
+            builder: (_) =>
+                _SelectOptions<T>(options: options, selected: selected),
+          );
     final result = await navigator.push(route);
     if (!mounted) return;
     if (result != null && result.value != value) {
@@ -151,99 +177,86 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
   }
 }
 
+typedef _Option<T> = (T?, String, String?);
+
 class _SelectOptions<T> extends StatelessWidget {
   const _SelectOptions({required this.options, required this.selected});
 
-  final List<(T?, String, String?)> options;
+  final List<_Option<T>> options;
   final T? selected;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (value, label, description) in options)
-        _SheetOption(
-          label: label,
-          description: description,
-          selected: value == selected,
-          onPressed: () => Navigator.pop(context, (value: value)),
-        ),
-    ],
+    children: [for (final o in options) _optionTile(context, o, selected)],
   );
 }
 
-class _SheetOption extends StatelessWidget {
-  const _SheetOption({
-    required this.label,
-    required this.description,
+Widget _optionTile<T>(BuildContext context, _Option<T> option, T? selected) {
+  final (value, label, description) = option;
+  return DsOptionTile(
+    label: label,
+    description: description,
+    selected: value == selected,
+    onPressed: () => Navigator.pop(context, (value: value)),
+  );
+}
+
+/// Tela cheia, e não sheet: a lista é montada aos poucos e o teclado cabe.
+class _SearchOptions<T> extends StatefulWidget {
+  const _SearchOptions({
+    required this.title,
+    required this.searchHelp,
+    required this.options,
     required this.selected,
-    required this.onPressed,
   });
 
-  final String label;
-  final String? description;
-  final bool selected;
-  final VoidCallback onPressed;
+  final String title;
+  final String? searchHelp;
+  final List<_Option<T>> options;
+  final T? selected;
 
   @override
-  Widget build(BuildContext context) {
-    final ds = DsTheme.of(context);
-    final c = ds.colors;
-    return Semantics(
-      container: true,
-      button: true,
-      selected: selected,
-      label: dsSentences([label, description]),
-      child: DsPressable(
-        onPressed: onPressed,
-        builder: (context, state) => ExcludeSemantics(
-          child: DsFocusRing(
-            visible: state.focused,
-            radius: ds.brand.radiusControl,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: DsSize.touchTarget),
-              padding: const EdgeInsets.symmetric(
-                horizontal: DsSpace.s2,
-                vertical: DsSpace.s3,
-              ),
-              decoration: BoxDecoration(
-                color: state.pressed ? c.bgMuted : const Color(0x00000000),
-                borderRadius: ds.radiusControl,
-              ),
-              child: Row(
-                spacing: DsSpace.s2,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          label,
-                          style:
-                              (selected ? ds.text.base.semibold : ds.text.base)
-                                  .copyWith(color: c.textPrimary),
-                        ),
-                        if (description != null)
-                          Text(
-                            description!,
-                            style: ds.text.sm.copyWith(color: c.textSecondary),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (selected)
-                    Icon(
-                      Icons.check,
-                      size: DsSize.iconLg,
-                      applyTextScaling: true,
-                      color: c.textPrimary,
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+  State<_SearchOptions<T>> createState() => _SearchOptionsState<T>();
+}
+
+class _SearchOptionsState<T> extends State<_SearchOptions<T>> {
+  /// Sem acento uma vez só, e não a cada busca.
+  late final _folded = [
+    for (final (_, label, description) in widget.options)
+      dsFold('$label ${description ?? ''}'),
+  ];
+  late List<_Option<T>> _found = widget.options;
+
+  void _search(String query) {
+    final words = dsFold(query).split(RegExp(r'\s+'));
+    setState(
+      () => _found = [
+        for (final (i, o) in widget.options.indexed)
+          if (words.every(_folded[i].contains)) o,
+      ],
     );
   }
+
+  @override
+  Widget build(BuildContext context) => DsListScreen(
+    title: widget.title,
+    header: [
+      DsSearchField(
+        label: 'Buscar',
+        help: widget.searchHelp,
+        onSearch: _search,
+      ),
+    ],
+    unit: (one: 'opção', many: 'opções'),
+    itemCount: _found.length,
+    // "Nenhuma" não é uma opção a contar.
+    total: _found.where((o) => o.$1 != null).length,
+    itemBuilder: (context, i) =>
+        _optionTile(context, _found[i], widget.selected),
+    empty: const DsEmptyState(
+      title: 'Nenhuma opção encontrada',
+      description: 'Confira o texto ou busque por uma parte do nome.',
+    ),
+  );
 }

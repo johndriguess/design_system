@@ -22,7 +22,7 @@ Requer Flutter 3.35 ou mais novo.
        git:
          url: https://github.com/johndriguess/design_system.git
          path: flutter
-         ref: flutter-v0.4.0
+         ref: flutter-v0.5.0
 
    flutter:
      uses-material-design: true # sem isto, os ícones somem
@@ -90,4 +90,4 @@ cd ../kitchen-sink && npm run flutter-colors
 - [x] Lote 2: formulários
 - [x] Lote 3: estrutura e navegação
 - [x] Lote 4: retorno, dialogs e sheets
-- [ ] Lote 5: listas, lista com busca, datas, upload com barra de progresso e gráficos
+- [x] Lote 5: listas, lista com busca, datas, upload com barra de progresso e gráficos

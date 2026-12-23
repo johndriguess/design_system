@@ -103,11 +103,13 @@ DialogRoute<T> dsDialogRoute<T>(BuildContext context, WidgetBuilder builder) {
 }
 
 /// Interno. Sheet com o conteúdo inteiro rolando: parte fixa não caberia com
-/// texto a 200%, teclado aberto ou tela deitada.
+/// texto a 200%, teclado aberto ou tela deitada. Com [bleed], o conteúdo vai de
+/// borda a borda.
 ModalBottomSheetRoute<T> dsSheetRoute<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
+  bool bleed = false,
 }) {
   final ds = DsTheme.of(context);
   final navigator = Navigator.of(context, rootNavigator: true);
@@ -139,7 +141,7 @@ ModalBottomSheetRoute<T> dsSheetRoute<T>(
       child: SingleChildScrollView(
         // O sheet só protege o topo: aqui entram a barra do sistema e o teclado.
         padding:
-            const EdgeInsets.all(DsSpace.s4) +
+            const EdgeInsets.symmetric(vertical: DsSpace.s4) +
             EdgeInsets.only(
               bottom:
                   MediaQuery.paddingOf(context).bottom +
@@ -149,24 +151,30 @@ ModalBottomSheetRoute<T> dsSheetRoute<T>(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: DsSpace.s4,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: DsSpace.s2,
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: DsSpace.s2),
-                    child: DsHeading(title, level: 2, size: DsHeadingSize.lg),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DsSpace.s4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: DsSpace.s2,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: DsSpace.s2),
+                      child: DsHeading(title, level: 2, size: DsHeadingSize.lg),
+                    ),
                   ),
-                ),
-                DsIconButton(
-                  icon: Icons.close,
-                  label: 'Fechar',
-                  onPressed: () => Navigator.maybePop(context),
-                ),
-              ],
+                  DsIconButton(
+                    icon: Icons.close,
+                    label: 'Fechar',
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                ],
+              ),
             ),
-            builder(context),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: bleed ? 0 : DsSpace.s4),
+              child: builder(context),
+            ),
           ],
         ),
       ),

@@ -7,7 +7,8 @@
 | Ação de um botão | `DsButton(loading:, loadingLabel:)` |
 | Conteúdo da tela | **`DsLoadable`** |
 | Outra espera, sem progresso conhecido | `DsSpinner`, sempre com texto |
-| Progresso conhecido (envio de arquivo) | Barra de progresso, prevista para o lote 5 |
+| Progresso conhecido (importação) | [`DsProgressBar`](progress-bar.md) |
+| Lista longa | `loading` do [`DsListScreen`](list.md) |
 
 ```dart
 DsLoadable(

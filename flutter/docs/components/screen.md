@@ -35,7 +35,7 @@ Já vem resolvido:
 - **Nome da tela** dito pelo leitor ao abrir e ao voltar, mesmo com a tela rolada.
 - Rolagem própria, área segura e largura máxima em tablet.
 
-Todos os `children` ficam montados, então `DsForm` pode ir direto. Lista longa, montada aos poucos, vem no lote 5.
+Todos os `children` ficam montados, então `DsForm` pode ir direto. Lista longa: [`DsListScreen`](list.md), que monta os itens aos poucos.
 
 ## DsSection
 
