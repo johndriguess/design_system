@@ -40,7 +40,7 @@ DsIconButton(icon: Icons.arrow_back, label: 'Voltar', onPressed: voltar)
 
 `DsIconButton` aceita `ghost` (padrão) e `secondary`.
 
-Em `DsInverseSurface`, use `secondary`: `ghost` não tem fundo, e o texto ficaria sem contraste sobre `bgInverse`.
+Em `DsInverseSurface`, use `secondary`. `ghost` não tem fundo e o texto ficaria sem contraste: um `assert` impede.
 
 Ordem: primária primeiro. Empilhadas, ela fica em cima.
 
@@ -61,7 +61,7 @@ São alturas **mínimas**: com texto ampliado o rótulo quebra linha e o botão 
 | Pressionado | Primary e danger um tom adiante; secondary e ghost em `bgMuted` com borda | — |
 | Foco (teclado, acionador) | Anel de 2px, afastado 2px. Dentro de `DsInverseSurface`, anel inverso | O leitor desenha o próprio foco |
 | Desabilitado (`onPressed: null`) | 50% de opacidade | "desativado", sem ação |
-| Loading | Spinner sobre o rótulo, mesma largura, 50% de opacidade | Anuncia `loadingLabel`; toques ignorados; o foco fica |
+| Loading | Spinner no lugar do rótulo, mesma largura, cor cheia (o spinner precisa de 3:1) | Anuncia `loadingLabel`; toques ignorados; o foco fica |
 | Ligado (`pressed: true`) | `accentSubtle` + borda `borderStrong` | "ativado". O rótulo **não muda** |
 
 **PREFIRA** manter habilitado e explicar o erro ao acionar. Se desabilitar, o motivo fica em texto visível.

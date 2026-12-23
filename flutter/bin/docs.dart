@@ -1,4 +1,4 @@
-// Copia as regras do design system para dentro do app, para a IA conseguir ler.
+// Copia as regras e os modelos de marca do design system para dentro do app.
 //
 //   dart run design_system:docs            → docs/design_system/
 //   dart run design_system:docs outra/pasta
@@ -42,12 +42,14 @@ void main(List<String> args) {
   for (final name in ['DESIGN_SYSTEM.md', 'CHANGELOG.md']) {
     copy(File('${source.path}/$name'), name);
   }
-  final docs = Directory('${source.path}/docs');
-  for (final f in docs.listSync(recursive: true).whereType<File>()) {
-    final relative = f.absolute.path
-        .substring(docs.absolute.path.length)
-        .replaceAll(r'\', '/');
-    copy(f, 'docs$relative');
+  for (final folder in ['docs', 'templates']) {
+    final dir = Directory('${source.path}/$folder');
+    for (final f in dir.listSync(recursive: true).whereType<File>()) {
+      final relative = f.absolute.path
+          .substring(dir.absolute.path.length)
+          .replaceAll(r'\', '/');
+      copy(f, '$folder$relative');
+    }
   }
   stdout.writeln('$count arquivos copiados para ${target.path}');
 }

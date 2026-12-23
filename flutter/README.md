@@ -25,7 +25,15 @@ Requer Flutter 3.35 ou mais novo.
          ref: flutter-v0.1.0
    ```
 
-2. Copie `templates/BRAND.md` para a raiz e `templates/brand.dart` para `lib/`. Preencha.
+2. Traga as regras e os modelos para o app, em `docs/design_system/` (repita a cada troca de versão):
+
+   ```bash
+   flutter pub get
+   dart run design_system:docs
+   ```
+
+   Copie de lá `templates/BRAND.md` para a raiz e `templates/brand.dart` para `lib/`. Preencha os dois.
+
 3. Aplique os quatro temas:
 
    ```dart
@@ -51,11 +59,7 @@ Requer Flutter 3.35 ou mais novo.
    test('contraste da marca', () => expect(DsContrast.failures(appBrand), isEmpty));
    ```
 
-5. Copie as regras para o app (repita a cada troca de versão) e aponte o `CLAUDE.md` para elas:
-
-   ```bash
-   dart run design_system:docs
-   ```
+5. No `CLAUDE.md` (ou equivalente) do app:
 
    ```md
    Toda tela segue `docs/design_system/DESIGN_SYSTEM.md` e `BRAND.md`. Leia ambos antes
@@ -70,7 +74,11 @@ cd example && flutter test    # diretrizes em todas as telas
 cd example && flutter run
 ```
 
-O CSS em `../tokens/` é a fonte dos valores. Mudou lá: atualize `lib/src/tokens/` e o teste de paridade confirma. `test/fixtures/web_colors.json` guarda as cores finais do Chromium e precisa ser recapturado quando um token de cor muda.
+O CSS em `../tokens/` é a fonte dos valores. Mudou lá: atualize `lib/src/tokens/` e o teste de paridade confirma. `test/fixtures/web_colors.json` guarda as cores finais do Chromium e precisa ser recapturado quando um token de cor muda:
+
+```bash
+cd ../kitchen-sink && npm run flutter-colors
+```
 
 ## Roadmap
 

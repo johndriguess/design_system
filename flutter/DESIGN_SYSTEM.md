@@ -67,7 +67,7 @@ A fonte dos valores é o CSS da web (`../tokens/`). Um teste falha se o Dart div
 - **NUNCA** informe só por cor (5.1.1.18). Status leva ícone ou texto; selecionado leva check, borda ou forma.
 - **NUNCA** use `borderSubtle` em controle: não atinge 3:1.
 - Uma cor de destaque por tela.
-- Dentro de fundo preenchido (`bgInverse`, `accent`, status sólido), envolva com **`DsInverseSurface`**: troca o anel de foco.
+- Dentro de fundo preenchido (`bgInverse`, `accent`, status sólido), envolva com **`DsInverseSurface`**: troca o anel de foco. Ali o botão é `secondary`, nunca `ghost`.
 - **Contraste (5.1.1.17):** os pares estão em `DsContrast.pairs`. Todo app **DEVE** ter o teste:
 
 ```dart
@@ -81,10 +81,10 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 | `xs` | 12 | Metadados. **NUNCA** corpo, rótulo ou botão |
 | `sm` | 14 | Ajuda, legendas |
 | `base` | 16 | Corpo, campos, botões |
-| `lg` | 18 | Título da barra, leitura longa |
-| `xl` | 20 | Subseção |
-| `xl2` | 24 | Seção |
-| `xl3` | 30 | Título da tela |
+| `lg` | 18 | Subseção, título da barra, leitura longa |
+| `xl` | 20 | Seção |
+| `xl2` | 24 | Título da tela |
+| `xl3` | 30 | Valor em destaque (saldo, total) |
 | `xl4` | 36 | Destaque, raro |
 
 - Pesos: 400, `.medium` (500), `.semibold` (600). No máximo 4 tamanhos por tela.

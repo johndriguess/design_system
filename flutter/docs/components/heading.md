@@ -12,9 +12,10 @@ const DsHeading('Em atraso', level: 2)
 | Parâmetro | Regra |
 |---|---|
 | `level` | Semântico. 1 = título da tela, um por tela. Sem pular nível |
-| `size` | Visual, independente do nível. Padrão: `xl3`, `xl2`, `xl` |
+| `size` | Visual, independente do nível. Padrão: `xl2`, `xl`, `lg`, um passo abaixo da web |
 
 - **NUNCA** use para destacar texto que não é título.
+- **Limite:** com texto a 200% em 320 de largura, palavra de título com mais de 9 letras, mais ou menos, pode quebrar no meio ("Configuraçõ/es"). Nada some, mas prefira título curto e não aumente o `size` padrão.
 - Seção sem título visível ainda precisa de um: `Semantics(header: true, headingLevel: 2, label: …)`.
 
 ## Critérios de aceite

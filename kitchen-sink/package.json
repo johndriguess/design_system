@@ -8,6 +8,7 @@
     "dev": "npm run extract && vite",
     "build": "npm run extract && tsc -p . && vite build",
     "preview": "vite preview",
+    "flutter-colors": "node scripts/flutter-colors.mjs",
     "audit": "node scripts/audit.mjs"
   },
   "dependencies": {

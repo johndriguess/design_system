@@ -71,6 +71,11 @@ class DsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      variant != DsButtonVariant.ghost || !DsInverseSurface.of(context),
+      'ghost não tem contraste em DsInverseSurface (NBR 17060, 5.1.1.17). '
+      'Use secondary.',
+    );
     final ds = DsTheme.of(context);
     final (
       double height,
@@ -139,7 +144,8 @@ class DsButton extends StatelessWidget {
 
           return ExcludeSemantics(
             child: Opacity(
-              opacity: onPressed == null || loading ? 0.5 : 1,
+              // No loading a cor fica cheia: o spinner precisa de 3:1.
+              opacity: onPressed == null ? 0.5 : 1,
               child: DsFocusRing(
                 visible: state.focused,
                 radius: ds.brand.radiusControl,
@@ -168,7 +174,9 @@ class DsButton extends StatelessWidget {
                         Visibility.maintain(visible: !loading, child: content),
                         if (loading)
                           SizedBox.square(
-                            dimension: iconSize,
+                            dimension: MediaQuery.textScalerOf(
+                              context,
+                            ).scale(iconSize),
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               color: colors.foreground,

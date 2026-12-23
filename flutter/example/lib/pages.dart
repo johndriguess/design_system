@@ -58,7 +58,7 @@ class DemoSection extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: DsSpace.s3,
     children: [
-      DsHeading(title, level: 2, size: DsHeadingSize.xl),
+      DsHeading(title, level: 2),
       Wrap(spacing: DsSpace.s2, runSpacing: DsSpace.s2, children: children),
     ],
   );
@@ -146,7 +146,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
             for (final (size, label) in [
               (DsButtonSize.sm, 'Filtrar período'),
               (DsButtonSize.md, 'Enviar cobrança'),
-              (DsButtonSize.lg, 'Pagar R\$ 1.234,56'),
+              (DsButtonSize.lg, 'Pagar R\$\u00A01.234,56'),
             ])
               DsButton(label: label, size: size, onPressed: noop),
           ],
@@ -257,7 +257,7 @@ class TypographyPage extends StatelessWidget {
           ('sm', t.sm),
           ('xs', t.xs),
         ])
-          Text('$name: vencimento em 30/12/2026', style: style),
+          Text('Fatura paga ($name)', style: style),
       ],
     );
   }

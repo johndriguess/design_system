@@ -1,5 +1,5 @@
 name: design_system
-description: Design system para apps Flutter, com marca por produto e acessibilidade conforme a ABNT NBR 17060:2022.
+description: Design system para apps Flutter, com marca por produto e as regras da ABNT NBR 17060:2022.
 version: 0.1.0
 publish_to: none
 

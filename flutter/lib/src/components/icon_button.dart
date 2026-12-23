@@ -41,6 +41,11 @@ class DsIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      variant != DsButtonVariant.ghost || !DsInverseSurface.of(context),
+      'ghost não tem contraste em DsInverseSurface (NBR 17060, 5.1.1.17). '
+      'Use secondary.',
+    );
     final ds = DsTheme.of(context);
     final (box, iconSize) = switch (size) {
       DsButtonSize.sm => (DsSize.controlSm, DsSize.iconMd),

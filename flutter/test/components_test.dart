@@ -54,6 +54,16 @@ Widget gallery() => Column(
   ],
 );
 
+/// O anel é pintado depois do fundo e da borda do botão.
+PaintPattern _paintsRing(Color color) => paints
+  ..something((method, arguments) {
+    if (method != #drawRRect) return false;
+    final paint = arguments[1] as Paint;
+    return paint.style == PaintingStyle.stroke &&
+        paint.strokeWidth == 2 &&
+        paint.color.toARGB32() == color.toARGB32();
+  });
+
 void main() {
   for (final (name, brand) in [('padrão', const DsBrand()), ('B', brandB)]) {
     for (final mode in [ThemeMode.light, ThemeMode.dark]) {
@@ -264,20 +274,45 @@ void main() {
     expect(d, Duration.zero);
   });
 
-  testWidgets('foco dentro de DsInverseSurface usa o anel inverso', (t) async {
-    late bool inverse;
+  testWidgets('ghost em DsInverseSurface é recusado', (t) async {
     await t.pumpWidget(
       app(
         DsInverseSurface(
-          child: Builder(
-            builder: (context) {
-              inverse = DsInverseSurface.of(context);
-              return const SizedBox();
-            },
+          child: DsButton(
+            label: 'Desfazer exclusão',
+            variant: DsButtonVariant.ghost,
+            onPressed: () {},
           ),
         ),
       ),
     );
-    expect(inverse, isTrue);
+    expect(t.takeException(), isAssertionError);
+  });
+
+  testWidgets('foco: anel pintado na cor certa, dentro e fora do inverso', (
+    t,
+  ) async {
+    final colors = DsColors.resolve(const DsBrand(), Brightness.light);
+    for (final (inverse, color) in [
+      (false, colors.focusRing),
+      (true, colors.focusRingInverse),
+    ]) {
+      final button = DsButton(
+        key: ValueKey(inverse),
+        label: 'Desfazer exclusão',
+        onPressed: () {},
+      );
+      await t.pumpWidget(
+        app(inverse ? DsInverseSurface(child: button) : button),
+      );
+      final ring = find.descendant(
+        of: find.byType(DsFocusRing),
+        matching: find.byType(CustomPaint),
+      );
+      expect(ring.first, isNot(_paintsRing(color)));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+      expect(ring.first, _paintsRing(color));
+    }
   });
 }

@@ -76,7 +76,7 @@ Enquanto o componente de um lote não existe, a regra continua valendo: o app at
 | 5.1.2.13 | Tamanho da área de toque | Rec ✓ | 2.5.5 | COMP | 48x48 em todo controle, mesmo com visual menor. Tratado como obrigatório pelo DS | Pronto (botões) |
 | 5.1.2.14 | Navegação com tecnologia assistiva | R | 2.1.2 | COMP, REG | Sem armadilha de foco; modal sai pelo botão "Fechar" e pelo gesto de voltar | Regra · Lote 4 |
 | 5.1.2.15 | Indicação e correção de erros | R | 3.3.1, 3.3.3 | COMP | Mensagem junto ao campo, dizendo o que corrigir; dados preservados | Regra · Lote 2 |
-| 5.1.2.16 | Ampliação da tela | R | 1.4.4 | COMP | Altura mínima, nunca fixa; testado com texto a 200% em 320 de largura. `TextScaler.noScaling` proibido | Pronto (componentes atuais) |
+| 5.1.2.16 | Ampliação da tela | R | 1.4.4 | COMP | Altura mínima, nunca fixa; testado com texto a 200% em 320 de largura. `TextScaler.noScaling` proibido. Limite: título com palavra longa pode quebrar no meio, sem perder conteúdo (`heading.md`) | Pronto (componentes atuais) |
 | 5.1.2.17 | Comandos de voz | R | — | PROD | Toda ação por voz também existe na tela | Produto |
 | 5.1.2.18 | Ordenação de listas e tabelas | Rec ◐ | — | COMP | Lista longa oferece ordenação por critério útil | Lote 5 |
 | 5.1.2.19 | Busca | Rec ○ | 2.4.5 | PROD | Apps com muito conteúdo oferecem busca | Produto |
