@@ -132,8 +132,8 @@ class _FormPageState extends State<FormPage> {
           ),
         ],
       ),
-      // Provisório até o Alert do lote 4.
-      Semantics(container: true, liveRegion: true, child: Text(_result ?? '')),
+      if (_result != null)
+        DsAlert(tone: DsTone.success, message: _result!, announce: true),
     ],
   );
 }

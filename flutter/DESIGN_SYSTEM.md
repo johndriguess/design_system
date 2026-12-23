@@ -1,6 +1,6 @@
 # DESIGN_SYSTEM.md (Flutter)
 
-> Versão `0.3.0` · Stack: Flutter · Idioma das interfaces: pt-BR
+> Versão `0.4.0` · Stack: Flutter · Idioma das interfaces: pt-BR
 > Conformidade obrigatória: **ABNT NBR 17060:2022**, todos os 37 requisitos, com as recomendações marcadas ✓ em [`docs/NBR17060_CONFORMIDADE.md`](docs/NBR17060_CONFORMIDADE.md).
 
 Este arquivo é escrito para **agentes de IA** que geram telas de app. Princípios, cores, tipografia e microcopy são os mesmos do design system web (`../DESIGN_SYSTEM.md`, no repositório); aqui estão completos para uso no app.
@@ -54,7 +54,7 @@ A fonte dos valores é o CSS da web (`../tokens/`). Um teste falha se o Dart div
 | Papel | Token |
 |---|---|
 | Fundo da tela / card / flutuante / apoio | `bgCanvas` / `bgSurface` / `bgRaised` / `bgMuted` |
-| Fundo invertido (tooltip, snackbar) | `bgInverse` |
+| Fundo invertido (tooltip) | `bgInverse` |
 | Texto principal / secundário / sobre invertido | `textPrimary` / `textSecondary` / `textInverse` |
 | Divisória e contorno de card | `borderSubtle` |
 | **Contorno de controle** | `borderControl` |
@@ -144,8 +144,14 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 | `DsNavigationShell` | [`navigation-shell.md`](docs/components/navigation-shell.md) | ✅ Lote 3 |
 | `DsTabs` | [`tabs.md`](docs/components/tabs.md) | ✅ Lote 3 |
 | `DsCard` | [`card.md`](docs/components/card.md) | ✅ Lote 3 |
-| Região de status, Alert, Toast, Dialog, BottomSheet, Badge, EmptyState, loading, sessão | — | Lote 4 |
-| ListItem, lista paginada, lista com busca, DateField, FileUpload, Chart | — | Lote 5 |
+| `DsAlert`, `DsLiveText` | [`alert.md`](docs/components/alert.md) | ✅ Lote 4 |
+| `showDsToast` | [`toast.md`](docs/components/toast.md) | ✅ Lote 4 |
+| `showDsConfirm`, `showDsSheet` | [`modal.md`](docs/components/modal.md) | ✅ Lote 4 |
+| `DsBadge` | [`badge.md`](docs/components/badge.md) | ✅ Lote 4 |
+| `DsEmptyState` | [`empty-state.md`](docs/components/empty-state.md) | ✅ Lote 4 |
+| `DsLoadable`, `DsSpinner`, `DsSkeleton` | [`loading.md`](docs/components/loading.md) | ✅ Lote 4 |
+| `DsSessionTimeout` | [`session-timeout.md`](docs/components/session-timeout.md) | ✅ Lote 4 |
+| ListItem, lista paginada, lista com busca, DateField, FileUpload, barra de progresso, Chart | — | Lote 5 |
 
 Enquanto o componente não existe, use o widget do Flutter com os tokens e as regras da §10. O `DsThemes` já colore os widgets do Material, mas só `AppBar`, `Card`, `Divider` e `Tooltip` seguem a forma do DS.
 
@@ -186,7 +192,10 @@ Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.
 ### 10.4 Retorno e mensagens (5.1.1.20)
 
 - Toda ação tem retorno visível **e** lido pelo leitor de tela.
-- Mensagem que surge sem foco: `Semantics(liveRegion: true)` num widget que já está na tela. **NUNCA** `SemanticsService.announce`: obsoleto no Flutter e desaconselhado pelo Android.
+- Ação concluída: `showDsToast`. Erro ou aviso: `DsAlert`, com `announce: true` se surgiu depois de uma ação. Contagem e resultado: `DsLiveText`.
+- **NUNCA** `SnackBar`, `AlertDialog`, `showDialog`, `showModalBottomSheet` ou `Semantics(liveRegion:)` direto numa tela, nem `SemanticsService.announce` (obsoleto e desaconselhado pelo Android).
+- Ação sem volta: `showDsConfirm`. Se dá para desfazer, faça e ofereça "Desfazer".
+- Carregamento de conteúdo: `DsLoadable`.
 - Loading em botão: `loading` + `loadingLabel`.
 - Mensagem com ação ("Desfazer") **NUNCA** some sozinha.
 - Vibração e som só reforçam.
@@ -199,7 +208,7 @@ Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.
 
 ### 10.6 Tempo, notificações e interrupções
 
-- Limite de tempo: ver 5.1.2.6 na matriz. Avise antes de encerrar a sessão, com "Continuar conectado".
+- Sessão com limite de tempo: `DsSessionTimeout` (5.1.2.6). O app guarda o que estava sendo preenchido.
 - Peça a permissão de notificação quando ela fizer sentido, nunca na abertura; ofereça a escolha no app (5.1.2.3).
 - **NUNCA** modal espontâneo (promoção, avaliação, novidades) durante uma tarefa.
 

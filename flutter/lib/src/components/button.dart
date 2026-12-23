@@ -110,7 +110,7 @@ class DsButton extends StatelessWidget {
       if (loading) loadingLabel,
     ].join(', ');
 
-    return Semantics(
+    final button = Semantics(
       container: true,
       button: !opensExternally,
       link: opensExternally,
@@ -191,6 +191,14 @@ class DsButton extends StatelessWidget {
           );
         },
       ),
+    );
+    if (fullWidth) return button;
+    // Num pai que estica, fica do tamanho do rótulo e alinhado ao texto.
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: button,
     );
   }
 }

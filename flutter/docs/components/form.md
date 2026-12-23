@@ -76,6 +76,8 @@ _form.currentState!.showErrors({
 });
 ```
 
+Erro que não é de um campo (sem conexão, servidor fora): `DsAlert(tone: DsTone.danger, announce: true)` logo acima do botão de envio.
+
 `reset()` volta tudo ao valor inicial.
 
 ## Mensagens

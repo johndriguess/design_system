@@ -22,7 +22,7 @@ Requer Flutter 3.35 ou mais novo.
        git:
          url: https://github.com/johndriguess/design_system.git
          path: flutter
-         ref: flutter-v0.3.0
+         ref: flutter-v0.4.0
    ```
 
 2. Traga as regras e os modelos para o app, em `docs/design_system/` (repita a cada troca de versão):
@@ -86,5 +86,5 @@ cd ../kitchen-sink && npm run flutter-colors
 - [ ] Conferir a matriz com o texto oficial da NBR 17060
 - [x] Lote 2: formulários
 - [x] Lote 3: estrutura e navegação
-- [ ] Lote 4: retorno, dialogs e sheets
-- [ ] Lote 5: listas, lista com busca, datas, upload e gráficos
+- [x] Lote 4: retorno, dialogs e sheets
+- [ ] Lote 5: listas, lista com busca, datas, upload com barra de progresso e gráficos

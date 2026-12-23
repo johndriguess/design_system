@@ -2,6 +2,31 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · [SemVer](https://semver.org/lang/pt-BR/). Versões e tags (`flutter-vX.Y.Z`) independentes do pacote web. Versão que pede ação no app abre com **Como migrar**.
 
+## [0.4.0] - 2026-12-23
+
+Lote 4: retorno, modais, carregamento e sessão.
+
+### Como migrar
+
+Nada para de compilar. Troque a tag, rode `dart run design_system:docs` e, tela a tela:
+
+1. `SnackBar` → `showDsToast`. Se era erro → `DsAlert`.
+2. `AlertDialog` → `showDsConfirm`; `showModalBottomSheet` → `showDsSheet`.
+3. `Semantics(liveRegion:)` → `DsLiveText` ou `DsAlert(announce: true)`.
+4. Confira telas em que um `DsButton` sem `fullWidth` aparecia centralizado: agora ele fica à esquerda. Para centralizar, envolva em `Center`.
+5. Nos seus testes, troque `getSemantics(find.byType(DsButton))` por `getSemantics(find.bySemanticsLabel('…'))`: o widget raiz do botão mudou, o que o leitor recebe não.
+
+### Adicionado
+
+- `DsAlert`, `DsLiveText`, `showDsToast`, `showDsConfirm`, `showDsSheet`, `DsBadge`, `DsEmptyState`, `DsLoadable`, `DsSpinner`, `DsSkeleton`, `DsSessionTimeout`, com specs.
+- `count` e `countLabel` em `DsDestination`.
+- `example/`: tela "Retorno e mensagens"; em Faturas, atualizar, excluir com confirmação e lista vazia.
+
+### Mudado
+
+- `DsButton` sem `fullWidth` não estica a área de toque nem centraliza num pai que estica.
+- A lista do `DsSelect` usa a base do `showDsSheet`: rola inteira e leva o nome do campo. O foco do leitor volta uma vez só ao fechar.
+
 ## [0.3.0] - 2026-12-23
 
 Lote 3: estrutura e navegação.

@@ -172,10 +172,16 @@ abstract class DsChoiceFieldState<T> extends DsFormFieldState<T> {
 }
 
 /// Junta frases com ponto, sem repetir o que já existe no fim de cada uma.
-String dsSentences(List<String?> parts) => [
-  for (final p in parts)
-    if (p != null) p.endsWith('.') ? p.substring(0, p.length - 1) : p,
-].join('. ');
+String dsSentences(List<String?> parts) {
+  final out = StringBuffer();
+  for (final p in parts.nonNulls) {
+    if (out.isNotEmpty) {
+      out.write(RegExp(r'[.?!]$').hasMatch(out.toString()) ? ' ' : '. ');
+    }
+    out.write(p);
+  }
+  return out.toString().replaceFirst(RegExp(r'\.$'), '');
+}
 
 /// Rótulo, ajuda e erro acima do controle, nesta ordem (5.1.1.11).
 ///

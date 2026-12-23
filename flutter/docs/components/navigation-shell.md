@@ -24,6 +24,7 @@ O componente é controlado. Com `go_router`, passe o `navigationShell` em `child
 - Os mesmos destinos, na mesma ordem, em todo o app. Com 1 ou 2 áreas, não use: basta uma tela inicial.
 - `label` igual ao título da tela do destino.
 - Destino é lugar, nunca ação: "Criar fatura" fica na tela.
+- Pendências: `count` e `countLabel` no destino ("Faturas, 3 vencidas, 2 de 3"). Acima de 9 mostra "9+". Passe `countLabel` mesmo com `count: 0`: o espaço fica reservado e a barra não muda de forma quando chega uma pendência.
 - Ao trocar de destino, **mantenha** o estado da tela anterior.
 - `onSelected` também é chamado no destino atual: use para voltar à raiz dele ou não faça nada.
 

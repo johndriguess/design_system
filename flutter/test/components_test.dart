@@ -93,7 +93,14 @@ void main() {
       ),
     );
     expect(
-      t.getSemantics(find.byType(DsButton)),
+      t.getSemantics(
+        find
+            .descendant(
+              of: find.byType(DsButton),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      ),
       isSemantics(
         label: 'Excluir fatura 1234',
         isButton: true,
@@ -138,7 +145,14 @@ void main() {
     expect(focus.hasFocus, isTrue);
     expect(t.getSize(find.byType(DsButton)), size);
     expect(
-      t.getSemantics(find.byType(DsButton)),
+      t.getSemantics(
+        find
+            .descendant(
+              of: find.byType(DsButton),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      ),
       isSemantics(
         label: 'Salvar alterações, Salvando alterações',
         isLiveRegion: true,
@@ -182,7 +196,14 @@ void main() {
       app(const DsButton(label: 'Criar fatura', onPressed: null)),
     );
     expect(
-      t.getSemantics(find.byType(DsButton)),
+      t.getSemantics(
+        find
+            .descendant(
+              of: find.byType(DsButton),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      ),
       isSemantics(
         label: 'Criar fatura',
         isButton: true,
@@ -296,5 +317,25 @@ void main() {
       await t.pump();
       expect(ring.first, _paintsRing(color));
     }
+  });
+
+  testWidgets('sem fullWidth, não estica nem centraliza num pai que estica', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DsButton(label: 'Ver', onPressed: () {}),
+            DsButton(label: 'Criar', fullWidth: true, onPressed: () {}),
+          ],
+        ),
+      ),
+    );
+    final small = tester.getRect(find.byType(AnimatedContainer).first);
+    final full = tester.getRect(find.byType(AnimatedContainer).last);
+    expect(small.left, full.left);
+    expect(small.width, lessThan(full.width / 2));
   });
 }

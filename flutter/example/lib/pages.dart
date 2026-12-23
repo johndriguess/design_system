@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'feedback_page.dart';
 import 'form_page.dart';
 import 'invoices.dart';
 import 'settings.dart';
@@ -53,6 +54,8 @@ class _HomePageState extends State<HomePage> {
         label: 'Faturas',
         icon: Icons.receipt_long_outlined,
         selectedIcon: Icons.receipt_long,
+        count: 1,
+        countLabel: 'vencida',
       ),
       DsDestination(
         label: 'Ajustes',
@@ -82,6 +85,7 @@ class StartPage extends StatelessWidget {
           for (final (label, page) in const [
             ('Botões', ButtonsPage()),
             ('Formulário', FormPage()),
+            ('Retorno e mensagens', FeedbackPage()),
             ('Cores', ColorsPage()),
             ('Tipografia', TypographyPage()),
             ('Auditoria de contraste', AuditPage()),

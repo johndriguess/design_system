@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../components/badge.dart';
 import '../components/pressable.dart';
+import '../components/tone.dart';
 import '../theme/ds_surface.dart';
 import '../theme/ds_theme.dart';
 import '../tokens/ds_metrics.dart';
@@ -13,7 +15,12 @@ class DsDestination {
     required this.label,
     required this.icon,
     this.selectedIcon,
-  });
+    this.count = 0,
+    this.countLabel,
+  }) : assert(
+         count == 0 || countLabel != null,
+         'countLabel diz o que é contado: "faturas em atraso".',
+       );
 
   /// Uma palavra, igual ao título da tela. Até 12 letras com 3 destinos, até 8
   /// com 4 ou 5.
@@ -22,6 +29,11 @@ class DsDestination {
 
   /// Versão preenchida do ícone.
   final IconData? selectedIcon;
+
+  /// Pendências no destino. Zero não aparece; acima de 9 mostra "9+", e o
+  /// leitor diz o número inteiro.
+  final int count;
+  final String? countLabel;
 }
 
 /// Navegação principal, embaixo e igual em todo o app (NBR 17060, 5.1.1.6 e
@@ -141,15 +153,28 @@ class _Bar extends StatelessWidget {
   }
 
   bool _labelsFit(BuildContext context, double width) {
-    final style = DefaultTextStyle.of(
-      context,
-    ).style.merge(DsTheme.of(context).text.sm.semibold);
+    final text = DsTheme.of(context).text;
+    final base = DefaultTextStyle.of(context).style;
+    final style = base.merge(text.sm.semibold);
     final painter = TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     );
     try {
+      painter
+        ..text = TextSpan(text: '9+', style: base.merge(text.xs.medium.tabular))
+        ..layout();
+      final iconWithCount =
+          painter.textScaler.scale(DsSize.iconLg) +
+          DsSpace.s1 +
+          painter.width +
+          2 * DsSpace.s2;
       return shell.destinations.every((d) {
+        // Conta quem pode ter contagem, mesmo zerada: a barra não muda de
+        // forma quando chega uma pendência.
+        if (d.countLabel != null && iconWithCount > width - 2 * DsSpace.s1) {
+          return false;
+        }
         painter
           ..text = TextSpan(text: d.label, style: style)
           ..layout();
@@ -186,7 +211,12 @@ class _Item extends StatelessWidget {
       container: true,
       button: true,
       selected: selected,
-      label: '${destination.label}, $position',
+      label: [
+        destination.label,
+        if (destination.count > 0)
+          '${destination.count} ${destination.countLabel}',
+        position,
+      ].join(', '),
       // A borda e o peso marcam o atual sem depender da cor (5.1.1.18).
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -216,19 +246,25 @@ class _Item extends StatelessWidget {
                   spacing: DsSpace.s1,
                   children: [
                     if (showIcon)
-                      Icon(
-                        selected
-                            ? destination.selectedIcon ?? destination.icon
-                            : destination.icon,
-                        size: DsSize.iconLg,
-                        applyTextScaling: true,
-                        color: color,
+                      _WithCount(
+                        destination.count,
+                        Icon(
+                          selected
+                              ? destination.selectedIcon ?? destination.icon
+                              : destination.icon,
+                          size: DsSize.iconLg,
+                          applyTextScaling: true,
+                          color: color,
+                        ),
                       ),
-                    Text(
-                      destination.label,
-                      textAlign: TextAlign.center,
-                      style: (selected ? ds.text.sm.semibold : ds.text.sm)
-                          .copyWith(color: color),
+                    _WithCount(
+                      showIcon ? 0 : destination.count,
+                      Text(
+                        destination.label,
+                        textAlign: TextAlign.center,
+                        style: (selected ? ds.text.sm.semibold : ds.text.sm)
+                            .copyWith(color: color),
+                      ),
                     ),
                   ],
                 ),
@@ -239,4 +275,25 @@ class _Item extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Contagem ao lado do ícone ou, sem ícone, do rótulo.
+class _WithCount extends StatelessWidget {
+  const _WithCount(this.count, this.child);
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => count == 0
+      ? child
+      : Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: DsSpace.s1,
+          children: [
+            child,
+            DsBadge(count > 9 ? '9+' : '$count', tone: DsTone.danger),
+          ],
+        );
 }

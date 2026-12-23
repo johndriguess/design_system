@@ -12,9 +12,10 @@ void main() {
 
   const pages = {
     'Início': null,
-    'Faturas': 'Faturas, 2 de 3',
+    'Faturas': 'Faturas, 1 vencida, 2 de 3',
     'Botões': 'Botões',
     'Formulário': 'Formulário',
+    'Retorno': 'Retorno e mensagens',
     'Cores': 'Cores',
     'Tipografia': 'Tipografia',
     'Auditoria': 'Auditoria de contraste',
@@ -115,7 +116,7 @@ void main() {
     }
 
     await tester.pumpWidget(const KitchenSink(initial: Settings(textScale: 2)));
-    await tester.tap(find.bySemanticsLabel('Faturas, 2 de 3'));
+    await tester.tap(find.bySemanticsLabel('Faturas, 1 vencida, 2 de 3'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Fatura 1048'));
     await tester.pumpAndSettle();
@@ -134,6 +135,39 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Fechar'));
     await tester.pumpAndSettle();
     expect(find.text('Fatura 1048'), findsOne);
+    handle.dispose();
+  });
+
+  testWidgets('faturas: atualizar, excluir todas e ver a lista vazia', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(const KitchenSink());
+    await tester.tap(find.bySemanticsLabel('Faturas, 1 vencida, 2 de 3'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Atualizar faturas'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Atualizando faturas'), findsOne);
+    expect(find.text('Fatura 1048'), findsOne, reason: 'conteúdo continua');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('3 faturas'), findsOne);
+
+    for (final n in ['1048', '1047', '1046']) {
+      await tester.tap(find.text('Fatura $n'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluir fatura'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Excluir fatura').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Fatura $n excluída'), findsOne);
+    }
+    expect(find.text('Nenhuma fatura'), findsOne);
+    expect(tester.takeException(), isNull);
     handle.dispose();
   });
 }

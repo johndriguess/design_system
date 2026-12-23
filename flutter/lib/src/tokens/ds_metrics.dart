@@ -32,6 +32,9 @@ abstract final class DsSize {
 
   /// Largura máxima de formulário e de texto corrido em tablet.
   static const double formMaxWidth = 640;
+
+  /// Largura máxima de confirmação.
+  static const double dialogMaxWidth = 448;
 }
 
 /// Durações e curvas.

@@ -793,6 +793,16 @@ void main() {
         data(t, button),
         isSemantics(isButton: true, value: 'Caixa', hasTapAction: true),
       );
+      // O motor avisa onde o leitor está; o Navigator devolve ao fechar.
+      final nodeId = t.getSemantics(button).id;
+      await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+        SystemChannels.accessibility.name,
+        SystemChannels.accessibility.codec.encodeMessage({
+          'type': 'didGainFocus',
+          'nodeId': nodeId,
+        }),
+        (_) {},
+      );
       await t.tap(button);
       await t.pumpAndSettle();
       expect(find.bySemanticsLabel('Fechar'), findsOne);
@@ -806,7 +816,9 @@ void main() {
       await t.tap(find.text('Itaú'));
       await t.pumpAndSettle();
       expect(chosen, '341');
+      await t.pump(const Duration(seconds: 1));
       expect(data(t, button), isSemantics(value: 'Itaú'));
+      expect(t.getSemantics(button).id, nodeId);
       final focus = events.where((e) => e['type'] == 'focus').single;
       expect(focus['nodeId'], t.getSemantics(button).id);
       handle.dispose();
