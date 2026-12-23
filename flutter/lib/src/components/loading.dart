@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 
 import '../theme/ds_theme.dart';
 import '../tokens/ds_metrics.dart';
+import 'spoken.dart';
 
 /// Texto visível que muda sem receber foco e é dito pelo leitor de tela
 /// (NBR 17060, 5.1.1.20): "12 faturas encontradas". Spec:
 /// `docs/components/loading.md`.
 ///
-/// Deixe **sempre montado** e troque o [text]; `null` não ocupa espaço.
+/// Deixe **sempre montado** e troque o [text]; `null` não ocupa espaço. É dito
+/// quando muda, não quando a tela abre.
 class DsLiveText extends StatelessWidget {
   const DsLiveText(this.text, {super.key}) : _spinning = false;
 
@@ -19,21 +21,17 @@ class DsLiveText extends StatelessWidget {
   final bool _spinning;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    liveRegion: true,
-    label: text,
+  Widget build(BuildContext context) => DsSpoken(
+    text: text,
     child: text == null
         ? null
-        : ExcludeSemantics(
-            child: _spinning
-                ? DsSpinner(label: text!)
-                : Text(
-                    text!,
-                    style: DsTheme.of(context).text.base.copyWith(
-                      color: DsTheme.of(context).colors.textSecondary,
-                    ),
-                  ),
+        : _spinning
+        ? DsSpinner(label: text!)
+        : Text(
+            text!,
+            style: DsTheme.of(context).text.base.copyWith(
+              color: DsTheme.of(context).colors.textSecondary,
+            ),
           ),
   );
 }

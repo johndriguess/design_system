@@ -6,6 +6,7 @@ import '../form/option_row.dart';
 import '../theme/ds_theme.dart';
 import '../tokens/ds_metrics.dart';
 import 'pressable.dart';
+import 'spoken.dart';
 
 /// Configuração com efeito **imediato**. Spec: `docs/components/switch.md`.
 ///
@@ -65,13 +66,9 @@ class DsSwitch extends StatelessWidget {
             ),
           ),
         ),
-        Semantics(
-          container: true,
-          liveRegion: true,
-          label: error == null ? null : 'Erro: $error',
-          child: error == null
-              ? null
-              : ExcludeSemantics(child: DsErrorText(error!)),
+        DsSpoken(
+          text: error == null ? null : 'Erro: $error',
+          child: error == null ? null : DsErrorText(error!),
         ),
       ],
     );

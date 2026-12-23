@@ -23,6 +23,9 @@ Requer Flutter 3.35 ou mais novo.
          url: https://github.com/johndriguess/design_system.git
          path: flutter
          ref: flutter-v0.4.0
+
+   flutter:
+     uses-material-design: true # sem isto, os ícones somem
    ```
 
 2. Traga as regras e os modelos para o app, em `docs/design_system/` (repita a cada troca de versão):

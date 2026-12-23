@@ -4,7 +4,7 @@
 
 Avisa **antes** de a sessão expirar e deixa continuar. Melhor ainda é não ter limite ou renovar sozinho enquanto a pessoa usa o app.
 
-Envolva a área logada, abaixo do `MaterialApp`:
+Envolva a área logada dentro de uma rota, como a `home`. **NUNCA** em `MaterialApp.builder`, que fica acima do `Navigator`:
 
 ```dart
 DsSessionTimeout(
@@ -30,6 +30,7 @@ DsSessionTimeout(
 
 ## O que é do app (5.1.2.6)
 
+- Em `onExpire` e `onSignOut`, **tirar todas as rotas** (`Navigator.pushAndRemoveUntil(context, login, (_) => false)`). Só trocar a `home` deixaria um sheet da área logada por cima do login.
 - Permitir renovar **ao menos 10 vezes**.
 - Em `onExpire`, **guardar** o que estava sendo preenchido e devolver depois do login. **NUNCA** guarde senha ou cartão.
 - `warnBefore` **NUNCA** menor que 20 s.

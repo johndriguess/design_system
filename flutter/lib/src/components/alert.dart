@@ -5,6 +5,7 @@ import '../theme/ds_theme.dart';
 import '../tokens/ds_metrics.dart';
 import '../tokens/ds_typography.dart';
 import 'icon_button.dart';
+import 'spoken.dart';
 import 'tone.dart';
 
 /// Aviso dentro da tela, que continua visível. Spec: `docs/components/alert.md`.
@@ -57,43 +58,41 @@ class DsAlert extends StatelessWidget {
             spacing: DsSpace.s2,
             children: [
               Expanded(
-                child: Semantics(
-                  container: true,
-                  liveRegion: announce,
-                  label: '${tone.spoken}: ${dsSentences([title, message])}',
-                  child: ExcludeSemantics(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: DsSpace.s2,
-                      children: [
-                        Icon(
-                          tone.icon,
-                          size: DsSize.iconLg,
-                          applyTextScaling: true,
-                          color: tone.solid(c),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (title != null)
-                                Text(
-                                  title!,
-                                  style: ds.text.base.semibold.copyWith(
-                                    color: c.textPrimary,
-                                  ),
-                                ),
+                child: DsSpoken(
+                  text: '${tone.spoken}: ${dsSentences([title, message])}',
+                  enabled: announce,
+                  onMount: true,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: DsSpace.s2,
+                    children: [
+                      Icon(
+                        tone.icon,
+                        size: DsSize.iconLg,
+                        applyTextScaling: true,
+                        color: tone.solid(c),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (title != null)
                               Text(
-                                message,
-                                style: ds.text.base.copyWith(
+                                title!,
+                                style: ds.text.base.semibold.copyWith(
                                   color: c.textPrimary,
                                 ),
                               ),
-                            ],
-                          ),
+                            Text(
+                              message,
+                              style: ds.text.base.copyWith(
+                                color: c.textPrimary,
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

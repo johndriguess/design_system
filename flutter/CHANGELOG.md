@@ -26,6 +26,7 @@ Nada para de compilar. Troque a tag, rode `dart run design_system:docs` e, tela 
 
 - `DsButton` sem `fullWidth` não estica a área de toque nem centraliza num pai que estica.
 - A lista do `DsSelect` usa a base do `showDsSheet`: rola inteira e leva o nome do campo. O foco do leitor volta uma vez só ao fechar.
+- O erro do `DsSwitch` é dito quando surge, e não de novo ao voltar para a tela.
 
 ## [0.3.0] - 2026-12-23
 

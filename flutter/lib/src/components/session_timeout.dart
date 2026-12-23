@@ -12,7 +12,7 @@ import 'tone.dart';
 /// Avisa antes de a sessão expirar e deixa continuar (NBR 17060, 5.1.2.6).
 /// Spec: `docs/components/session-timeout.md`.
 ///
-/// Envolve a área logada, abaixo do `MaterialApp`.
+/// Envolve a área logada, dentro de uma rota (não em `MaterialApp.builder`).
 class DsSessionTimeout extends StatefulWidget {
   const DsSessionTimeout({
     super.key,

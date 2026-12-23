@@ -82,6 +82,25 @@ List<String> live(WidgetTester t) => [
     if (n.label.isNotEmpty) n.label,
 ];
 
+/// Troca os textos da tela sem trocar a rota.
+class _Values extends InheritedWidget {
+  const _Values({
+    required this.text,
+    required this.failed,
+    required super.child,
+  });
+
+  final String text;
+  final bool failed;
+
+  static _Values of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_Values>()!;
+
+  @override
+  bool updateShouldNotify(_Values old) =>
+      old.text != text || old.failed != failed;
+}
+
 void main() {
   group('diretrizes', () {
     for (final (name, brand) in [('padrão', const DsBrand()), ('B', brandB)]) {
@@ -213,6 +232,68 @@ void main() {
       expect(find.semantics.byLabel('Faturas, 12 vencidas, 2 de 3'), findsOne);
       handle.dispose();
     });
+  });
+
+  testWidgets('fala quando surge ou muda, não ao abrir nem ao voltar', (
+    t,
+  ) async {
+    final handle = t.ensureSemantics();
+    final key = GlobalKey<NavigatorState>();
+    Widget build(String text, {bool failed = false}) => MaterialApp(
+      navigatorKey: key,
+      theme: DsThemes().light,
+      home: _Values(
+        text: text,
+        failed: failed,
+        child: Builder(
+          builder: (context) {
+            final v = _Values.of(context);
+            return DsScreen(
+              title: 'Faturas',
+              children: [
+                DsLiveText(v.text),
+                DsLoadable(
+                  loading: false,
+                  loadingLabel: 'Carregando',
+                  summary: 'Total: ${v.text}',
+                  child: null,
+                ),
+                if (v.failed)
+                  const DsAlert(
+                    tone: DsTone.danger,
+                    message: 'Sem conexão.',
+                    announce: true,
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+
+    await t.pumpWidget(build('3 faturas'));
+    expect(live(t), isEmpty, reason: 'ao abrir');
+    await t.pumpWidget(build('2 faturas', failed: true));
+    expect(live(t), ['2 faturas', 'Total: 2 faturas', 'Erro: Sem conexão']);
+    await t.pump(const Duration(milliseconds: 1100));
+    expect(live(t), isEmpty);
+
+    unawaited(
+      key.currentState!.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const DsScreen(title: 'Fatura', children: []),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    key.currentState!.pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 100));
+    expect(live(t), isEmpty, reason: 'ao voltar');
+    await t.pumpAndSettle();
+    expect(find.semantics.byLabel('Erro: Sem conexão'), findsOne);
+    expect(live(t), isEmpty);
+    handle.dispose();
   });
 
   group('contagem na navegação', () {

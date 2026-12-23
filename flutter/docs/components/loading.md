@@ -21,7 +21,7 @@ DsLoadable(
 | Parâmetro | Regra |
 |---|---|
 | `loadingLabel` | Gerúndio + objeto |
-| `summary` | O que chegou. Fica visível e é falado. `null` se falhou |
+| `summary` | O que chegou. Fica visível e é falado quando muda, não ao abrir a tela já carregada. `null` se falhou |
 | `placeholder` | Só na primeira carga. Padrão: `DsSkeleton` |
 | `child` | `null` até a primeira carga. Ao recarregar, **mantenha** o conteúdo anterior |
 
@@ -35,4 +35,5 @@ DsLoadable(
 
 - [x] Carga de 200 ms não mostra indicador
 - [x] Fala a espera e depois o resultado, no mesmo lugar
+- [x] Não fala ao abrir a tela já carregada nem ao voltar para ela
 - [x] Ao recarregar, o conteúdo continua
