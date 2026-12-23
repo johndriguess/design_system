@@ -1,6 +1,6 @@
 # DESIGN_SYSTEM.md (Flutter)
 
-> Versão `0.1.0` · Stack: Flutter · Idioma das interfaces: pt-BR
+> Versão `0.2.0` · Stack: Flutter · Idioma das interfaces: pt-BR
 > Conformidade obrigatória: **ABNT NBR 17060:2022**, todos os 37 requisitos, com as recomendações marcadas ✓ em [`docs/NBR17060_CONFORMIDADE.md`](docs/NBR17060_CONFORMIDADE.md).
 
 Este arquivo é escrito para **agentes de IA** que geram telas de app. Princípios, cores, tipografia e microcopy são os mesmos do design system web (`../DESIGN_SYSTEM.md`, no repositório); aqui estão completos para uso no app.
@@ -132,10 +132,14 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 |---|---|---|
 | `DsButton`, `DsIconButton` | [`button.md`](docs/components/button.md) | ✅ Lote 1 |
 | `DsHeading` | [`heading.md`](docs/components/heading.md) | ✅ Lote 1 |
-| FormField, Input, Checkbox, Radio, Switch, Select | — | Lote 2 |
+| `DsForm` | [`form.md`](docs/components/form.md) | ✅ Lote 2 |
+| `DsTextField` | [`text-field.md`](docs/components/text-field.md) | ✅ Lote 2 |
+| `DsCheckbox`, `DsCheckboxGroup`, `DsRadioGroup` | [`checkbox-radio.md`](docs/components/checkbox-radio.md) | ✅ Lote 2 |
+| `DsSelect` | [`select.md`](docs/components/select.md) | ✅ Lote 2 |
+| `DsSwitch` | [`switch.md`](docs/components/switch.md) | ✅ Lote 2 |
 | Tela, AppBar, BottomNav, Tabs, Card | — | Lote 3 |
 | Região de status, Alert, Toast, Dialog, BottomSheet, Badge, EmptyState, loading, sessão | — | Lote 4 |
-| ListItem, lista paginada, DateField, FileUpload, Chart | — | Lote 5 |
+| ListItem, lista paginada, lista com busca, DateField, FileUpload, Chart | — | Lote 5 |
 
 Enquanto o componente não existe, use o widget do Flutter com os tokens e as regras da §10. O `DsThemes` já colore os widgets do Material, mas só `AppBar`, `Card`, `Divider` e `Tooltip` seguem a forma do DS.
 
@@ -160,13 +164,15 @@ Enquanto o componente não existe, use o widget do Flutter com os tokens e as re
 
 ### 10.3 Formulários
 
+Todo formulário com envio usa `DsForm` e os campos do pacote, que já cumprem as regras abaixo. **NUNCA** `TextField`, `TextFormField`, `Form.validate()`, `Checkbox`, `Radio`, `Switch` ou `DropdownButton` do Flutter numa tela.
+
 Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.11, 5.1.1.12).
 
 - Rótulo sempre visível, acima do campo. **NUNCA** `hintText` ou rótulo flutuante no lugar dele. Em rádio e checkbox, à direita.
-- "(obrigatório)" em texto no rótulo.
-- `keyboardType`, `textInputAction` e `autofillHints` corretos (5.1.1.13).
+- Campo obrigatório: `requiredMessage`, que também põe "(obrigatório)" no rótulo.
+- `type` certo para o dado: define teclado e preenchimento automático (5.1.1.13).
 - Formato esperado na ajuda visível (5.1.1.14).
-- Valida no envio. **NUNCA** a cada tecla, **NUNCA** desabilitando o botão de envio.
+- Valida no envio e, depois, ao sair do campo editado. **NUNCA** a cada tecla, **NUNCA** desabilitando o botão de envio.
 - Erro em texto junto ao campo, dizendo como corrigir; o foco vai ao primeiro campo com erro e nada digitado se perde (5.1.2.15).
 - **NUNCA** envie ou navegue sozinho ao preencher o último campo, inclusive em código por SMS (5.1.2.10).
 - Permitir colar e gerenciador de senhas. Campo de senha com "Mostrar senha".

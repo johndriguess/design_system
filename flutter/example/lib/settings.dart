@@ -53,70 +53,40 @@ class SettingsPage extends StatelessWidget {
     return DemoPage(
       title: 'Ajustes',
       children: [
-        _Choice(
-          title: 'Tema',
-          options: {
-            'Do aparelho': ThemeMode.system,
-            'Claro': ThemeMode.light,
-            'Escuro': ThemeMode.dark,
-          },
-          value: s.mode,
+        DsRadioGroup(
+          label: 'Tema',
+          options: const [
+            DsOption(ThemeMode.system, 'Do aparelho'),
+            DsOption(ThemeMode.light, 'Claro'),
+            DsOption(ThemeMode.dark, 'Escuro'),
+          ],
+          initialValue: s.mode,
           onChanged: (v) => set(mode: v),
         ),
-        _Choice(
-          title: 'Marca',
-          options: const {'Padrão': false, 'Marca B': true},
-          value: s.brandB,
+        DsRadioGroup(
+          label: 'Marca',
+          options: const [DsOption(false, 'Padrão'), DsOption(true, 'Marca B')],
+          initialValue: s.brandB,
           onChanged: (v) => set(brandB: v),
         ),
-        _Choice(
-          title: 'Alto contraste',
-          options: const {'Do aparelho': false, 'Sempre': true},
+        DsRadioGroup(
+          label: 'Tamanho do texto',
+          options: const [
+            DsOption(0.0, 'Do aparelho'),
+            DsOption(1.0, '100%'),
+            DsOption(1.5, '150%'),
+            DsOption(2.0, '200%'),
+          ],
+          initialValue: s.textScale ?? 0.0,
+          onChanged: (v) => set(textScale: () => v == 0 ? null : v),
+        ),
+        DsSwitch(
+          label: 'Alto contraste',
+          description: 'Desligado, segue o ajuste do aparelho',
           value: s.highContrast,
           onChanged: (v) => set(highContrast: v),
-        ),
-        _Choice<double?>(
-          title: 'Tamanho do texto',
-          options: const {
-            'Do aparelho': null,
-            '100%': 1,
-            '150%': 1.5,
-            '200%': 2,
-          },
-          value: s.textScale,
-          onChanged: (v) => set(textScale: () => v),
         ),
       ],
     );
   }
-}
-
-/// Escolha única provisória, até o Radio do lote de formulários. O item
-/// marcado leva ícone, não só cor (NBR 17060, 5.1.1.18).
-class _Choice<T> extends StatelessWidget {
-  const _Choice({
-    required this.title,
-    required this.options,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String title;
-  final Map<String, T> options;
-  final T value;
-  final ValueChanged<T> onChanged;
-
-  @override
-  Widget build(BuildContext context) => DemoSection(
-    title: title,
-    children: [
-      for (final MapEntry(:key, value: option) in options.entries)
-        DsButton(
-          label: key,
-          semanticContext: option == value ? 'selecionado' : null,
-          icon: option == value ? Icons.check : null,
-          onPressed: () => onChanged(option),
-        ),
-    ],
-  );
 }

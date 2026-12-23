@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
+import 'form_page.dart';
 import 'settings.dart';
 
 /// Moldura das telas de demonstração.
@@ -80,6 +81,7 @@ class HomePage extends StatelessWidget {
         children: [
           for (final (label, page) in const [
             ('Botões', ButtonsPage()),
+            ('Formulário', FormPage()),
             ('Cores', ColorsPage()),
             ('Tipografia', TypographyPage()),
             ('Auditoria de contraste', AuditPage()),

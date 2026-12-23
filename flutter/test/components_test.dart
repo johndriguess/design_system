@@ -4,25 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'brand_b.dart';
-
-Widget app(
-  Widget child, {
-  DsBrand brand = const DsBrand(),
-  ThemeMode mode = ThemeMode.light,
-}) {
-  final themes = DsThemes(brand);
-  return MaterialApp(
-    theme: themes.light,
-    darkTheme: themes.dark,
-    themeMode: mode,
-    home: Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: child,
-      ),
-    ),
-  );
-}
+import 'helpers.dart';
 
 Widget gallery() => Column(
   crossAxisAlignment: CrossAxisAlignment.start,

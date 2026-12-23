@@ -13,6 +13,7 @@ void main() {
   const pages = {
     'Início': null,
     'Botões': 'Botões',
+    'Formulário': 'Formulário',
     'Cores': 'Cores',
     'Tipografia': 'Tipografia',
     'Auditoria': 'Auditoria de contraste',
@@ -57,4 +58,39 @@ void main() {
       }
     }
   }
+
+  testWidgets('formulário: erro, correção e envio', (tester) async {
+    tester.view.physicalSize = const Size(360, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const KitchenSink());
+    await tester.tap(find.text('Formulário'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Criar cobrança'));
+    await tester.pumpAndSettle();
+    expect(find.text('Informe o nome do cliente'), findsOne);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Mariana Alves Costa');
+    await tester.enterText(fields.at(1), '12345678909');
+    await tester.enterText(fields.at(2), 'mariana@exemplo.com.br');
+    await tester.enterText(fields.at(3), '1.250,00');
+    await tester.tap(find.text('Selecione'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Caixa'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Pix', findRichText: true));
+    await tester.tap(
+      find.text(
+        'Confirmo os dados da cobrança (obrigatório)',
+        findRichText: true,
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('Criar cobrança'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.error_outline), findsNothing);
+    expect(find.text('Cobrança criada para Mariana Alves Costa.'), findsOne);
+    expect(find.text('123.456.789-09'), findsOne);
+  });
 }
