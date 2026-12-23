@@ -7,32 +7,35 @@ Contêiner de **todo** formulário com botão de envio. Coloca um campo por linh
 ```dart
 final _form = GlobalKey<DsFormState>();
 
-SingleChildScrollView(
-  child: DsForm(
-    key: _form,
-    children: [
-      DsTextField(
-        label: 'CPF',
-        name: 'cpf',
-        help: 'Com ou sem pontuação',
-        type: DsTextFieldType.cpf,
-        requiredMessage: 'Informe o CPF',
-        controller: _cpf,
-      ),
-      DsButton(
-        label: 'Salvar cadastro',
-        variant: DsButtonVariant.primary,
-        fullWidth: true,
-        onPressed: () {
-          if (_form.currentState!.submit()) salvar();
-        },
-      ),
-    ],
-  ),
+DsScreen(
+  title: 'Cadastro',
+  children: [
+    DsForm(
+      key: _form,
+      children: [
+        DsTextField(
+          label: 'CPF',
+          name: 'cpf',
+          help: 'Com ou sem pontuação',
+          type: DsTextFieldType.cpf,
+          requiredMessage: 'Informe o CPF',
+          controller: _cpf,
+        ),
+        DsButton(
+          label: 'Salvar cadastro',
+          variant: DsButtonVariant.primary,
+          fullWidth: true,
+          onPressed: () {
+            if (_form.currentState!.submit()) salvar();
+          },
+        ),
+      ],
+    ),
+  ],
 )
 ```
 
-**NUNCA** ponha em `ListView`: campo fora da tela não existe ali e escaparia da validação. Use `SingleChildScrollView`.
+**NUNCA** ponha em `ListView`: campo fora da tela não existe ali e escaparia da validação. O `DsScreen` já rola e mantém tudo montado: não ponha outra rolagem dentro dele.
 
 ## Anatomia do campo
 

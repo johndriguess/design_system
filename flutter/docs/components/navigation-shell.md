@@ -48,5 +48,5 @@ Cada item é lido como "Faturas, 2 de 3", botão, selecionado ou não. O atual t
 - [x] Papel, nome, posição e estado
 - [x] 5 destinos em linha única em 360; 2 colunas a 200% em 320, com rótulo inteiro
 - [x] O teclado cobre a barra e o campo focado fica visível
-- [x] Cada destino guarda a própria rolagem
+- [x] Cada destino guarda a própria rolagem; o foco do teclado não entra em destino oculto
 - [ ] Troca de destino no TalkBack e no VoiceOver (manual)

@@ -89,7 +89,7 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 
 - Pesos: 400, `.medium` (500), `.semibold` (600). No máximo 4 tamanhos por tela.
 - Valores, datas em coluna e contadores: `.tabular`.
-- Valor em destaque: espaço **comum** depois de `R$`. Com texto grande ele quebra ali; com espaço inseparável, quebraria no meio do número. Passando de R$ 9.999,99, use `xl2` ou menor.
+- Valor em destaque (`xl2` ou maior): troque o espaço inseparável do `intl` por espaço comum, `formato.format(v).replaceAll('\u00A0', ' ')`. Com texto grande ele quebra depois de `R$`, e não no meio do número. Passando de R$ 9.999,99, use `xl2` ou menor.
 - **Tamanho do texto do aparelho (5.1.2.16):** **NUNCA** `TextScaler.noScaling` nem limite com `clamp`. **NUNCA** altura fixa em volta de texto: use `minHeight`. A tela **DEVE** funcionar a 200% em 320 de largura.
 - **NUNCA** corte texto essencial com `ellipsis` sem outro caminho para o texto completo.
 - Texto à esquerda. **NUNCA** `TextAlign.justify`.

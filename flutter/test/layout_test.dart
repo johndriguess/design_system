@@ -310,6 +310,49 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('o foco do teclado nunca entra em destino oculto', (t) async {
+      final handle = t.ensureSemantics();
+      final titles = ['Início', 'Faturas', 'Clientes'];
+      await t.pumpWidget(
+        host(
+          StatefulShell(
+            pages: [
+              for (final n in titles)
+                DsScreen(
+                  title: n,
+                  children: [
+                    DsTextField(label: 'Campo $n', type: DsTextFieldType.text),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      );
+      String? focusedScreen() => FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<DsScreen>()
+          ?.title;
+      Future<void> tabAround(String visible) async {
+        final seen = <String?>{};
+        for (var i = 0; i < 12; i++) {
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          await t.pump();
+          seen.add(focusedScreen());
+        }
+        // `null`: itens da navegação, fora das telas.
+        expect(seen, {visible, null});
+      }
+
+      await tabAround('Início');
+      await t.tap(find.byType(TextField));
+      await t.pump();
+      expect(focusedScreen(), 'Início');
+      await t.tap(find.bySemanticsLabel('Faturas, 2 de 3'));
+      await t.pumpAndSettle();
+      expect(focusedScreen(), isNot('Início'));
+      await tabAround('Faturas');
+      handle.dispose();
+    });
+
     testWidgets('com navegador interno, cada tela dá o próprio nome', (
       t,
     ) async {

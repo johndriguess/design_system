@@ -72,7 +72,7 @@ class StartPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DsScreen(
-    title: 'Design system',
+    title: 'Início',
     description: 'Componentes e regras da NBR 17060',
     children: [
       Column(

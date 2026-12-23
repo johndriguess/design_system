@@ -15,7 +15,8 @@ class DsDestination {
     this.selectedIcon,
   });
 
-  /// Uma palavra, até 10 letras, igual ao título da tela.
+  /// Uma palavra, igual ao título da tela. Até 12 letras com 3 destinos, até 8
+  /// com 4 ou 5.
   final String label;
   final IconData icon;
 
