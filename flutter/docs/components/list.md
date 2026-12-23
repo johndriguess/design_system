@@ -75,6 +75,7 @@ DsListScreen(
 - Chama `onSearch` 600 ms depois da última letra, ou na hora com a tecla "Buscar". Assim a contagem é dita uma vez.
 - `dsMatches(texto, busca)` compara sem acento, maiúscula ou ordem: "sao" acha "São Paulo". Só para lista que já está no aparelho.
 - **NUNCA** `hintText` no lugar do rótulo.
+- Limite conhecido: se a busca nova der a mesma quantidade da anterior, a contagem não é dita outra vez.
 
 ## Critérios de aceite
 

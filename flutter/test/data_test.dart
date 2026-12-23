@@ -140,6 +140,8 @@ class _UploadState extends State<_Upload> {
   List<DsFile> files = [];
   final retried = <String>[];
 
+  void rebuild() => setState(() {});
+
   void replace(DsFile now) =>
       setState(() => files = [for (final f in files) f.id == now.id ? now : f]);
 
@@ -149,6 +151,7 @@ class _UploadState extends State<_Upload> {
     children: [
       DsFileField(
         label: 'Contrato social',
+        name: 'contrato',
         help: 'PDF ou JPG, até 10 MB',
         requiredMessage: widget.required,
         extensions: const ['pdf', 'jpg'],
@@ -368,12 +371,23 @@ void main() {
 
     testWidgets('sem total: "Mostrando 20 faturas" e "21 a 40"', (t) async {
       setScreen(t, size: const Size(320, 6000));
+      final handle = t.ensureSemantics();
       await t.pumpWidget(screen(const _Invoices(knowsTotal: false)));
       expect(find.text('Mostrando 20 faturas'), findsOne);
       await t.tap(find.text('Carregar mais faturas'));
-      await t.pump(const Duration(milliseconds: 600));
+      // Quadro a quadro: a contagem nova não pode falar por cima do foco.
+      for (var i = 0; i < 12; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+        expect(
+          live(t).where((l) => l.startsWith('Mostrando')),
+          isEmpty,
+          reason: '${i * 100} ms',
+        );
+      }
       await t.pumpAndSettle();
       expect(find.text('21 a 40'), findsOne);
+      expect(find.text('Mostrando 40 faturas'), findsOne);
+      handle.dispose();
     });
 
     testWidgets('falha ao carregar mais avisa ao lado e deixa repetir', (
@@ -675,6 +689,36 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets('initialValue que chega depois; texto pela metade fica', (
+      t,
+    ) async {
+      DateTime? date;
+      late StateSetter set;
+      await t.pumpWidget(
+        app(
+          StatefulBuilder(
+            builder: (_, setState) {
+              set = setState;
+              return DsDateField(
+                label: 'Nascimento',
+                initialValue: date,
+                onChanged: (d) => setState(() => date = d),
+              );
+            },
+          ),
+        ),
+      );
+      set(() => date = DateTime(1990, 12, 25));
+      await t.pumpAndSettle();
+      expect(find.text('25/12/1990'), findsOne);
+      for (final text in ['25/12/199', '25/1', '5/2/1991']) {
+        await t.enterText(find.byType(TextField), text);
+        await t.pumpAndSettle();
+        expect(find.text(text), findsOne);
+      }
+      expect(date, DateTime(1991, 2, 5));
+    });
+
     testWidgets('calendário: hoje e selecionado são ditos', (t) async {
       final handle = t.ensureSemantics();
       await t.pumpWidget(
@@ -764,7 +808,9 @@ void main() {
       final form = key.currentState!.form;
       await pick(t);
       expect(find.text('Tipo não permitido. Envie PDF ou JPG'), findsOne);
-      expect(live(t), ['1 arquivo recusado']);
+      expect(live(t), [
+        'foto.png recusado. Tipo não permitido. Envie PDF ou JPG',
+      ]);
       expect(find.text('Tentar de novo'), findsNothing);
       expect(form.currentState!.submit(), isFalse);
       await t.pumpAndSettle();
@@ -823,7 +869,9 @@ void main() {
         maxFiles: 2,
       );
       await pick(t);
-      expect(live(t), ['2 arquivos adicionados. 1 arquivo recusado']);
+      expect(live(t), [
+        '2 arquivos adicionados. c.pdf recusado. Limite de 2 arquivos atingido',
+      ]);
       expect(find.text('Limite de 2 arquivos atingido'), findsOne);
       final b = key.currentState!.files[1];
       key.currentState!.replace(b.copyWith(status: DsFileStatus.uploading));
@@ -855,6 +903,69 @@ void main() {
         'a.pdf',
         find.bySemanticsLabel('Selecionar arquivo de Contrato social'),
       );
+      handle.dispose();
+    });
+
+    testWidgets('erro do servidor e do seletor resistem a rebuild do app', (
+      t,
+    ) async {
+      var fail = false;
+      final key = await open(t, () async {
+        if (fail) throw PlatformException(code: 'denied');
+        return [_file('a.pdf')];
+      }, maxFiles: 3);
+      final state = key.currentState!;
+      await pick(t);
+      state.rebuild();
+      state.form.currentState!.showErrors({'contrato': 'Arquivo ilegível'});
+      await t.pumpAndSettle();
+      state.rebuild();
+      await t.pumpAndSettle();
+      expect(find.text('Arquivo ilegível'), findsOne);
+
+      final a = state.files.single;
+      state.replace(a.copyWith(status: DsFileStatus.uploading));
+      await t.pumpAndSettle();
+      expect(find.text('Arquivo ilegível'), findsNothing);
+
+      fail = true;
+      await pick(t);
+      await t.pumpAndSettle();
+      state.replace(a.copyWith(status: DsFileStatus.uploading, progress: 0.5));
+      await t.pumpAndSettle();
+      expect(find.text('50%'), findsOne);
+      expect(find.textContaining('Não foi possível abrir'), findsOne);
+    });
+
+    testWidgets('recusa e falha repetidas são ditas de novo', (t) async {
+      final handle = t.ensureSemantics();
+      var name = 'foto.png';
+      final key = await open(t, () async {
+        await Future<void>.delayed(const Duration(milliseconds: 300));
+        return [_file(name)];
+      }, maxFiles: 3);
+      for (var i = 0; i < 2; i++) {
+        await t.tap(find.text('Selecionar arquivo'));
+        await t.pump(const Duration(milliseconds: 100));
+        expect(live(t), isEmpty);
+        await t.pump(const Duration(milliseconds: 300));
+        await t.pump();
+        expect(live(t).single, startsWith('foto.png recusado'));
+        await t.pump(const Duration(seconds: 2));
+      }
+      name = 'b.pdf';
+      await t.tap(find.text('Selecionar arquivo'));
+      await t.pump(const Duration(milliseconds: 400));
+      await t.pump(const Duration(seconds: 2));
+      final b = key.currentState!.files.last;
+      for (var i = 0; i < 2; i++) {
+        key.currentState!.replace(b.copyWith(status: DsFileStatus.uploading));
+        await t.pump();
+        key.currentState!.replace(b.copyWith(status: DsFileStatus.failed));
+        await t.pump();
+        expect(live(t), ['b.pdf não foi enviado'], reason: 'vez ${i + 1}');
+        await t.pump(const Duration(seconds: 2));
+      }
       handle.dispose();
     });
 

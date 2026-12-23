@@ -59,5 +59,6 @@ Diz o que foi adicionado, recusado, enviado e removido, uma vez, numa linha que 
 
 - [x] Recusado não satisfaz o obrigatório nem derruba o que já estava certo
 - [x] Foco depois de remover, nos três casos
+- [x] Erro do servidor continua até a lista mudar; recusa ou falha repetida é dita de novo
 - [x] Desistir não muda nada; seletor que falha vira mensagem
 - [ ] Volta da câmera e do seletor no TalkBack e no VoiceOver (manual)

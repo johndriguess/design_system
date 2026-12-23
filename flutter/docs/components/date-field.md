@@ -25,6 +25,7 @@ DsDateField(
 |---|---|
 | `help` | Vem antes do formato, que está sempre na ajuda |
 | `firstDate`, `lastDate` | Inclusive. Limitam a digitação e o calendário, com mensagem pronta |
+| `initialValue` | Pode chegar depois, num cadastro que carrega: o campo acompanha |
 | `validator` | Regra a mais, para data que já existe e está no intervalo |
 | `onChanged` | `null` enquanto o texto não for uma data |
 

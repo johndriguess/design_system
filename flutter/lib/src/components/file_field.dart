@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 
@@ -164,17 +165,33 @@ class _DsFileFieldState extends DsFormFieldState<List<DsFile>> {
   final _sourceKey = GlobalKey();
   final _removeKeys = <Object, GlobalKey>{};
   final _removeFocus = <Object, FocusNode>{};
+  late Map<Object, DsFileStatus> _statuses;
   bool _picking = false;
   String? _message;
 
   @override
   DsFileField get widget => super.widget as DsFileField;
 
+  Map<Object, DsFileStatus> _snapshot() => {
+    for (final f in widget.files) f.id: f.status,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _statuses = _snapshot();
+  }
+
   @override
   void didUpdateWidget(DsFileField old) {
     super.didUpdateWidget(old);
     setValue(DsFileField._accepted(widget.files));
-    final before = {for (final f in old.files) f.id: f.status};
+    // Cópia própria, e não `old.files`: o app pode ter mudado a mesma lista.
+    final before = _statuses;
+    _statuses = _snapshot();
+    // Progresso ou outro rebuild do app não apaga um erro do servidor.
+    if (mapEquals(before, _statuses)) return;
+
     final news = [
       for (final f in widget.files)
         if (before[f.id] == DsFileStatus.uploading)
@@ -183,11 +200,19 @@ class _DsFileFieldState extends DsFormFieldState<List<DsFile>> {
           else if (f.status == DsFileStatus.failed)
             '${f.name} não foi enviado',
     ];
-    if (news.isNotEmpty) _message = news.join('. ');
-    final ids = {for (final f in widget.files) f.id};
-    _removeKeys.removeWhere((id, _) => !ids.contains(id));
+    if (news.isNotEmpty) {
+      _message = news.join('. ');
+    } else if (widget.files.any(
+      (f) =>
+          before[f.id] == DsFileStatus.failed &&
+          f.status == DsFileStatus.uploading,
+    )) {
+      // Nova tentativa: se falhar de novo, a mesma mensagem é dita de novo.
+      _message = null;
+    }
+    _removeKeys.removeWhere((id, _) => !_statuses.containsKey(id));
     _removeFocus.removeWhere((id, node) {
-      if (ids.contains(id)) return false;
+      if (_statuses.containsKey(id)) return false;
       WidgetsBinding.instance.addPostFrameCallback((_) => node.dispose());
       return true;
     });
@@ -234,6 +259,9 @@ class _DsFileFieldState extends DsFormFieldState<List<DsFile>> {
   Future<void> _pick(DsFileSource source) async {
     if (_picking) return;
     _picking = true;
+    // Some enquanto o seletor está aberto, para uma mensagem igual ser dita de
+    // novo.
+    setState(() => _message = null);
     List<DsFile> picked;
     try {
       picked = await source.onPick();
@@ -264,21 +292,24 @@ class _DsFileFieldState extends DsFormFieldState<List<DsFile>> {
           final reason => DsFile._refuse(f, reason),
         },
     ];
-    final ok = [
-      for (final f in added)
-        if (f.status != DsFileStatus.failed) f,
-    ];
+    final ok = DsFileField._accepted(added);
     // Um arquivo recusado não derruba o que já estava certo.
     if (single && ok.isNotEmpty) [...widget.files].forEach(widget.onRemove);
     widget.onAdd(added);
-    setState(() => _message = _summary(ok, added.length - ok.length));
+    setState(
+      () => _message = _summary(
+        ok,
+        added.where((f) => f.status == DsFileStatus.failed).toList(),
+      ),
+    );
   }
 
-  static String _summary(List<DsFile> ok, int refused) => [
+  static String _summary(List<DsFile> ok, List<DsFile> refused) => [
     if (ok.length == 1) '${ok.single.name} adicionado',
     if (ok.length > 1) '${ok.length} arquivos adicionados',
-    if (refused == 1) '1 arquivo recusado',
-    if (refused > 1) '$refused arquivos recusados',
+    if (refused.length == 1)
+      '${refused.single.name} recusado. ${refused.single.error}',
+    if (refused.length > 1) '${refused.length} arquivos recusados',
   ].join('. ');
 
   void _remove(DsFile file) {

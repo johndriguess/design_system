@@ -91,6 +91,7 @@ class _DsListScreenState extends State<DsListScreen> {
     super.didUpdateWidget(old);
     _starts.removeWhere((s) => s >= widget.itemCount);
     if (widget.loading && !old.loading) _failed = false;
+    if (_loadingMore && widget.itemCount > old.itemCount) _loads++;
   }
 
   Future<void> _loadMore() async {
@@ -115,10 +116,7 @@ class _DsListScreenState extends State<DsListScreen> {
     setState(() {
       _loadingMore = false;
       _failed = failed;
-      if (grew) {
-        _starts.add(before);
-        _loads++;
-      }
+      if (grew) _starts.add(before);
     });
     if (grew) {
       WidgetsBinding.instance.addPostFrameCallback(

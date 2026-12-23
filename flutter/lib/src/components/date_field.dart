@@ -89,6 +89,8 @@ class DsDateField extends StatefulWidget {
   /// Vem antes do formato, que está sempre na ajuda (NBR 17060, 5.1.1.14).
   final String? help;
   final String? requiredMessage;
+
+  /// Se mudar depois, como num cadastro que ainda carregava, o campo acompanha.
   final DateTime? initialValue;
 
   /// Primeiro e último dia aceitos, inclusive.
@@ -136,6 +138,29 @@ class _DsDateFieldState extends State<DsDateField> {
         : DsDate.format(widget.initialValue!),
   );
   final _field = GlobalKey<DsFormFieldState<String>>();
+
+  @override
+  void didUpdateWidget(DsDateField old) {
+    super.didUpdateWidget(old);
+    final now = widget.initialValue;
+    if (now == old.initialValue) return;
+    // Só se for outro dia: o app pode devolver aqui o que veio de `onChanged`,
+    // e o texto pela metade não pode sumir.
+    bool same() {
+      final typed = DsDate.parse(_controller.text);
+      return now == null || typed == null
+          ? now == typed
+          : DsDate.compare(now, typed) == 0;
+    }
+
+    if (same()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || same()) return;
+      _controller.text = now == null ? '' : DsDate.format(now);
+      final field = _field.currentState;
+      if (field != null && field.hasError) field.validate();
+    });
+  }
 
   @override
   void dispose() {
