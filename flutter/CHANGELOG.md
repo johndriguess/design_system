@@ -2,6 +2,31 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) · [SemVer](https://semver.org/lang/pt-BR/). Versões e tags (`flutter-vX.Y.Z`) independentes do pacote web. Versão que pede ação no app abre com **Como migrar**.
 
+## [0.3.0] - 2026-12-23
+
+Lote 3: estrutura e navegação.
+
+### Como migrar
+
+Nada para de compilar. Troque a tag, rode `dart run design_system:docs` e, tela a tela:
+
+1. `Scaffold` + `AppBar` + `DsHeading(level: 1)` → `DsScreen(title:)`. Tire o botão "Voltar" feito à mão.
+2. `NavigationBar` ou `BottomNavigationBar` → `DsNavigationShell`.
+3. `Card` → `DsCard`; com `InkWell` → `DsCard.tappable`.
+4. `TabBar` → `DsTabs`.
+
+### Adicionado
+
+- `DsScreen`, `DsSection`, `DsNavigationShell`, `DsTabs`, `DsCard`, com specs.
+- `DsFocusRing.inner`, para elemento colado na borda.
+- `example/`: três destinos, faturas com cards e abas, e cadastro em etapas.
+
+### Mudado
+
+- `DsSelect` abre sobre a navegação inferior, mesmo com navegador interno.
+- Em modo de desenvolvimento, um botão do pacote dentro de outro é recusado: o leitor de tela não alcançaria o de dentro.
+- Regra nova (§4): espaço comum depois de `R$` em valor em destaque.
+
 ## [0.2.0] - 2026-12-23
 
 Lote 2: formulários. Nada muda no que já existia: para atualizar, troque a tag e rode `dart run design_system:docs`.

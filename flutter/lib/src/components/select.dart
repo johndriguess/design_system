@@ -54,7 +54,9 @@ class _DsSelectState<T extends Object> extends DsChoiceFieldState<T> {
     final ds = DsTheme.of(context);
     final duration = DsMotion.of(context, DsMotion.slow);
     // O registro separa "escolheu nenhuma" de "fechou sem escolher".
-    final navigator = Navigator.of(context);
+    // Na raiz: aberta num navegador interno, a lista ficaria atrás da navegação
+    // inferior, que continuaria tocável.
+    final navigator = Navigator.of(context, rootNavigator: true);
     final route = ModalBottomSheetRoute<({T? value})>(
       capturedThemes: InheritedTheme.capture(
         from: context,

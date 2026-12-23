@@ -1,8 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import 'pages.dart';
-
 @immutable
 class Settings {
   const Settings({
@@ -50,7 +48,7 @@ class SettingsPage extends StatelessWidget {
       textScale: textScale == null ? s.textScale : textScale(),
     );
 
-    return DemoPage(
+    return DsScreen(
       title: 'Ajustes',
       children: [
         DsRadioGroup(

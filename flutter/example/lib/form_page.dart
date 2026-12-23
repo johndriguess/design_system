@@ -1,8 +1,6 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
-import 'pages.dart';
-
 class FormPage extends StatefulWidget {
   const FormPage({super.key});
 
@@ -35,7 +33,7 @@ class _FormPageState extends State<FormPage> {
   }
 
   @override
-  Widget build(BuildContext context) => DemoPage(
+  Widget build(BuildContext context) => DsScreen(
     title: 'Formulário',
     children: [
       DsForm(

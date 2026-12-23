@@ -1,6 +1,6 @@
 # DESIGN_SYSTEM.md (Flutter)
 
-> Versão `0.2.0` · Stack: Flutter · Idioma das interfaces: pt-BR
+> Versão `0.3.0` · Stack: Flutter · Idioma das interfaces: pt-BR
 > Conformidade obrigatória: **ABNT NBR 17060:2022**, todos os 37 requisitos, com as recomendações marcadas ✓ em [`docs/NBR17060_CONFORMIDADE.md`](docs/NBR17060_CONFORMIDADE.md).
 
 Este arquivo é escrito para **agentes de IA** que geram telas de app. Princípios, cores, tipografia e microcopy são os mesmos do design system web (`../DESIGN_SYSTEM.md`, no repositório); aqui estão completos para uso no app.
@@ -79,9 +79,9 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 | Token | Tamanho | Uso |
 |---|---|---|
 | `xs` | 12 | Metadados. **NUNCA** corpo, rótulo ou botão |
-| `sm` | 14 | Ajuda, legendas |
+| `sm` | 14 | Ajuda, legendas, abas, navegação |
 | `base` | 16 | Corpo, campos, botões |
-| `lg` | 18 | Subseção, título da barra, leitura longa |
+| `lg` | 18 | Subseção, leitura longa |
 | `xl` | 20 | Seção |
 | `xl2` | 24 | Título da tela |
 | `xl3` | 30 | Valor em destaque (saldo, total) |
@@ -89,6 +89,7 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 
 - Pesos: 400, `.medium` (500), `.semibold` (600). No máximo 4 tamanhos por tela.
 - Valores, datas em coluna e contadores: `.tabular`.
+- Valor em destaque: espaço **comum** depois de `R$`. Com texto grande ele quebra ali; com espaço inseparável, quebraria no meio do número. Passando de R$ 9.999,99, use `xl2` ou menor.
 - **Tamanho do texto do aparelho (5.1.2.16):** **NUNCA** `TextScaler.noScaling` nem limite com `clamp`. **NUNCA** altura fixa em volta de texto: use `minHeight`. A tela **DEVE** funcionar a 200% em 320 de largura.
 - **NUNCA** corte texto essencial com `ellipsis` sem outro caminho para o texto completo.
 - Texto à esquerda. **NUNCA** `TextAlign.justify`.
@@ -97,18 +98,20 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 
 ## 5. Layout
 
+- Toda tela é um `DsScreen`. **NUNCA** `Scaffold` + `AppBar` à mão.
 - Espaços: `DsSpace` (4, 8, 12, 16, 24, 32, 48, 64, 96). Margem lateral da tela: `s4`. Entre campos: `s6`. Entre seções: `s8` ou `s12`.
 - Projete para **320 de largura**. Em tablet, limite formulário e texto a `DsSize.formMaxWidth`.
 - Todo conteúdo respeita `SafeArea` e continua alcançável com o teclado aberto: tela com campo rola.
-- Botão "Voltar" visível em toda tela empilhada (5.1.1.21). O gesto do sistema não substitui.
-- Navegação principal embaixo, na mesma posição em todo o app (5.1.1.6).
+- Botão "Voltar" visível em toda tela empilhada (5.1.1.21): o `DsScreen` põe. O gesto do sistema não substitui.
+- Navegação principal embaixo, com `DsNavigationShell`: mesmos destinos, na mesma ordem, em todo o app (5.1.1.6).
+- Fluxo em etapas: uma `DsScreen` por etapa, com `step` (5.1.1.16).
 - Ação principal da tela: largura total, no fim do conteúdo. Ações empilhadas: primária em cima.
 - **NUNCA** trave a orientação sem motivo essencial (5.1.2.5).
 
 ## 6. Forma e elevação
 
 - Raios: `radiusIndicator` (≤ 4), `radiusControl` (≤ 6), `radiusContainer` (≤ 8). **NUNCA** botão ou campo em pílula.
-- Card: plano, `bgSurface` + borda `borderSubtle`, sem sombra. **NUNCA** card dentro de card.
+- Card é `DsCard`: plano, `bgSurface` + borda `borderSubtle`, sem sombra. **NUNCA** card dentro de card.
 - Só o que flutua tem sombra: `shadowRaised` (menu) ou `shadowOverlay` (dialog, sheet), sempre com borda `borderFloating`. Sombra dura, sem blur.
 - **NUNCA** `elevation` do Material.
 
@@ -137,7 +140,10 @@ test('contraste da marca', () => expect(DsContrast.failures(minhaMarca), isEmpty
 | `DsCheckbox`, `DsCheckboxGroup`, `DsRadioGroup` | [`checkbox-radio.md`](docs/components/checkbox-radio.md) | ✅ Lote 2 |
 | `DsSelect` | [`select.md`](docs/components/select.md) | ✅ Lote 2 |
 | `DsSwitch` | [`switch.md`](docs/components/switch.md) | ✅ Lote 2 |
-| Tela, AppBar, BottomNav, Tabs, Card | — | Lote 3 |
+| `DsScreen`, `DsSection` | [`screen.md`](docs/components/screen.md) | ✅ Lote 3 |
+| `DsNavigationShell` | [`navigation-shell.md`](docs/components/navigation-shell.md) | ✅ Lote 3 |
+| `DsTabs` | [`tabs.md`](docs/components/tabs.md) | ✅ Lote 3 |
+| `DsCard` | [`card.md`](docs/components/card.md) | ✅ Lote 3 |
 | Região de status, Alert, Toast, Dialog, BottomSheet, Badge, EmptyState, loading, sessão | — | Lote 4 |
 | ListItem, lista paginada, lista com busca, DateField, FileUpload, Chart | — | Lote 5 |
 
@@ -150,7 +156,7 @@ Enquanto o componente não existe, use o widget do Flutter com os tokens e as re
 ### 10.1 Semântica (5.1.4)
 
 - Todo controle expõe **nome, papel, estado e valor**. **NUNCA** `GestureDetector` ou `InkWell` direto numa tela: use o componente.
-- Um `DsHeading(level: 1)` por tela e um título por seção, sem pular nível (5.1.1.5).
+- O título de nível 1 vem do `DsScreen`. Um `DsSection` por parte da tela, sem pular nível (5.1.1.5).
 - Ordem de leitura = ordem visual. Linha que é uma informação só: `MergeSemantics`.
 - O nome começa pelo rótulo visível (5.1.1.7). Ação repetida leva o objeto em `semanticContext` (5.1.1.8).
 - App em `pt_BR`; trecho em outro idioma em `TextSpan(locale:)` (5.1.1.24).
@@ -214,7 +220,7 @@ Ordem fixa: **rótulo → ajuda → erro → campo**, um campo por linha (5.1.1.
 
 - [ ] Só tokens; nenhum valor solto de cor, texto, raio ou espaço
 - [ ] Toda imagem e todo ícone acionável com nome; decorativos ignorados pelo leitor
-- [ ] Um título nível 1; seções com `DsHeading`
+- [ ] Tela em `DsScreen`; partes em `DsSection`
 - [ ] Área de toque ≥ 48x48
 - [ ] Funciona em 320 de largura com texto a 200%, sem corte
 - [ ] Temas claro, escuro e alto contraste

@@ -2,51 +2,8 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
 import 'form_page.dart';
+import 'invoices.dart';
 import 'settings.dart';
-
-/// Moldura das telas de demonstração.
-class DemoPage extends StatelessWidget {
-  const DemoPage({super.key, required this.title, required this.children});
-
-  final String title;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final canPop = Navigator.canPop(context);
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leading: canPop
-            ? DsIconButton(
-                icon: Icons.arrow_back,
-                label: 'Voltar',
-                onPressed: () => Navigator.pop(context),
-              )
-            : null,
-        actions: [
-          if (!canPop)
-            DsIconButton(
-              icon: Icons.tune,
-              label: 'Ajustes',
-              onPressed: () => openPage(context, const SettingsPage()),
-            ),
-          const SizedBox(width: DsSpace.s1),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(DsSpace.s4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: DsSpace.s8,
-            children: [DsHeading(title, level: 1), ...children],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class DemoSection extends StatelessWidget {
   const DemoSection({super.key, required this.title, required this.children});
@@ -65,19 +22,62 @@ class DemoSection extends StatelessWidget {
   );
 }
 
-void openPage(BuildContext context, Widget page) =>
-    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+void openPage(BuildContext context, Widget page, {bool closes = false}) =>
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => page, fullscreenDialog: closes),
+    );
 
-class HomePage extends StatelessWidget {
+/// Raiz do app: três destinos, com as telas mantidas vivas.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) => DemoPage(
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) => DsNavigationShell(
+    selectedIndex: _index,
+    onSelected: (i) => setState(() => _index = i),
+    destinations: const [
+      DsDestination(
+        label: 'Início',
+        icon: Icons.home_outlined,
+        selectedIcon: Icons.home,
+      ),
+      DsDestination(
+        label: 'Faturas',
+        icon: Icons.receipt_long_outlined,
+        selectedIcon: Icons.receipt_long,
+      ),
+      DsDestination(
+        label: 'Ajustes',
+        icon: Icons.settings_outlined,
+        selectedIcon: Icons.settings,
+      ),
+    ],
+    child: IndexedStack(
+      index: _index,
+      children: const [StartPage(), InvoicesPage(), SettingsPage()],
+    ),
+  );
+}
+
+class StartPage extends StatelessWidget {
+  const StartPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => DsScreen(
     title: 'Design system',
+    description: 'Componentes e regras da NBR 17060',
     children: [
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: DsSpace.s2,
+        spacing: DsSpace.s3,
         children: [
           for (final (label, page) in const [
             ('Botões', ButtonsPage()),
@@ -86,9 +86,8 @@ class HomePage extends StatelessWidget {
             ('Tipografia', TypographyPage()),
             ('Auditoria de contraste', AuditPage()),
           ])
-            DsButton(
-              label: label,
-              fullWidth: true,
+            DsCard.tappable(
+              title: label,
               onPressed: () => openPage(context, page),
             ),
         ],
@@ -118,7 +117,7 @@ class _ButtonsPageState extends State<ButtonsPage> {
   Widget build(BuildContext context) {
     final ds = DsTheme.of(context);
     void noop() {}
-    return DemoPage(
+    return DsScreen(
       title: 'Botões',
       children: [
         DemoSection(
@@ -209,7 +208,7 @@ class ColorsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ds = DsTheme.of(context);
-    return DemoPage(
+    return DsScreen(
       title: 'Cores',
       children: [
         Column(
@@ -246,7 +245,7 @@ class TypographyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DsTheme.of(context).text;
-    return DemoPage(
+    return DsScreen(
       title: 'Tipografia',
       children: [
         for (final (name, style) in [
@@ -274,7 +273,7 @@ class AuditPage extends StatelessWidget {
     final results = DsContrast.measure(ds.colors)
       ..sort((a, b) => (a.pass ? 1 : 0) - (b.pass ? 1 : 0));
     final failures = results.where((r) => !r.pass).length;
-    return DemoPage(
+    return DsScreen(
       title: 'Auditoria de contraste',
       children: [
         Text(

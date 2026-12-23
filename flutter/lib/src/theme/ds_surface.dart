@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
 import '../tokens/ds_metrics.dart';
@@ -27,6 +29,7 @@ class DsFocusRing extends StatelessWidget {
     super.key,
     required this.visible,
     required this.radius,
+    this.inner = false,
     required this.child,
   });
 
@@ -34,6 +37,9 @@ class DsFocusRing extends StatelessWidget {
 
   /// Raio do elemento envolvido.
   final double radius;
+
+  /// Desenha por dentro, para elemento colado na borda da tela ou em outro.
+  final bool inner;
   final Widget child;
 
   @override
@@ -44,6 +50,7 @@ class DsFocusRing extends StatelessWidget {
           ? _RingPainter(
               DsInverseSurface.of(context) ? c.focusRingInverse : c.focusRing,
               radius,
+              inner,
             )
           : null,
       child: child,
@@ -52,18 +59,20 @@ class DsFocusRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter(this.color, this.radius);
+  const _RingPainter(this.color, this.radius, this.inner);
 
   final Color color;
   final double radius;
+  final bool inner;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const inflate = DsSize.focusRingOffset + DsSize.focusRingWidth / 2;
+    const half = DsSize.focusRingWidth / 2;
+    final inflate = inner ? -half : DsSize.focusRingOffset + half;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         (Offset.zero & size).inflate(inflate),
-        Radius.circular(radius + inflate),
+        Radius.circular(math.max(0, radius + inflate)),
       ),
       Paint()
         ..style = PaintingStyle.stroke
@@ -74,5 +83,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.inner != inner;
 }

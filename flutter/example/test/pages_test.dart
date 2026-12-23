@@ -12,12 +12,13 @@ void main() {
 
   const pages = {
     'Início': null,
+    'Faturas': 'Faturas, 2 de 3',
     'Botões': 'Botões',
     'Formulário': 'Formulário',
     'Cores': 'Cores',
     'Tipografia': 'Tipografia',
     'Auditoria': 'Auditoria de contraste',
-    'Ajustes': 'Ajustes',
+    'Ajustes': 'Ajustes, 3 de 3',
   };
 
   for (final MapEntry(key: name, value: link) in pages.entries) {
@@ -92,5 +93,47 @@ void main() {
     expect(find.byIcon(Icons.error_outline), findsNothing);
     expect(find.text('Cobrança criada para Mariana Alves Costa.'), findsOne);
     expect(find.text('123.456.789-09'), findsOne);
+  });
+
+  testWidgets('fatura: abas, cadastro em etapas e volta ao destino', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 6000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final handle = tester.ensureSemantics();
+    Future<void> check() async {
+      for (final g in [
+        androidTapTargetGuideline,
+        iOSTapTargetGuideline,
+        labeledTapTargetGuideline,
+        textContrastGuideline,
+      ]) {
+        await expectLater(tester, meetsGuideline(g));
+      }
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.pumpWidget(const KitchenSink(initial: Settings(textScale: 2)));
+    await tester.tap(find.bySemanticsLabel('Faturas, 2 de 3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fatura 1048'));
+    await tester.pumpAndSettle();
+    await check();
+    await tester.tap(find.text('Histórico'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cobrança enviada por e-mail'), findsOne);
+    await check();
+    await tester.tap(find.bySemanticsLabel('Voltar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Criar fatura'));
+    await tester.pumpAndSettle();
+    expect(find.text('Etapa 1 de 2'), findsOne);
+    await check();
+    await tester.tap(find.bySemanticsLabel('Fechar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Fatura 1048'), findsOne);
+    handle.dispose();
   });
 }

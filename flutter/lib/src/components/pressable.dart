@@ -51,6 +51,12 @@ class _DsPressableState extends State<DsPressable> {
 
   @override
   Widget build(BuildContext context) {
+    assert(
+      context.getElementForInheritedWidgetOfExactType<_InsidePressable>() ==
+          null,
+      'Controle dentro de controle: o leitor de tela não alcança o de dentro. '
+      'Num DsCard.tappable, use DsCard com actions.',
+    );
     return FocusableActionDetector(
       enabled: _enabled,
       focusNode: widget.focusNode,
@@ -80,14 +86,23 @@ class _DsPressableState extends State<DsPressable> {
           child: Center(
             widthFactor: 1,
             heightFactor: 1,
-            child: widget.builder(context, (
-              pressed: _pressed && _active,
-              hovered: _hovered && _active,
-              focused: _focused,
-            )),
+            child: _InsidePressable(
+              child: widget.builder(context, (
+                pressed: _pressed && _active,
+                hovered: _hovered && _active,
+                focused: _focused,
+              )),
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _InsidePressable extends InheritedWidget {
+  const _InsidePressable({required super.child});
+
+  @override
+  bool updateShouldNotify(_InsidePressable oldWidget) => false;
 }
